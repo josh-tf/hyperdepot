@@ -1,13 +1,27 @@
 #include "Hyperdepot.h"
+#include "Buildables/FGBuildableSplitterSmart.h"
+#include "Buildables/FGBuildableStorage.h"
 #include "Buildables/FGCentralStorageContainer.h"
+#include "Engine/Texture2D.h"
 #include "EngineUtils.h"
 #include "FGCentralStorageSubsystem.h"
+#include "FGFactoryConnectionComponent.h"
+#include "FGInventoryComponent.h"
+#include "FGResearchManager.h"
+#include "FGResearchTree.h"
+#include "FGResourceSinkSubsystem.h"
 #include "FGUnlockSubsystem.h"
 #include "GameFramework/GameModeBase.h"
 #include "Kismet/GameplayStatics.h"
+#include "Algo/AllOf.h"
+#include "Misc/ScopeLock.h"
 #include "Modules/ModuleManager.h"
 #include "Net/UnrealNetwork.h"
 #include "Patching/NativeHookManager.h"
+#include "Resources/FGAnyUndefinedDescriptor.h"
+#include "Resources/FGNoneDescriptor.h"
+#include "Resources/FGOverflowDescriptor.h"
+#include "Resources/FGWildCardDescriptor.h"
 #include "SessionSettings/SessionSetting.h"
 #include "SessionSettings/SessionSettingsManager.h"
 #include "Settings/FGUserSetting.h"
@@ -25,17 +39,18 @@ enum ESetting : int32
 {
     SizeMultiplier, // the depot's stacks per item, after research, times this
     UploadPercent,  // upload time, after research, as a percentage of the game's; 0 is instant
+    FromContainers, // 1: building, crafting and research also spend from storage containers
     SettingCount
 };
-constexpr float DefaultSettings[SettingCount] = {1.f, 100.f};
-constexpr float SettingMin[SettingCount] = {1.f, 0.f};
-constexpr float SettingMax[SettingCount] = {1000.f, 100.f};
-const TCHAR *const SettingKeys[SettingCount] = {TEXT("Hyperdepot.SizeMultiplier"), TEXT("Hyperdepot.UploadPercent")};
+constexpr float DefaultSettings[SettingCount] = {1.f, 100.f, 1.f};
+constexpr float SettingMin[SettingCount] = {1.f, 0.f, 0.f};
+constexpr float SettingMax[SettingCount] = {1000.f, 100.f, 1.f};
+const TCHAR *const SettingKeys[SettingCount] = {TEXT("Hyperdepot.SizeMultiplier"), TEXT("Hyperdepot.UploadPercent"), TEXT("Hyperdepot.FromContainers")};
 // The game keeps each item's limit as stacks x stack size in an int32: 1,000,000 stacks of 2,000 still fits.
 constexpr int64 MaxStacks = 1000000;
 // A zero upload time would leave the depot's upload timer with nothing to count; this is instant to the eye.
 constexpr float MinUploadSeconds = 0.01f;
-float CurrentSettings[SettingCount] = {1.f, 100.f};
+float CurrentSettings[SettingCount] = {1.f, 100.f, 1.f};
 
 float SettingValue(const FVariant &Value, float Default)
 {
@@ -44,6 +59,7 @@ float SettingValue(const FVariant &Value, float Default)
     case EVariantTypes::Float: return Value.GetValue<float>();
     case EVariantTypes::Double: return float(Value.GetValue<double>());
     case EVariantTypes::Int32: return float(Value.GetValue<int32>());
+    case EVariantTypes::Bool: return Value.GetValue<bool>() ? 1.f : 0.f;
     default: return Default;
     }
 }
@@ -75,7 +91,301 @@ void Refresh(UWorld *World)
     UE_LOG(LogHyperdepot, Display, TEXT("Depot size x%.0f, upload time %.0f%%: %d stacks per item, %.2f s an upload"), CurrentSettings[SizeMultiplier],
            CurrentSettings[UploadPercent], Depot ? Depot->GetCentralStorageItemStackLimit() : -1, Depot ? Depot->GetCentralStorageTimeToUpload() : -1.f);
 }
+
+// --- Buildings -----------------------------------------------------------------------------------------------------
+const TCHAR *const VanillaFactory = TEXT("/Game/FactoryGame/Buildable/Factory/");
+UClass *PortClass = nullptr, *UploaderClass = nullptr, *ResearchClass = nullptr;
+UClass *Load(const FString &Asset) { return LoadClass<UObject>(nullptr, *FString::Printf(TEXT("/Hyperdepot/%s.%s_C"), *Asset, *Asset)); }
+UClass *Vanilla(const TCHAR *Path) { return LoadClass<UObject>(nullptr, *FString::Printf(TEXT("%s%s"), VanillaFactory, Path)); }
+
+void CopyProperty(UClass *Owner, const TCHAR *Name, const UObject *From, UObject *To)
+{
+    if (const FProperty *Property = Owner->FindPropertyByName(Name))
+        Property->CopyCompleteValue_InContainer(To, From);
+}
+
+void SetText(UObject *Object, const TCHAR *Name, const FText &Value)
+{
+    if (const auto *Property = FindFProperty<FTextProperty>(Object->GetClass(), Name))
+        Property->SetPropertyValue_InContainer(Object, Value);
+}
+
+TArray<FItemAmount> Items(std::initializer_list<TPair<const TCHAR *, int32>> List)
+{
+    TArray<FItemAmount> Result;
+    for (const auto &[Name, Amount] : List)
+        if (UClass *Item = LoadClass<UFGItemDescriptor>(nullptr, *FString::Printf(TEXT("/Game/FactoryGame/Resource/Parts/%s/Desc_%s.Desc_%s_C"), Name, Name, Name)))
+            Result.Add(FItemAmount(Item, Amount));
+        else
+            UE_LOG(LogHyperdepot, Error, TEXT("No such item: %s; left out of a Hyperdepot cost"), Name);
+    return Result;
+}
+
+// Names, descriptions, costs and the unlock onto the generated classes (scripts/make-assets.py).
+void SetUp()
+{
+    UClass *DepotDescriptor = Vanilla(TEXT("CentralStorage/Desc_CentralStorage.Desc_CentralStorage_C"));
+    ResearchClass = Load(TEXT("Research_Hyperdepot"));
+    if (!ResearchClass)
+    {
+        UE_LOG(LogHyperdepot, Error, TEXT("Could not load Research_Hyperdepot; nothing can be unlocked"));
+        return;
+    }
+    ResearchClass->AddToRoot();
+    auto *Unlock = Cast<UHyperdepotUnlock>(UFGSchematic::GetUnlocks(ResearchClass)[0]);
+    // ponytail: costs are a first pass at the depot's own stage of the game; balance once it has been played.
+    ResearchClass->GetDefaultObject<UHyperdepotSchematic>()->Setup(
+        NSLOCTEXT("Hyperdepot", "ResearchName", "Hyperdepot"),
+        NSLOCTEXT("Hyperdepot", "ResearchInfo", "Unlocks the Depot Port, which sends items out of the Dimensional Depot onto belts, and the "
+                                                "Hyper Uploader, which uploads at once and sinks what the depot has no room for."),
+        Items({{TEXT("IronPlateReinforced"), 50}, {TEXT("Rotor"), 50}, {TEXT("Cable"), 200}, {TEXT("ModularFrame"), 10}}),
+        DepotDescriptor ? UFGItemDescriptor::GetBigIcon(DepotDescriptor) : nullptr);
+    struct FPart
+    {
+        const TCHAR *Asset, *VanillaDescriptor;
+        FText Name, Description;
+        TArray<FItemAmount> Cost;
+        UClass **Class;
+    };
+    const FPart Parts[] = {
+        {TEXT("HyperdepotPort"), TEXT("CA_SplitterProgrammable/Desc_ConveyorAttachmentSplitterProgrammable.Desc_ConveyorAttachmentSplitterProgrammable_C"),
+         NSLOCTEXT("Hyperdepot", "PortName", "Depot Port"),
+         NSLOCTEXT("Hyperdepot", "PortInfo", "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out "
+                                             "the items you set for it, as on a Programmable Splitter, taken straight from the depot."),
+         Items({{TEXT("ModularFrame"), 2}, {TEXT("Rotor"), 2}, {TEXT("Cable"), 20}}), &PortClass},
+        {TEXT("HyperdepotUploader"), TEXT("CentralStorage/Desc_CentralStorage.Desc_CentralStorage_C"),
+         NSLOCTEXT("Hyperdepot", "UploaderName", "Hyper Uploader"),
+         NSLOCTEXT("Hyperdepot", "UploaderInfo", "Uploads to the Dimensional Depot the moment items arrive. Once the depot is full of an "
+                                                 "item, the rest goes to the AWESOME Sink for points, so the depot stays topped up and the "
+                                                 "belt never backs up."),
+         Items({{TEXT("IronPlateReinforced"), 10}, {TEXT("Rotor"), 5}, {TEXT("Cable"), 50}}), &UploaderClass},
+    };
+    for (const FPart &Part : Parts)
+    {
+        UClass *Buildable = Load(FString(TEXT("Build_")) + Part.Asset), *Descriptor = Load(FString(TEXT("Desc_")) + Part.Asset),
+               *Recipe = Load(FString(TEXT("Recipe_")) + Part.Asset);
+        if (!Buildable || !Descriptor || !Recipe || !Unlock)
+        {
+            UE_LOG(LogHyperdepot, Error, TEXT("Could not load %s; it will not be buildable"), Part.Asset);
+            continue;
+        }
+        // Keep them loaded: an unreferenced Blueprint class is collected between worlds and comes back vanilla.
+        for (UClass *Class : {Buildable, Descriptor, Recipe})
+            Class->AddToRoot();
+        *Part.Class = Buildable;
+        SetText(Buildable->GetDefaultObject(), TEXT("mDisplayName"), Part.Name);
+        SetText(Buildable->GetDefaultObject(), TEXT("mDescription"), Part.Description);
+        Descriptor->GetDefaultObject<UHyperdepotDescriptor>()->Setup(Buildable, Vanilla(Part.VanillaDescriptor), Part.Name, Part.Description);
+        Recipe->GetDefaultObject<UHyperdepotRecipe>()->Setup(Descriptor, Part.Cost);
+        Unlock->Add(Recipe);
+    }
+}
+
+// The Depot Port's state, shared between the factory threads (its tick and its outputs, which run off the game thread)
+// and the game thread (AHyperdepotSubsystem::Tick), the only place the depot itself is touched.
+using FItem = TSubclassOf<UFGItemDescriptor>;
+constexpr int32 Outputs = 3;
+// ponytail: a port holds this many of each item it sends, taken from the depot a game tick ahead of its belts. Enough
+// for a 30 Hz server to feed belts up to 18,000 a minute; raise it for faster belts.
+constexpr int32 PortReserve = 10;
+constexpr int32 MaxGrabsPerTick = 32;
+struct FPort
+{
+    TMap<FItem, int32> Reserve;
+    TArray<FItem> Sends[Outputs];
+    int32 Next[Outputs] = {};
+};
+FCriticalSection Lock;
+TMap<TWeakObjectPtr<const AActor>, FPort> Ports;
+TMap<FItem, int32> Pending; // taken off port inputs, to upload
+TSet<FItem> Seen, Refused;  // items ports have taken in; those the depot would not take at the last game tick
+
+bool IsWildcard(const UClass *Item)
+{
+    return !Item || Item->IsChildOf<UFGWildCardDescriptor>() || Item->IsChildOf<UFGNoneDescriptor>() || Item->IsChildOf<UFGOverflowDescriptor>() ||
+           Item->IsChildOf<UFGAnyUndefinedDescriptor>();
+}
+
+// --- Spending from storage containers ----------------------------------------------------------------------------
+// The game counts and spends the depot through two functions, from the build gun, painting, blueprints, the workbench
+// and every cost panel: GetNumItemsFromCentralStorage and TryRemoveItemsFromCentralStorage (the depot's own limits use
+// neither). Hooked, they count and spend every storage container as well, depot first. The MAM has its own pair.
+bool FromContainersOn() { return CurrentSettings[FromContainers] > 0.5f; }
+// Our own depot traffic (ports, uploads) leaves containers alone.
+thread_local int32 PoolBypass = 0;
+struct FPoolBypass
+{
+    FPoolBypass() { ++PoolBypass; }
+    ~FPoolBypass() { --PoolBypass; }
+};
+TMap<FItem, int32> ClientPool; // clients: the host's totals, sent every second by AHyperdepotSubsystem
+TMap<FItem, int32> ServerPool; // server: counted at most once a frame
+uint64 ServerPoolFrame = MAX_uint64;
+bool InPool(AFGBuildableStorage *Storage) { return Storage && !Storage->IsA<AFGCentralStorageContainer>() && Storage->GetStorageInventory(); }
+
+// ponytail: counts every container's slots each frame a cost is checked; fine for thousands of containers. Keep a
+// running total from inventory delegates if a huge save shows it.
+const TMap<FItem, int32> &Pool(const UObject *Context)
+{
+    UWorld *World = Context ? Context->GetWorld() : nullptr;
+    if (!World || World->GetNetMode() == NM_Client)
+        return ClientPool;
+    if (ServerPoolFrame != GFrameCounter)
+    {
+        ServerPool.Reset();
+        TArray<FInventoryStack> Stacks;
+        for (TActorIterator<AFGBuildableStorage> It(World); It; ++It)
+            if (InPool(*It))
+            {
+                It->GetStorageInventory()->GetInventoryStacks(Stacks);
+                for (const FInventoryStack &Stack : Stacks)
+                    ServerPool.FindOrAdd(Stack.Item.GetItemClass()) += Stack.NumItems;
+            }
+        ServerPoolFrame = GFrameCounter;
+    }
+    return ServerPool;
+}
+
+int32 TakeFromPool(UWorld *World, FItem Item, int32 Count)
+{
+    int32 Taken = 0;
+    if (World && Count > 0)
+        for (TActorIterator<AFGBuildableStorage> It(World); It && Taken < Count; ++It)
+            if (InPool(*It))
+                if (const int32 Take = FMath::Min(Count - Taken, It->GetStorageInventory()->GetNumItems(Item)); Take > 0)
+                {
+                    It->GetStorageInventory()->Remove(Item, Take);
+                    Taken += Take;
+                }
+    ServerPoolFrame = MAX_uint64;
+    return Taken;
+}
+
+// Inventory, then depot (which counts the containers too while the setting is on).
+bool CanCover(const UObject *Context, UFGInventoryComponent *Inventory, const TArray<FItemAmount> &Cost)
+{
+    const AFGCentralStorageSubsystem *Depot = AFGCentralStorageSubsystem::Get(Context->GetWorld());
+    for (const FItemAmount &Part : Cost)
+        if ((Inventory ? Inventory->GetNumItems(Part.ItemClass) : 0) + (Depot ? Depot->GetNumItemsFromCentralStorage(Part.ItemClass) : 0) < Part.Amount)
+            return false;
+    return true;
+}
+
+void InstallPoolHooks()
+{
+    SUBSCRIBE_METHOD(AFGCentralStorageSubsystem::GetNumItemsFromCentralStorage, [](auto &Scope, const AFGCentralStorageSubsystem *Self, TSubclassOf<UFGItemDescriptor> Item) {
+        if (PoolBypass || !FromContainersOn())
+            return;
+        Scope.Override(Scope(Self, Item) + Pool(Self).FindRef(Item));
+    });
+    SUBSCRIBE_METHOD(AFGCentralStorageSubsystem::TryRemoveItemsFromCentralStorage, [](auto &Scope, AFGCentralStorageSubsystem *Self, TSubclassOf<UFGItemDescriptor> Item, int32 Count) {
+        if (PoolBypass || !FromContainersOn() || !Self->HasAuthority())
+            return;
+        int32 Own;
+        {
+            FPoolBypass Bypass;
+            Own = Self->GetNumItemsFromCentralStorage(Item);
+        }
+        const int32 FromDepot = FMath::Min(Own, Count);
+        const int32 Taken = FromDepot > 0 ? Scope(Self, Item, FromDepot) : 0;
+        Scope.Override(Taken + TakeFromPool(Self->GetWorld(), Item, Count - Taken));
+    });
+    // The MAM normally pays from your inventory alone; with the setting on, the depot and containers make up the rest.
+    SUBSCRIBE_METHOD(AFGResearchManager::CanAffordResearch, [](auto &Scope, const AFGResearchManager *Self, UFGInventoryComponent *Inventory, TSubclassOf<UFGSchematic> Schematic) {
+        if (!FromContainersOn() || Scope(Self, Inventory, Schematic))
+            return;
+        Scope.Override(CanCover(Self, Inventory, UFGSchematic::GetCost(Schematic)));
+    });
+}
 } // namespace
+
+// Friend of the splitter classes (Config/AccessTransformers.ini): the port replaces their tick and output.
+class FHyperdepotHooks
+{
+  public:
+    static void Install()
+    {
+        // PayForResearch is private: the MAM's half of spending from containers (InstallPoolHooks has the rest).
+        SUBSCRIBE_METHOD(AFGResearchManager::PayForResearch, [](auto &Scope, const AFGResearchManager *Self, UFGInventoryComponent *Inventory, TSubclassOf<UFGSchematic> Schematic) {
+            if (!FromContainersOn() || !Inventory)
+                return;
+            const TArray<FItemAmount> Cost = UFGSchematic::GetCost(Schematic);
+            if (Algo::AllOf(Cost, [Inventory](const FItemAmount &Part) { return Inventory->HasItems(Part.ItemClass, Part.Amount); }))
+                return; // the game's own way
+            AFGCentralStorageSubsystem *Depot = AFGCentralStorageSubsystem::Get(Self->GetWorld());
+            if (!Depot || !CanCover(Self, Inventory, Cost))
+            {
+                Scope.Override(false);
+                return;
+            }
+            for (const FItemAmount &Part : Cost)
+            {
+                const int32 FromInventory = FMath::Min(Inventory->GetNumItems(Part.ItemClass), Part.Amount);
+                if (FromInventory > 0)
+                    Inventory->Remove(Part.ItemClass, FromInventory);
+                if (Part.Amount > FromInventory)
+                    Depot->TryRemoveItemsFromCentralStorage(Part.ItemClass, Part.Amount - FromInventory);
+            }
+            Scope.Override(true);
+        });
+        AFGBuildableSplitterSmart *Defaults = GetMutableDefault<AFGBuildableSplitterSmart>();
+        // Input: straight into Pending, while the depot has room for the item (else the belt backs up).
+        SUBSCRIBE_METHOD_VIRTUAL(AFGBuildableSplitterSmart::Factory_Tick, Defaults, [](auto &Scope, AFGBuildableSplitterSmart *Self, float) {
+            if (!PortClass || Self->GetClass() != PortClass)
+                return;
+            Scope.Cancel();
+            for (UFGFactoryConnectionComponent *Input : Self->mInputs)
+                for (int32 Grabs = 0; Input && Input->IsConnected() && Grabs < MaxGrabsPerTick; ++Grabs)
+                {
+                    TArray<FInventoryItem> Next;
+                    if (!Input->Factory_PeekOutput(Next) || Next.IsEmpty())
+                        break;
+                    {
+                        FScopeLock Locked(&Lock);
+                        if (Refused.Contains(Next[0].GetItemClass()))
+                            break;
+                        Seen.Add(Next[0].GetItemClass());
+                    }
+                    FInventoryItem Taken;
+                    float Offset = 0.f;
+                    if (!Input->Factory_GrabOutput(Taken, Offset))
+                        break;
+                    FScopeLock Locked(&Lock);
+                    Pending.FindOrAdd(Taken.GetItemClass()) += 1;
+                }
+        });
+        // Outputs: from the port's reserve, round the items set for that output.
+        SUBSCRIBE_METHOD_VIRTUAL(AFGBuildableSplitterSmart::Factory_GrabOutput_Implementation, Defaults,
+                                 [](auto &Scope, AFGBuildableSplitterSmart *Self, UFGFactoryConnectionComponent *Connection, FInventoryItem &Out, float &Offset,
+                                    TSubclassOf<UFGItemDescriptor> Type) {
+                                     if (!PortClass || Self->GetClass() != PortClass)
+                                         return;
+                                     const int32 Index = Self->mOutputs.IndexOfByKey(Connection);
+                                     FScopeLock Locked(&Lock);
+                                     FPort *State = Ports.Find(TWeakObjectPtr<const AActor>(Self));
+                                     if (State && Index >= 0 && Index < Outputs)
+                                     {
+                                         const TArray<FItem> &Sends = State->Sends[Index];
+                                         for (int32 Step = 0; Step < Sends.Num(); ++Step)
+                                         {
+                                             const int32 Pick = (State->Next[Index] + Step) % Sends.Num();
+                                             if (!IsWildcard(Type) && Sends[Pick] != Type)
+                                                 continue;
+                                             int32 *Has = State->Reserve.Find(Sends[Pick]);
+                                             if (!Has || *Has <= 0)
+                                                 continue;
+                                             --*Has;
+                                             State->Next[Index] = Pick + 1;
+                                             Out = FInventoryItem(Sends[Pick]);
+                                             Offset = 0.f;
+                                             Scope.Override(true);
+                                             return;
+                                         }
+                                     }
+                                     Scope.Override(false);
+                                 });
+    }
+};
 
 void UHyperdepotGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phase)
 {
@@ -86,24 +396,38 @@ void UHyperdepotGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phase
         {
             auto *Setting = NewObject<USMLSessionSetting>(this, *FString::Printf(TEXT("Setting%d"), Index));
             Setting->StrId = SettingKeys[Index];
-            Setting->DisplayName = Index == SizeMultiplier ? NSLOCTEXT("Hyperdepot", "SizeName", "Dimensional Depot size multiplier")
-                                                           : NSLOCTEXT("Hyperdepot", "UploadName", "Dimensional Depot upload time (%)");
-            Setting->ToolTip = Index == SizeMultiplier
-                                   ? NSLOCTEXT("Hyperdepot", "SizeTip",
-                                               "Multiplies how many stacks of each item the depot holds, research included. 1 is the game's own "
-                                               "limit. Lowering it keeps what is stored, but nothing more uploads until it is back under the limit.")
-                                   : NSLOCTEXT("Hyperdepot", "UploadTip",
-                                               "How long an upload takes, research included, as a percentage of the game's time. 100 is the "
-                                               "game's own speed, 0 is instant. Applies to you and to Dimensional Depot Uploaders.");
             Setting->WidgetsToCreate = {FSettingsWidgetLocationDescriptor(UHyperdepotSettingsCategory::StaticClass(),
                                                                           UHyperdepotSettingsCategory::StaticClass(), nullptr, float(Index))};
             Setting->ApplyType = UFGUserSettingApplyType::StaticClass();
-            auto *Slider = NewObject<UFGUserSetting_Slider>(Setting);
-            Slider->MinValue = Slider->MinDisplayValue = SettingMin[Index];
-            Slider->MaxValue = Slider->MaxDisplayValue = SettingMax[Index];
-            Slider->MaxFractionalDigits = 0;
-            Slider->DefaultSliderValue = DefaultSettings[Index];
-            Setting->ValueSelector = Slider;
+            if (Index == FromContainers)
+            {
+                Setting->DisplayName = NSLOCTEXT("Hyperdepot", "ContainersName", "Build, craft and research from storage containers");
+                Setting->ToolTip = NSLOCTEXT("Hyperdepot", "ContainersTip",
+                                             "The build gun, the workbench and the MAM also spend from every storage container, at any "
+                                             "distance. Your inventory and the Dimensional Depot are spent first; containers cover what is "
+                                             "missing. Cost panels count what the containers hold.");
+                auto *CheckBox = NewObject<UFGUserSetting_CheckBox>(Setting);
+                CheckBox->DefaultCheckBoxValue = DefaultSettings[Index] > 0.5f;
+                Setting->ValueSelector = CheckBox;
+            }
+            else
+            {
+                Setting->DisplayName = Index == SizeMultiplier ? NSLOCTEXT("Hyperdepot", "SizeName", "Dimensional Depot size multiplier")
+                                                               : NSLOCTEXT("Hyperdepot", "UploadName", "Dimensional Depot upload time (%)");
+                Setting->ToolTip = Index == SizeMultiplier
+                                       ? NSLOCTEXT("Hyperdepot", "SizeTip",
+                                                   "Multiplies how many stacks of each item the depot holds, research included. 1 is the game's own "
+                                                   "limit. Lowering it keeps what is stored, but nothing more uploads until it is back under the limit.")
+                                       : NSLOCTEXT("Hyperdepot", "UploadTip",
+                                                   "How long an upload takes, research included, as a percentage of the game's time. 100 is the "
+                                                   "game's own speed, 0 is instant. Applies to you and to Dimensional Depot Uploaders.");
+                auto *Slider = NewObject<UFGUserSetting_Slider>(Setting);
+                Slider->MinValue = Slider->MinDisplayValue = SettingMin[Index];
+                Slider->MaxValue = Slider->MaxDisplayValue = SettingMax[Index];
+                Slider->MaxFractionalDigits = 0;
+                Slider->DefaultSliderValue = DefaultSettings[Index];
+                Setting->ValueSelector = Slider;
+            }
             SessionSettings.Add(Setting);
         }
     Super::DispatchLifecycleEvent(Phase);
@@ -115,7 +439,10 @@ void UHyperdepotGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phase
         for (int32 Index = 0; Index < SettingCount; ++Index)
             Store(Index, SettingFromOptions(GameMode->OptionsString, Index));
     });
+    SetUp();
 #if !WITH_EDITOR
+    FHyperdepotHooks::Install();
+    InstallPoolHooks();
     // The game asks the unlock subsystem for both, with research applied; we scale its answer.
     SUBSCRIBE_METHOD(AFGUnlockSubsystem::GetCentralStorageItemStackLimit, [](auto &Scope, const AFGUnlockSubsystem *Self) {
         Scope.Override(int32(FMath::Clamp(int64(Scope(Self)) * int64(CurrentSettings[SizeMultiplier]), int64(1), MaxStacks)));
@@ -126,18 +453,83 @@ void UHyperdepotGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phase
 #endif
 }
 
+void UHyperdepotDescriptor::Setup(UClass *Buildable, UClass *VanillaDescriptor, const FText &Name, const FText &Description)
+{
+    mBuildableClass = Buildable;
+    mUseDisplayNameAndDescription = true;
+    mDisplayName = Name;
+    mDescription = Description;
+    if (!VanillaDescriptor)
+        return;
+    for (const TCHAR *Property : {TEXT("mCategory"), TEXT("mSubCategories"), TEXT("mMenuPriority"), TEXT("mSmallIcon"), TEXT("mPersistentBigIcon")})
+        CopyProperty(UFGItemDescriptor::StaticClass(), Property, VanillaDescriptor->GetDefaultObject(), this);
+    mMenuPriority += 0.01f; // straight after the vanilla building
+}
+
+UHyperdepotRecipe::UHyperdepotRecipe()
+{
+    mManufactoringDuration = 1;
+    mProducedIn.Add(TSoftClassPtr<UObject>(FSoftObjectPath(TEXT("/Game/FactoryGame/Equipment/BuildGun/BP_BuildGun.BP_BuildGun_C"))));
+}
+
+UHyperdepotSchematic::UHyperdepotSchematic()
+{
+    mType = ESchematicType::EST_MAM;
+    mTimeToComplete = 3.f;
+    mUnlocks.Add(CreateDefaultSubobject<UHyperdepotUnlock>(TEXT("Recipes")));
+}
+
+void UHyperdepotSchematic::Setup(const FText &Name, const FText &Description, const TArray<FItemAmount> &Cost, UTexture2D *Icon)
+{
+    mDisplayName = Name;
+    mDescription = Description;
+    mCost = Cost;
+    mSmallSchematicIcon = Icon;
+    mSchematicIcon.SetResourceObject(Icon);
+    mSchematicIcon.ImageSize = FVector2D(256.f, 256.f);
+}
+
 UHyperdepotWorldModule::UHyperdepotWorldModule()
 {
     bRootModule = true;
     ModSubsystems.Add(AHyperdepotSubsystem::StaticClass());
 }
 
-AHyperdepotSubsystem::AHyperdepotSubsystem() { ReplicationPolicy = ESubsystemReplicationPolicy::SpawnOnServer_Replicate; }
+void UHyperdepotWorldModule::DispatchLifecycleEvent(ELifecyclePhase Phase)
+{
+    if (Phase == ELifecyclePhase::CONSTRUCTION)
+    {
+        // Before SML registers this module's content: the MAM tree and its research.
+        if (UClass *Tree = Load(TEXT("ResearchTree_Hyperdepot")))
+        {
+            mResearchTrees.AddUnique(Tree);
+            UClass *Depot = Vanilla(TEXT("CentralStorage/Desc_CentralStorage.Desc_CentralStorage_C"));
+            if (auto *Brush = FindFProperty<FStructProperty>(UFGResearchTree::StaticClass(), TEXT("mResearchTreeIcon")); Brush && Depot)
+            {
+                FSlateBrush *Value = Brush->ContainerPtrToValuePtr<FSlateBrush>(Tree->GetDefaultObject());
+                Value->SetResourceObject(UFGItemDescriptor::GetBigIcon(Depot));
+                Value->ImageSize = FVector2D(256.f, 256.f);
+            }
+        }
+        else
+            UE_LOG(LogHyperdepot, Error, TEXT("Could not load the Hyperdepot research tree; nothing can be unlocked"));
+        if (UClass *Research = Load(TEXT("Research_Hyperdepot")))
+            mSchematics.AddUnique(Research);
+    }
+    Super::DispatchLifecycleEvent(Phase);
+}
+
+AHyperdepotSubsystem::AHyperdepotSubsystem()
+{
+    ReplicationPolicy = ESubsystemReplicationPolicy::SpawnOnServer_Replicate;
+    PrimaryActorTick.bCanEverTick = true;
+}
 
 void AHyperdepotSubsystem::GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(AHyperdepotSubsystem, Settings);
+    DOREPLIFETIME(AHyperdepotSubsystem, PoolTotals);
 }
 
 void AHyperdepotSubsystem::BeginPlay()
@@ -149,6 +541,10 @@ void AHyperdepotSubsystem::BeginPlay()
         for (const TCHAR *Key : SettingKeys)
             Manager->SubscribeToOptionUpdate(Key, FOnOptionUpdated::CreateUObject(this, &AHyperdepotSubsystem::OnSetting));
     Settings = TArray<float>(CurrentSettings, SettingCount);
+    Scratch = NewObject<UFGInventoryComponent>(this, TEXT("HyperdepotScratch"));
+    Scratch->SetIsReplicated(false);
+    Scratch->RegisterComponent();
+    Scratch->Resize(1);
     // The depot may have begun play first; the game mode had the settings in place already, but say what applies.
     Refresh(GetWorld());
 }
@@ -165,6 +561,13 @@ void AHyperdepotSubsystem::OnSetting(FString Id, FVariant Value)
     }), 0.25f, false);
 }
 
+void AHyperdepotSubsystem::OnRep_PoolTotals()
+{
+    ClientPool.Reset();
+    for (const FItemAmount &Part : PoolTotals)
+        ClientPool.Add(Part.ItemClass, Part.Amount);
+}
+
 // Clients: the host's settings.
 void AHyperdepotSubsystem::OnRep_Settings()
 {
@@ -173,4 +576,187 @@ void AHyperdepotSubsystem::OnRep_Settings()
     for (int32 Index = 0; Index < SettingCount; ++Index)
         Store(Index, Settings[Index]);
     Refresh(GetWorld());
+}
+
+void AHyperdepotSubsystem::EndPlay(const EEndPlayReason::Type Reason)
+{
+    // The port state outlives worlds (it is static); the next world starts clean.
+    FScopeLock Locked(&Lock);
+    Ports.Reset();
+    Pending.Reset();
+    ClientPool.Reset();
+    ServerPool.Reset();
+    ServerPoolFrame = MAX_uint64;
+    Seen.Reset();
+    Refused.Reset();
+    Super::EndPlay(Reason);
+}
+
+int32 AHyperdepotSubsystem::AddToDepot(AFGCentralStorageSubsystem *Depot, TSubclassOf<UFGItemDescriptor> Item, int32 Count)
+{
+    // The depot only takes uploads from an inventory slot, so the items go through Scratch's one slot.
+    int32 Done = 0;
+    const int32 StackSize = FMath::Max(1, UFGItemDescriptor::GetStackSize(Item));
+    while (Done < Count)
+    {
+        const int32 Batch = FMath::Min(Count - Done, StackSize);
+        Scratch->AddStackToIndex(0, FInventoryStack(Batch, Item));
+        for (int32 Try = 0; Try < Batch && !Scratch->IsIndexEmpty(0); ++Try)
+            if (!Depot->UploadItemFromInventoryToCentralStorage(Scratch, 0))
+                break;
+        FInventoryStack Left;
+        const int32 Remaining = Scratch->GetStackFromIndex(0, Left) ? Left.NumItems : 0;
+        if (Remaining > 0)
+            Scratch->RemoveFromIndex(0, Remaining);
+        Done += Batch - Remaining;
+        if (Remaining > 0)
+            break;
+    }
+    return Done;
+}
+
+void AHyperdepotSubsystem::ReturnAll(AFGCentralStorageSubsystem *Depot)
+{
+    FPoolBypass Bypass;
+    TMap<FItem, int32> Back;
+    {
+        FScopeLock Locked(&Lock);
+        for (auto &[Port, State] : Ports)
+        {
+            for (const auto &[Item, Count] : State.Reserve)
+                Back.FindOrAdd(Item) += Count;
+            State.Reserve.Reset();
+        }
+        for (const auto &[Item, Count] : Pending)
+            Back.FindOrAdd(Item) += Count;
+        Pending.Reset();
+    }
+    for (const auto &[Item, Count] : Back)
+        if (const int32 Lost = Count - AddToDepot(Depot, Item, Count))
+            UE_LOG(LogHyperdepot, Warning, TEXT("The depot had no room for %d %s; they are gone"), Lost, *GetNameSafe(Item));
+}
+
+void AHyperdepotSubsystem::PreSaveGame_Implementation(int32 SaveVersion, int32 GameVersion)
+{
+    if (AFGCentralStorageSubsystem *Depot = HasAuthority() && Scratch ? AFGCentralStorageSubsystem::Get(GetWorld()) : nullptr)
+        ReturnAll(Depot);
+}
+
+void AHyperdepotSubsystem::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+    AFGCentralStorageSubsystem *Depot = HasAuthority() && Scratch ? AFGCentralStorageSubsystem::Get(GetWorld()) : nullptr;
+    if (!Depot)
+        return;
+    // What the containers hold, for clients' cost panels (the host counts live).
+    PoolTimer -= DeltaSeconds;
+    if (PoolTimer <= 0.f)
+    {
+        PoolTimer = 1.f;
+        PoolTotals.Reset();
+        if (FromContainersOn())
+            for (const auto &[Item, Count] : Pool(this))
+                if (Count > 0)
+                    PoolTotals.Add(FItemAmount(Item, Count));
+    }
+    FPoolBypass Bypass;
+
+    // Port inputs into the depot; what does not fit waits for room.
+    // ponytail: an item the depot never takes (it refuses a few) waits in Pending until the next load. Ports stop
+    // taking it after the first game tick, so that is a handful of items.
+    TMap<FItem, int32> ToUpload;
+    TSet<FItem> Check;
+    {
+        FScopeLock Locked(&Lock);
+        ToUpload = MoveTemp(Pending);
+        Pending.Reset();
+        Check = Seen;
+    }
+    for (const auto &[Item, Count] : ToUpload)
+        if (const int32 Left = Count - AddToDepot(Depot, Item, Count))
+        {
+            FScopeLock Locked(&Lock);
+            Pending.FindOrAdd(Item) += Left;
+        }
+    TSet<FItem> NowRefused;
+    for (const FItem &Item : Check)
+        if (!Depot->CanUploadInventoryItemToCentralStorage(FInventoryItem(Item)))
+            NowRefused.Add(Item);
+
+    // Port outputs: top each port's reserve back up from the depot, and return what no output asks for any more.
+    TSet<const AActor *> Live;
+    TMap<FItem, int32> Back;
+    if (PortClass)
+        for (TActorIterator<AFGBuildableSplitterSmart> It(GetWorld(), PortClass); It; ++It)
+        {
+            AFGBuildableSplitterSmart *Port = *It;
+            Live.Add(Port);
+            TArray<FItem> Sends[Outputs];
+            TSet<FItem> Wanted;
+            for (const FSplitterSortRule &Rule : Port->GetSortRules())
+                if (!IsWildcard(Rule.ItemClass) && Rule.OutputIndex >= 0 && Rule.OutputIndex < Outputs)
+                {
+                    Sends[Rule.OutputIndex].AddUnique(Rule.ItemClass);
+                    Wanted.Add(Rule.ItemClass);
+                }
+            TMap<FItem, int32> Want;
+            {
+                FScopeLock Locked(&Lock);
+                FPort &State = Ports.FindOrAdd(TWeakObjectPtr<const AActor>(Port));
+                for (int32 Output = 0; Output < Outputs; ++Output)
+                    State.Sends[Output] = Sends[Output];
+                for (auto Held = State.Reserve.CreateIterator(); Held; ++Held)
+                    if (!Wanted.Contains(Held->Key))
+                    {
+                        Back.FindOrAdd(Held->Key) += Held->Value;
+                        Held.RemoveCurrent();
+                    }
+                for (const FItem &Item : Wanted)
+                    if (const int32 Has = State.Reserve.FindRef(Item); Has < PortReserve)
+                        Want.Add(Item, PortReserve - Has);
+            }
+            for (const auto &[Item, Count] : Want)
+                if (const int32 Take = FMath::Min(Count, Depot->GetNumItemsFromCentralStorage(Item)); Take > 0)
+                    if (const int32 Got = Depot->TryRemoveItemsFromCentralStorage(Item, Take))
+                    {
+                        FScopeLock Locked(&Lock);
+                        if (FPort *State = Ports.Find(TWeakObjectPtr<const AActor>(Port)))
+                            State->Reserve.FindOrAdd(Item) += Got;
+                    }
+        }
+    {
+        FScopeLock Locked(&Lock);
+        Refused = MoveTemp(NowRefused);
+        for (auto It = Ports.CreateIterator(); It; ++It) // dismantled ports give back what they held
+            if (!Live.Contains(It->Key.Get()))
+            {
+                for (const auto &[Item, Count] : It->Value.Reserve)
+                    Back.FindOrAdd(Item) += Count;
+                It.RemoveCurrent();
+            }
+    }
+    for (const auto &[Item, Count] : Back)
+        AddToDepot(Depot, Item, Count);
+
+    // Hyper Uploaders: upload everything at once; what the depot has no room for goes to the AWESOME Sink.
+    AFGResourceSinkSubsystem *Sink = AFGResourceSinkSubsystem::Get(this);
+    if (UploaderClass)
+        for (TActorIterator<AFGCentralStorageContainer> It(GetWorld(), UploaderClass); It; ++It)
+            if (UFGInventoryComponent *Inventory = It->GetStorageInventory())
+                for (int32 Slot = 0; Slot < Inventory->GetSizeLinear(); ++Slot)
+                {
+                    FInventoryStack Stack;
+                    for (int32 Try = 0; Try < 64 && Inventory->GetStackFromIndex(Slot, Stack) && Stack.HasItems() &&
+                                        Depot->CanUploadInventoryItemToCentralStorage(Stack.Item);
+                         ++Try)
+                        if (!Depot->UploadItemFromInventoryToCentralStorage(Inventory, Slot))
+                            break;
+                    if (!Sink || !Inventory->GetStackFromIndex(Slot, Stack) || !Stack.HasItems())
+                        continue;
+                    int32 Sunk = 0;
+                    while (Sunk < Stack.NumItems && Sink->AddPoints_ThreadSafe(Stack.Item.GetItemClass()))
+                        ++Sunk;
+                    if (Sunk > 0)
+                        Inventory->RemoveFromIndex(Slot, Sunk);
+                }
 }

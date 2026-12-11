@@ -14,6 +14,14 @@ dest="$T/sml-project/Mods/$plugin"
 rm -rf "$dest"
 cp -a "$root/$plugin" "$dest"
 bash "$engine/Engine/Build/BatchFiles/Linux/Build.sh" FactoryEditor Linux Development "-Project=$project" -WaitMutex -MaxParallelActions=8
+# Generated content: start empty every build so nothing stale is cooked.
+rm -rf "$dest/Content"
+mkdir -p "$dest/Content"
+"$engine/Engine/Binaries/Linux/UnrealEditor-Cmd" "$project" -run=pythonscript "-script=$root/scripts/make-assets.py" \
+    -unattended -nosplash -nullrhi -DDC-ForceMemoryCache
+for asset in {Build,Desc,Recipe}_Hyperdepot{Port,Uploader} Research_Hyperdepot ResearchTree_Hyperdepot; do
+    [[ -f "$dest/Content/$asset.uasset" ]] || { echo "Missing generated asset: $asset" >&2; exit 1; }
+done
 bash "$engine/Engine/Build/BatchFiles/RunUAT.sh" "-ScriptsForProject=$project" PackagePlugin "-project=$project" \
     -DLCName=$plugin -clientconfig=Shipping -serverconfig=Shipping -utf8output -build -nocompileeditor \
     -ubtargs=-MaxParallelActions=8 -platform=Win64 -server -serverplatform=Win64+Linux -merge

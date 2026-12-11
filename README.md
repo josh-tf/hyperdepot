@@ -1,10 +1,22 @@
 # Hyperdepot
 
-Per-save settings for the Dimensional Depot, under pause menu > Session Settings > Hyperdepot (also on the new game screen):
+More out of the Dimensional Depot.
+
+## Buildings (MAM > Hyperdepot research)
+
+- **Depot Port** (a Programmable Splitter underneath): whatever comes in on its input is uploaded to the depot at once.
+  Set items on each output as on a Programmable Splitter and the port sends them out, taken straight from the depot.
+  Wildcards (Any, None, Overflow) do nothing on a port.
+- **Hyper Uploader** (a Dimensional Depot Uploader underneath): uploads the moment items arrive. Once the depot is full of
+  an item, the rest goes to the AWESOME Sink for points, so the depot stays topped up and the belt never backs up.
+
+## Save settings (pause menu > Session Settings > Hyperdepot, also on the new game screen)
 
 - **Dimensional Depot size multiplier** (1–1000): multiplies the stacks of each item the depot holds, research included.
 - **Dimensional Depot upload time (%)** (0–100): upload time as a share of the game's, research included. 0 is instant.
+- **Build, craft and research from storage containers** (on by default): the build gun, the workbench and the MAM also
+  spend from every storage container, at any distance. Your inventory and the depot are spent first.
 
-Both apply straight away. A save that never moves them plays as vanilla.
+All apply straight away. Multiplayer clients follow the host's settings.
 
 Requires [SML](https://ficsit.app/mod/SML) 3.12.1+. Build: `scripts/build.sh` (toolchain in `~/development/satisfactory/.toolchains`).
