@@ -18,13 +18,12 @@ Put items from the depot onto belts, upload without ever backing up, empty crate
 
 ## Quick start
 
-1. Research **Hyperdepot** in the MAM. It unlocks both buildings.
-2. Build the **Depot Port** and the **Hyper Uploader** from the build menu, next to the Programmable Splitter and the Dimensional Depot Uploader.
+1. Research the **Hyper Uploader** and then the **Depot Port** in the MAM's **Hyperdepot** tree. Further down it has two depot sizes (+5 and +10 stacks) and two upload speeds, on top of the game's own.
+2. Build the **Depot Port** and the **Hyper Uploader** from the build menu, next to the Programmable Splitter and the Dimensional Depot Uploader. Prefer them in one place? Pause menu > **Mods** > **Hyperdepot** > **Show in the Hyper build menu tab** moves them to their own **Hyper** tab, shared with Hyperbelt, Hyperpipes and Hyperspawner when installed.
 3. To change the depot's size or upload speed, open pause menu > **Session Settings** > **Hyperdepot**.
 
 | | What it does | Cost |
 | --- | --- | --- |
-| Hyperdepot research (MAM) | unlocks both buildings | 50 Reinforced Iron Plate, 50 Rotor, 200 Cable, 10 Modular Frame |
 | Depot Port | belts items out of the depot, and uploads what comes in | 2 Modular Frame, 2 Rotor, 20 Cable |
 | Hyper Uploader | uploads at once, and sinks what the depot has no room for | 10 Reinforced Iron Plate, 5 Rotor, 50 Cable |
 
