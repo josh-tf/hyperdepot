@@ -460,5 +460,6 @@ for name, (build, meshes, textures) in BUILDINGS.items():
             obj.hide_render = obj.type == "MESH" and obj not in game
         render(preview / (name + "_stock.png"), low, high, angle, 512, [body])
     else:
-        for size in (512, 256):
-            render(ROOT / "assets/icons" / ("T_Hyperdepot%s_%d.png" % (name, size)), low, high, angle, size, [o for o in scene.objects if o.type == "MESH" and not o.name.startswith("SM_Glow")])
+        for size in (1024, 512, 256):  # the largest is for the banner and logo (scripts/make-banner.mjs)
+            path = ROOT / "docs/media" / ("render-%s.png" % name.lower()) if size == 1024 else ROOT / "assets/icons" / ("T_Hyperdepot%s_%d.png" % (name, size))
+            render(path, low, high, angle, size, [o for o in scene.objects if o.type == "MESH" and not o.name.startswith("SM_Glow")])

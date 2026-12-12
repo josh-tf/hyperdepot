@@ -1,5 +1,7 @@
 # Hyperdepot
 
+![Hyperdepot](docs/media/banner.png)
+
 More out of the Dimensional Depot.
 
 ## Buildings (MAM > Hyperdepot research)
