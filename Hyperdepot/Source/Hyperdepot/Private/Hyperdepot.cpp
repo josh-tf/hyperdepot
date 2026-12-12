@@ -1,7 +1,12 @@
 #include "Hyperdepot.h"
+#include "Brushes/SlateImageBrush.h"
 #include "Buildables/FGBuildableSplitterSmart.h"
 #include "Buildables/FGBuildableStorage.h"
 #include "Buildables/FGCentralStorageContainer.h"
+#include "Configuration/ConfigManager.h"
+#include "Configuration/Properties/ConfigPropertyBool.h"
+#include "Configuration/Properties/ConfigPropertySection.h"
+#include "Configuration/Properties/WidgetExtension/CP_Section.h"
 #include "Engine/AssetManager.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
@@ -42,6 +47,8 @@
 #include "Settings/FGUserSetting.h"
 #include "Settings/FGUserSettingApplyType.h"
 #include "Styling/CoreStyle.h"
+#include "UObject/ConstructorHelpers.h"
+#include "UObject/UObjectIterator.h"
 #include "Blueprint/UserWidget.h"
 #include "Blueprint/WidgetBlueprintLibrary.h"
 #include "UI/FGInteractWidget.h"
@@ -280,6 +287,26 @@ void SetUp()
         Recipe->GetDefaultObject<UHyperdepotRecipe>()->Setup(Descriptor, Part.Cost);
         Unlock->Add(Recipe);
     }
+}
+
+// The shared Hyper build menu tab. Hyperbelt, Hyperpipes and Hyperspawner each define one and each takes the first of these
+// that is loaded, so every installed mod lands in the same tab. They don't know Hyperdepot, so ours is last, for when none is.
+constexpr float HyperTabPriority = 3.5f; // between Logistics (3) and Organization (4)
+const TCHAR *const HyperTabKey = TEXT("HyperTab");
+UClass *HyperTab()
+{
+    for (const TCHAR *Path : {TEXT("/Script/Hyperbelt.HyperbeltHyperCategory"), TEXT("/Script/Hyperpipes.HyperpipesHyperCategory"),
+                              TEXT("/Script/Hyperspawner.HyperspawnerHyperCategory")})
+        if (UClass *Tab = FindObject<UClass>(nullptr, Path))
+            return Tab;
+    return UHyperdepotHyperCategory::StaticClass();
+}
+UConfigPropertyBool *HyperTabSetting(const UGameInstance *Instance)
+{
+    auto *Manager = Instance ? Instance->GetSubsystem<UConfigManager>() : nullptr;
+    auto *Root = Manager ? Manager->GetConfigurationRootSection(FConfigId{TEXT("Hyperdepot"), FString()}) : nullptr;
+    auto *Found = Root ? Root->SectionProperties.Find(HyperTabKey) : nullptr;
+    return Found ? Cast<UConfigPropertyBool>(*Found) : nullptr;
 }
 
 // The Depot Port's state, shared between the factory threads (its tick and its outputs, which run off the game thread)
@@ -599,6 +626,22 @@ class FHyperdepotHooks
     }
 };
 
+UHyperdepotGameInstanceModule::UHyperdepotGameInstanceModule()
+{
+    bRootModule = true;
+    ModConfigurations.Add(UHyperdepotConfig::StaticClass());
+}
+
+void UHyperdepotGameInstanceModule::PlaceInMenu()
+{
+    const UConfigPropertyBool *Setting = HyperTabSetting(GetGameInstance());
+    const bool InTab = Setting && Setting->Value;
+    for (TObjectIterator<UClass> It; It; ++It)
+        if (It->IsChildOf<UHyperdepotDescriptor>())
+            It->GetDefaultObject<UHyperdepotDescriptor>()->PlaceInMenu(InTab);
+    UE_LOG(LogHyperdepot, Display, TEXT("Build menu: %s (tab %s)"), InTab ? TEXT("Hyper tab") : TEXT("inline"), *GetNameSafe(HyperTab()));
+}
+
 void UHyperdepotGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phase)
 {
     if (Phase == ELifecyclePhase::INITIALIZATION)
@@ -668,6 +711,13 @@ void UHyperdepotGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phase
         }
     }
     Super::DispatchLifecycleEvent(Phase);
+    if (Phase == ELifecyclePhase::POST_INITIALIZATION)
+    {
+        // Every mod's tab class exists by now, so HyperTab() picks the same one in all four.
+        if (auto *Tab = HyperTabSetting(GetGameInstance()))
+            Tab->OnPropertyValueChanged.AddUniqueDynamic(this, &UHyperdepotGameInstanceModule::PlaceInMenu);
+        PlaceInMenu();
+    }
     if (Phase != ELifecyclePhase::INITIALIZATION)
         return;
     // Every time a world's game mode starts (the server's; clients get the host's from AHyperdepotSubsystem): this save's
@@ -703,6 +753,49 @@ void UHyperdepotDescriptor::Setup(UClass *Buildable, UClass *VanillaDescriptor, 
     for (const TCHAR *Property : {TEXT("mCategory"), TEXT("mSubCategories"), TEXT("mMenuPriority")}) // our icons: scripts/make-assets.py
         CopyProperty(UFGItemDescriptor::StaticClass(), Property, VanillaDescriptor->GetDefaultObject(), this);
     mMenuPriority += 0.01f; // straight after the vanilla building
+    InlineCategory = mCategory;
+    InlineSubCategories = mSubCategories;
+}
+void UHyperdepotDescriptor::PlaceInMenu(bool InHyperTab)
+{
+    if (!InlineCategory)
+        return;
+    mCategory = InHyperTab ? HyperTab() : InlineCategory.Get();
+    if (InHyperTab)
+        mSubCategories = {UHyperdepotSubCategory::StaticClass()};
+    else
+        mSubCategories = InlineSubCategories;
+}
+
+UHyperdepotHyperCategory::UHyperdepotHyperCategory()
+{
+    mDisplayName = NSLOCTEXT("Hyperdepot", "HyperTab", "Hyper");
+    mMenuPriority = HyperTabPriority;
+    if (auto *Texture = LoadObject<UTexture2D>(nullptr, TEXT("/Hyperdepot/Icons/T_HyperCategory_128.T_HyperCategory_128"), nullptr, LOAD_NoWarn))
+        mCategoryIcon = FSlateImageBrush(Texture, FVector2D(128, 128));
+}
+
+UHyperdepotConfig::UHyperdepotConfig()
+{
+    ConfigId = FConfigId{TEXT("Hyperdepot"), FString()};
+    DisplayName = NSLOCTEXT("Hyperdepot", "ConfigName", "Hyperdepot");
+    Description = NSLOCTEXT("Hyperdepot", "ConfigDescription", "Your own game's preferences; they change nothing for other players.");
+    // SML only draws its Blueprint property classes (the native ones draw an empty panel), as Teleport Logistics found.
+    static ConstructorHelpers::FClassFinder<UConfigPropertySection> SectionClass(TEXT("/SML/Interface/UI/Menu/Mods/ConfigProperties/BP_ConfigPropertySection"));
+    static ConstructorHelpers::FClassFinder<UConfigPropertyBool> BoolClass(TEXT("/SML/Interface/UI/Menu/Mods/ConfigProperties/BP_ConfigPropertyBool"));
+    auto *Section = Cast<UConfigPropertySection>(CreateDefaultSubobject(TEXT("RootSection"), UConfigPropertySection::StaticClass(),
+                                                                         SectionClass.Succeeded() ? SectionClass.Class.Get() : UConfigPropertySection::StaticClass(), true, false));
+    if (auto *Layout = Cast<UCP_Section>(Section))
+        Layout->WidgetType = ECP_SectionWidgetType::CPS_Vertical;
+    auto *Tab = Cast<UConfigPropertyBool>(CreateDefaultSubobject(TEXT("HyperTab"), UConfigPropertyBool::StaticClass(),
+                                                                  BoolClass.Succeeded() ? BoolClass.Class.Get() : UConfigPropertyBool::StaticClass(), true, false));
+    Tab->DisplayName = NSLOCTEXT("Hyperdepot", "HyperTabName", "Show in the Hyper build menu tab");
+    Tab->Tooltip = NSLOCTEXT("Hyperdepot", "HyperTabTip",
+                             "Off: the Depot Port and Hyper Uploader sit just after the vanilla buildings they are based on.\n\nOn: they move to "
+                             "their own Hyper tab, which Hyperbelt, Hyperpipes and Hyperspawner share when installed.");
+    Tab->DefaultValue = Tab->Value = false;
+    Section->SectionProperties.Add(HyperTabKey, Tab);
+    RootSection = Section;
 }
 
 UHyperdepotRecipe::UHyperdepotRecipe()

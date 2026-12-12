@@ -1,5 +1,8 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "Configuration/ModConfiguration.h"
+#include "FGBuildCategory.h"
+#include "FGBuildSubCategory.h"
 #include "ItemAmount.h"
 #include "FGRecipe.h"
 #include "FGRemoteCallObject.h"
@@ -30,6 +33,47 @@ class HYPERDEPOT_API UHyperdepotDescriptor : public UFGBuildingDescriptor
   public:
     /** Named ours, placed and drawn as the vanilla building it is built on, just after it in the build menu. */
     void Setup(UClass *Buildable, UClass *VanillaDescriptor, const FText &Name, const FText &Description);
+    /** Into the shared Hyper tab, or back to the inline place Setup copied from the vanilla building. */
+    void PlaceInMenu(bool InHyperTab);
+
+  private:
+    // Properties, so the game's categories stay loaded while only these point at them.
+    UPROPERTY(Transient)
+    TSubclassOf<UFGCategory> InlineCategory;
+    UPROPERTY(Transient)
+    TArray<TSubclassOf<UFGCategory>> InlineSubCategories;
+};
+
+/** The shared "Hyper" build menu tab (pause menu > Mods > Hyperdepot). Hyperbelt, Hyperpipes and Hyperspawner define the same
+ *  tab; all four use the first one loaded, ours last (see HyperTab in Hyperdepot.cpp), so one tab holds whichever are installed. */
+UCLASS()
+class HYPERDEPOT_API UHyperdepotHyperCategory : public UFGBuildCategory
+{
+    GENERATED_BODY()
+  public:
+    UHyperdepotHyperCategory();
+};
+
+/** Client-side preferences (pause menu > Mods): where the build menu shows Hyperdepot's buildings. */
+UCLASS()
+class HYPERDEPOT_API UHyperdepotConfig : public UModConfiguration
+{
+    GENERATED_BODY()
+  public:
+    UHyperdepotConfig();
+};
+
+/** Hyperdepot's section in the Hyper tab, after the other mods' (1 to 4). Inline, the buildings sit in the game's own sections. */
+UCLASS()
+class HYPERDEPOT_API UHyperdepotSubCategory : public UFGBuildSubCategory
+{
+    GENERATED_BODY()
+  public:
+    UHyperdepotSubCategory()
+    {
+        mDisplayName = NSLOCTEXT("Hyperdepot", "Section", "Hyperdepot");
+        mMenuPriority = 5.f;
+    }
 };
 
 UCLASS(Blueprintable)
@@ -70,8 +114,13 @@ class HYPERDEPOT_API UHyperdepotGameInstanceModule : public UGameInstanceModule
 {
     GENERATED_BODY()
   public:
-    UHyperdepotGameInstanceModule() { bRootModule = true; }
+    UHyperdepotGameInstanceModule();
     virtual void DispatchLifecycleEvent(ELifecyclePhase Phase) override;
+
+  private:
+    /** Applies the "Show in the Hyper tab" setting; bound to its change so the build menu follows at once. */
+    UFUNCTION()
+    void PlaceInMenu();
 };
 
 UCLASS()

@@ -228,16 +228,21 @@ if uploader_body in list(stock_body.get_editor_property("override_materials")):
     raise RuntimeError("The vanilla uploader was changed")
 
 # Build menu icons.
+def ui_icon(name):
+    icon = import_file("icons/T_%s.png" % name, "Icons")
+    icon.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_UI)
+    icon.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_EDITOR_ICON)
+    # Mips, as the game's own icons have: the build menu draws them at about 85 px, and without mips they look jagged.
+    icon.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_SIMPLE_AVERAGE)
+    icon.set_editor_property("never_stream", True)
+    return save(icon)
+
+
+ui_icon("HyperCategory_128")  # the shared Hyper build menu tab: Hyperspawner's file, keep the mods' copies alike
 for name, _ in PARTS:
     descriptor = unreal.EditorAssetLibrary.load_asset("/Hyperdepot/Desc_" + name)
     for size, field in ((256, "mSmallIcon"), (512, "mPersistentBigIcon")):
-        icon = import_file("icons/T_%s_%d.png" % (name, size), "Icons")
-        icon.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_UI)
-        icon.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_EDITOR_ICON)
-        # Mips, as the game's own icons have: the build menu draws them at about 85 px, and without mips they look jagged.
-        icon.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_SIMPLE_AVERAGE)
-        icon.set_editor_property("never_stream", True)
-        save(icon)
+        icon = ui_icon("%s_%d" % (name, size))
         unreal.get_default_object(descriptor.generated_class()).set_editor_property(field, icon)
     unreal.BlueprintEditorLibrary.compile_blueprint(descriptor)
     save(descriptor)
