@@ -14,5 +14,8 @@ public class Hyperdepot : ModuleRules
             "NavigationSystem", "AIModule", "GameplayTasks", "RenderCore", "CinematicCamera",
             "Foliage", "GameplayTags", "EnhancedInput"
         });
+        // scripts/self-test.sh: the in-game checks (Private/SelfTest.inl) are compiled into test builds only.
+        bool SelfTest = System.Environment.GetEnvironmentVariable("HYPERDEPOT_SELFTEST") == "1";
+        PrivateDefinitions.Add("HYPERDEPOT_SELFTEST=" + (SelfTest ? "1" : "0"));
     }
 }

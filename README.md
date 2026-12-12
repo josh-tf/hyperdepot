@@ -66,6 +66,8 @@ bash scripts/build.sh
 
 The banner and logo in `docs/media` come from `node scripts/make-banner.mjs`.
 
+`scripts/self-test.sh` builds a Linux server version into `out/` that checks the settings, ports, uploads, restock and research in game, and that no item is lost, 20 seconds after a world loads. Look for `SELFTEST` in the server's log. It takes its content from the last full build.
+
 [Models and icons](docs/models.md)
 
 ## Credits

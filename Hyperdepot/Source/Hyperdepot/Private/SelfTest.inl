@@ -1,0 +1,472 @@
+// In-game checks of the real code paths, on a dedicated server with nobody on it. Test builds only: scripts/self-test.sh.
+// It ends in the middle of an upload with the depot full. Save and load then, and the next run checks nothing was lost.
+#include "Equipment/FGEquipment.h"
+#include "FGBuildableSubsystem.h"
+#include "FGRecipeManager.h"
+#include "FGSchematicManager.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+
+struct FHyperdepotSelfTest
+{
+    AHyperdepotSubsystem *Mod;
+    UWorld *World = Mod->GetWorld();
+    AFGCentralStorageSubsystem *Depot = AFGCentralStorageSubsystem::Get(World);
+    AFGUnlockSubsystem *Unlocks = AFGUnlockSubsystem::Get(World);
+    UClass *Plate = Part(TEXT("IronPlate")), *Rod = Part(TEXT("IronRod"));
+    UClass *Saw = LoadClass<UFGItemDescriptor>(nullptr, TEXT("/Game/FactoryGame/Equipment/Chainsaw/Desc_Chainsaw.Desc_Chainsaw_C"));
+    UClass *StorageClass = Vanilla(TEXT("StorageContainerMk1/Build_StorageContainerMk1.Build_StorageContainerMk1_C"));
+    AFGPlayerController *Controller = nullptr;
+    AFGCharacterPlayer *Player = nullptr;
+    UHyperdepotRemoteCallObject *Remote = nullptr;
+    UFGInventoryComponent *Bag = nullptr, *Box = nullptr;
+    AFGBuildableStorage *BoxActor = nullptr;
+    int32 Passes = 0, Failures = 0;
+
+    static UClass *Part(const TCHAR *Name)
+    {
+        return LoadClass<UFGItemDescriptor>(nullptr, *FString::Printf(TEXT("/Game/FactoryGame/Resource/Parts/%s/Desc_%s.Desc_%s_C"), Name, Name, Name));
+    }
+    void Check(bool bPass, const FString &What)
+    {
+        ++(bPass ? Passes : Failures);
+        UE_LOG(LogHyperdepot, Display, TEXT("SELFTEST %s %s"), bPass ? TEXT("pass") : TEXT("FAIL"), *What);
+    }
+    // What SML calls when a slider moves, without its wait.
+    void Set(ESetting Index, float Value)
+    {
+        Mod->OnSetting(SettingKeys[Index], FVariant(Value));
+        Refresh(World);
+    }
+    int32 Own(FItem Item) const
+    {
+        FPoolBypass Bypass;
+        return Depot->GetNumItemsFromCentralStorage(Item);
+    }
+    // Makes the depot hold Count.
+    void Put(FItem Item, int32 Count)
+    {
+        FPoolBypass Bypass;
+        if (const int32 Has = Own(Item); Has > Count)
+            Depot->TryRemoveItemsFromCentralStorage(Item, Has - Count);
+        else
+            Mod->AddToDepot(Depot, Item, Count - Has);
+        if (Own(Item) != Count)
+            Check(false, FString::Printf(TEXT("the depot should hold %d %s for this, not %d"), Count, *GetNameSafe(Item), Own(Item)));
+    }
+    // Every one of Item in the world: depot, ports, containers and the player.
+    int32 Everywhere(FItem Item) const
+    {
+        int32 Total = Own(Item) + (Bag ? Bag->GetNumItems(Item) : 0);
+        for (TActorIterator<AFGBuildableStorage> It(World); It; ++It)
+            if (InPool(*It))
+                Total += It->GetStorageInventory()->GetNumItems(Item);
+        FScopeLock Locked(&Lock);
+        Total += Pending.FindRef(Item);
+        for (const auto &[Port, State] : Ports)
+            Total += State.Reserve.FindRef(Item);
+        return Total;
+    }
+    template <class T> T *Build(UClass *Class, float X)
+    {
+        const FTransform At(FVector(X, 0., 50000.));
+        auto *Building = Cast<T>(AFGBuildableSubsystem::Get(World)->BeginSpawnBuildable(Class, At));
+        Building->FinishSpawning(At);
+        return Building;
+    }
+    void Upload()
+    {
+        for (int32 Tick = 0; Tick < 5000 && Remote->Uploading; ++Tick)
+            Mod->Tick(0.05f);
+    }
+    bool HasResearch(const TCHAR *Asset) const
+    {
+        UClass *Research = Load(Asset);
+        return Research && AFGSchematicManager::Get(World)->IsSchematicPurchased(Research);
+    }
+    static FString StateFile() { return FPaths::ProjectSavedDir() / TEXT("HyperdepotSelfTest.txt"); }
+    FString State() const
+    {
+        FString Text = FString::Printf(TEXT("%d plates, %d rods"), Everywhere(Plate), Everywhere(Rod));
+        if (HasResearch(Upgrades[0].Research)) // else only the unlocks were tried, and no save keeps those
+            Text += FString::Printf(TEXT(", %d stacks, %.4f s"), Depot->GetCentralStorageItemStackLimit(), Depot->GetCentralStorageTimeToUpload());
+        return Text;
+    }
+
+    void Settings()
+    {
+        Set(SizeMultiplier, 1.f);
+        const int32 Stacks = Depot->GetCentralStorageItemStackLimit();
+        Set(SizeMultiplier, 10.f);
+        const int32 Ten = Depot->GetCentralStorageItemStackLimit();
+        Set(SizeMultiplier, 5000.f);
+        Check(Stacks > 0 && Ten == Stacks * 10 && Depot->GetCentralStorageItemStackLimit() == Stacks * 1000,
+              FString::Printf(TEXT("size multiplier: %d stacks, at 10 %d, past the slider's end %d"), Stacks, Ten, Depot->GetCentralStorageItemStackLimit()));
+        Set(SizeMultiplier, 1.f);
+        const float Seconds = Depot->GetCentralStorageTimeToUpload();
+        Set(UploadPercent, 50.f);
+        const float Half = Depot->GetCentralStorageTimeToUpload();
+        Set(UploadPercent, 0.f);
+        Check(FMath::IsNearlyEqual(Half * 2.f, Seconds, 0.001f) && Depot->GetCentralStorageTimeToUpload() == MinUploadSeconds,
+              FString::Printf(TEXT("upload time %.3f s, at 50%% %.3f s, at 0%% %.3f s"), Seconds, Half, Depot->GetCentralStorageTimeToUpload()));
+
+        Put(Plate, 100);
+        Box->Empty();
+        Box->AddStack(FInventoryStack(150, Plate), true);
+        Set(FromContainers, 0.f);
+        const int32 Off = Depot->GetNumItemsFromCentralStorage(Plate), Before = Everywhere(Plate);
+        Set(FromContainers, 1.f);
+        ServerPoolFrame = MAX_uint64; // the containers are counted once a frame, and this is all one frame
+        const int32 On = Depot->GetNumItemsFromCentralStorage(Plate), Spent = Depot->TryRemoveItemsFromCentralStorage(Plate, 130);
+        Check(Off == 100 && On == 250 && Spent == 130 && Own(Plate) == 0 && Box->GetNumItems(Plate) == 120 && Everywhere(Plate) + Spent == Before,
+              FString::Printf(TEXT("spending from containers: off counts %d, on %d; spent %d, depot first, %d left in the container"), Off, On, Spent, Box->GetNumItems(Plate)));
+    }
+
+    // Belts empty a full depot through a port, down to what it leaves.
+    void PortFloor(float Keep, bool bContainers)
+    {
+        Set(PortKeepPercent, Keep);
+        Set(FromContainers, bContainers);
+        const int32 Limit = Depot->GetCentralStorageItemLimit(Plate), Floor = Limit * int32(Keep) / 100;
+        Put(Plate, Limit);
+        Box->Empty();
+        Box->AddStack(FInventoryStack(400, Plate), true);
+        const int32 Before = Everywhere(Plate);
+        auto *Port = Build<AFGBuildableSplitterSmart>(PortClass, 3000.f);
+        FSplitterSortRule Rules[2];
+        Rules[0].ItemClass = Plate;
+        Rules[0].OutputIndex = 0;
+        Rules[1].ItemClass = UFGWildCardDescriptor::StaticClass();
+        Rules[1].OutputIndex = 1;
+        Port->SetSortRules(TArray<FSplitterSortRule>(Rules, 2));
+        int32 Sent = 0;
+        for (int32 Idle = 0; Idle < 3;)
+        {
+            Mod->Tick(0.01f);
+            const int32 Was = Sent;
+            while (FHyperdepotHooks::Grab(Port, 0) == Plate)
+                ++Sent;
+            Idle = Sent == Was ? Idle + 1 : 0;
+        }
+        Check(Own(Plate) == Floor && Sent == Limit - Floor && Box->GetNumItems(Plate) == 400 && Everywhere(Plate) + Sent == Before,
+              FString::Printf(TEXT("port leaving %.0f%% of %d, containers %s: sent %d, left %d, %d still in the container"), Keep, Limit, bContainers ? TEXT("on") : TEXT("off"), Sent,
+                              Own(Plate), Box->GetNumItems(Plate)));
+        Check(Port->GetSortRules().Num() == 1, TEXT("the port dropped its wildcard rule"));
+        if (Floor > 0)
+        {
+            Set(FromContainers, 0.f);
+            Check(Depot->TryRemoveItemsFromCentralStorage(Plate, 5) == 5, TEXT("a player still spends what ports leave"));
+        }
+        Port->Destroy();
+        Mod->Tick(0.01f);
+    }
+
+    // What a port holds goes back when the world is saved or it is dismantled, with the depot full both times.
+    void PortGivesBack()
+    {
+        Set(PortKeepPercent, DefaultSettings[PortKeepPercent]);
+        const int32 Limit = Depot->GetCentralStorageItemLimit(Plate);
+        Put(Plate, Limit);
+        auto *Port = Build<AFGBuildableSplitterSmart>(PortClass, 3000.f);
+        FSplitterSortRule Rule;
+        Rule.ItemClass = Plate;
+        Rule.OutputIndex = 0;
+        Port->SetSortRules({Rule});
+        Mod->Tick(0.01f);
+        Put(Plate, Limit); // full again, with the port's reserve on top
+        const int32 Before = Everywhere(Plate);
+        IFGSaveInterface::Execute_PreSaveGame(Mod, 0, 0);
+        const int32 Saved = Own(Plate) + Box->GetNumItems(Plate) + (Mod->Waiting.Num() == 1 ? Mod->Waiting[0].Amount : 0);
+        Check(Before == Limit + PortReserve + Box->GetNumItems(Plate) && Saved == Before && Everywhere(Plate) == Before,
+              FString::Printf(TEXT("saving with a full depot: %d plates, %d in the save"), Before, Saved));
+        {
+            FScopeLock Locked(&Lock);
+            Pending.Reset(); // as a fresh load finds it
+        }
+        IFGSaveInterface::Execute_PostLoadGame(Mod, 0, 0);
+        Check(Everywhere(Plate) == Before, FString::Printf(TEXT("loading it: %d plates"), Everywhere(Plate)));
+        Mod->Tick(0.01f);
+        Port->Destroy();
+        Mod->Tick(0.01f);
+        Check(Everywhere(Plate) == Before, FString::Printf(TEXT("dismantling the port: %d plates"), Everywhere(Plate)));
+        Put(Plate, 0);
+        Mod->Tick(0.01f);
+        Check(Own(Plate) == Before - Limit - Box->GetNumItems(Plate) && Pending.IsEmpty(), FString::Printf(TEXT("what waited went in once there was room: %d"), Own(Plate)));
+    }
+
+    void ContainerUpload()
+    {
+        Put(Plate, 0);
+        const int32 Limit = Depot->GetCentralStorageItemLimit(Plate);
+        Box->Empty();
+        Box->AddStack(FInventoryStack(Limit + 50, Plate), true);
+        const int32 Before = Everywhere(Plate);
+        Set(UploadPercent, 100.f);
+        Remote->Server_ToggleUpload_Implementation(BoxActor);
+        Check(Remote->Uploading == BoxActor, TEXT("a container starts uploading"));
+        Mod->Tick(Depot->GetCentralStorageTimeToUpload() * 3.5f);
+        Check(Own(Plate) == 3 && Everywhere(Plate) == Before, FString::Printf(TEXT("three and a half upload times: %d uploaded"), Own(Plate)));
+        Remote->Server_ToggleUpload_Implementation(BoxActor);
+        Mod->Tick(100.f);
+        Check(!Remote->Uploading && Own(Plate) == 3, TEXT("the key again stops it"));
+        Set(UploadPercent, 0.f);
+        Remote->Server_ToggleUpload_Implementation(BoxActor);
+        Upload();
+        Check(Own(Plate) == Limit && Box->GetNumItems(Plate) == 50 && !Remote->Uploading && Everywhere(Plate) == Before,
+              FString::Printf(TEXT("container into a depot with room for %d: %d in it, %d left"), Limit, Own(Plate), Box->GetNumItems(Plate)));
+
+        auto *Far = Build<AFGBuildableStorage>(StorageClass, 10000.f);
+        Remote->Server_ToggleUpload_Implementation(Far);
+        Check(!Remote->Uploading, TEXT("the server refuses a container out of reach"));
+        Far->Destroy();
+        auto *Uploader = Build<AFGCentralStorageContainer>(UploaderClass, -800.f);
+        Remote->Server_ToggleUpload_Implementation(Uploader);
+        Check(!Remote->Uploading, TEXT("and a depot uploader"));
+        Uploader->Destroy();
+    }
+
+    void InventoryUpload()
+    {
+        Set(SizeMultiplier, 10.f);
+        Set(UploadPercent, 0.f);
+        Put(Rod, 0);
+        Box->Empty();
+        const bool bSaws = Saw && Mod->AddToDepot(Depot, Saw, 1) == 1;
+        FInventoryItem Used(Plate); // a plate with a state of its own, as a half-empty magazine has
+        Used.SetItemState(FFGDynamicStruct(FItemAmount(Rod, 1)));
+        for (const int32 Keep : {1, 2, 0})
+        {
+            Set(KeepStacks, Keep);
+            Put(Plate, 10);
+            Bag->Empty();
+            Bag->AddStack(FInventoryStack(450, Plate), true);
+            Bag->AddStack(FInventoryStack(100, Rod), true);
+            Bag->AddStack(FInventoryStack(1, Saw), true);
+            if (Keep == 0)
+                Bag->AddStack(FInventoryStack(Used), true);
+            const int32 Before = Everywhere(Plate), Left = Keep > 0 ? Keep * 200 : 1;
+            Remote->Server_ToggleUpload_Implementation(Player);
+            Upload();
+            Check(Bag->GetNumItems(Plate) == Left && Own(Plate) == Before - Left && Everywhere(Plate) == Before,
+                  FString::Printf(TEXT("inventory upload keeping %d stacks: %d plates kept, %d in the depot"), Keep, Bag->GetNumItems(Plate), Own(Plate)));
+            Check(Bag->GetNumItems(Rod) == 100 && Own(Rod) == 0 && Bag->GetNumItems(Saw) == 1,
+                  FString::Printf(TEXT("rods the depot has none of stay, and the chainsaw (%s the depot)"), bSaws ? TEXT("one is in") : TEXT("not allowed in")));
+        }
+        Bag->Empty();
+        Bag->AddStack(FInventoryStack(100, Plate), true);
+        const int32 Before = Everywhere(Plate);
+        Set(UploadPercent, 100.f);
+        Remote->Server_ToggleUpload_Implementation(Player);
+        Mod->Tick(Depot->GetCentralStorageTimeToUpload() * 2.5f);
+        Controller->UnPossess(); // what dying or leaving does to it
+        Mod->Tick(100.f);
+        Check(!Remote->Uploading && Bag->GetNumItems(Plate) == 98 && Everywhere(Plate) == Before, FString::Printf(TEXT("losing the player stops it: %d of 100 left on them"), Bag->GetNumItems(Plate)));
+        Controller->Possess(Player);
+        Remote->Server_ToggleUpload_Implementation(Player);
+        Set(UploadInventory, 0.f);
+        Mod->Tick(100.f);
+        const bool bStopped = !Remote->Uploading;
+        Remote->Server_ToggleUpload_Implementation(Player);
+        Check(bStopped && !Remote->Uploading && Bag->GetNumItems(Plate) == 98, TEXT("turned off, it stops and does not start"));
+        Set(UploadInventory, 1.f);
+        Set(KeepStacks, DefaultSettings[KeepStacks]);
+    }
+
+    // Presses the restock key with Carried plates on the player and Stored in the depot.
+    void RestockOnce(int32 Stacks, int32 Carried, int32 Stored, int32 Wanted)
+    {
+        Set(RestockStacks, Stacks);
+        Bag->Remove(Plate, Bag->GetNumItems(Plate));
+        Bag->AddStack(FInventoryStack(Carried, Plate), true);
+        Put(Plate, Stored);
+        const int32 Before = Everywhere(Plate);
+        Remote->Server_Restock_Implementation();
+        Check(Bag->GetNumItems(Plate) == Wanted && Own(Plate) == Stored - (Wanted - Carried) && Everywhere(Plate) == Before,
+              FString::Printf(TEXT("restock to %d stacks, carrying %d with %d in the depot: now %d and %d"), Stacks, Carried, Stored, Bag->GetNumItems(Plate), Own(Plate)));
+    }
+    void Restock()
+    {
+        Set(FromContainers, 1.f);
+        Box->Empty();
+        Box->AddStack(FInventoryStack(400, Plate), true); // never touched: from the depot only
+        Put(Rod, 50);
+        Bag->Empty();
+        Bag->AddStack(FInventoryStack(1, Saw), true);
+        RestockOnce(1, 30, 1000, 200);
+        RestockOnce(3, 30, 1000, 600);
+        RestockOnce(1, 450, 1000, 600);
+        RestockOnce(1, 200, 1000, 200);
+        RestockOnce(1, 30, 20, 50);
+        RestockOnce(0, 30, 1000, 30);
+        Check(Bag->GetNumItems(Saw) == 1 && Bag->GetNumItems(Rod) == 0, TEXT("no second chainsaw, and no rods the player did not carry"));
+        Put(Rod, 0);
+        for (int32 Slot = 0; Slot < Bag->GetSizeLinear(); ++Slot)
+            if (Bag->IsIndexEmpty(Slot))
+                Bag->AddStackToIndex(Slot, FInventoryStack(200, Rod));
+        RestockOnce(3, 190, 1000, 200);
+        Set(RestockStacks, DefaultSettings[RestockStacks]);
+        Bag->Empty();
+        Check(Box->GetNumItems(Plate) == 400, TEXT("restocking left the container alone"));
+    }
+
+    void Give(UClass *Research)
+    {
+        AFGSchematicManager::Get(World)->GiveAccessToSchematic(Research, nullptr, ESchematicUnlockFlags::Force | ESchematicUnlockFlags::SuppressNarrativeMessages | ESchematicUnlockFlags::BlockTelemetry);
+    }
+    void Research()
+    {
+        Set(SizeMultiplier, 1.f);
+        Set(UploadPercent, 100.f);
+        for (int32 Boost = 1; Boost <= 4; ++Boost)
+            Give(LoadClass<UFGSchematic>(nullptr, *FString::Printf(TEXT("/Game/FactoryGame/Schematics/Research/AlienTech_RS/Research_Alien_CentralUploadBoost_0%d.Research_Alien_CentralUploadBoost_0%d_C"), Boost, Boost)));
+        if (HasResearch(Upgrades[0].Research))
+            return; // a load; Run has checked they still apply
+        Check(Depot->GetCentralStorageTimeToUpload() == 0.25f, FString::Printf(TEXT("the game's own upload research: %.4f s"), Depot->GetCentralStorageTimeToUpload()));
+        const TCHAR *const Recipes[] = {TEXT("Recipe_HyperdepotUploader"), TEXT("Recipe_HyperdepotPort")};
+        for (int32 Index = 0; Index < 2; ++Index)
+            if (UClass *Node = Load(Researches[Index]), *Recipe = Load(Recipes[Index]); Node && Recipe && !HasResearch(Researches[Index]))
+            {
+                const bool bLocked = !AFGRecipeManager::Get(World)->IsRecipeAvailable(Recipe);
+                Give(Node);
+                Check(bLocked && AFGRecipeManager::Get(World)->IsRecipeAvailable(Recipe), FString::Printf(TEXT("%s unlocks %s"), Researches[Index], Recipes[Index]));
+            }
+        int32 Stacks = Depot->GetCentralStorageItemStackLimit();
+        float Seconds = 0.25f;
+        for (const FUpgrade &Upgrade : Upgrades)
+        {
+            UClass *Node = Load(Upgrade.Research);
+            if (Node)
+                Give(Node);
+            else if (UFGUnlock *Unlock = MakeUnlock(Upgrade, Mod)) // no content from a full build yet: only what the research would do
+                Unlock->Apply(Unlocks);
+            const bool bSpeed = FCString::Strcmp(Upgrade.Unlock, TEXT("UploadSpeed")) == 0;
+            (bSpeed ? Seconds = Seconds / 2.f : Stacks += FCString::Atoi(Upgrade.Amount));
+            Check(Depot->GetCentralStorageItemStackLimit() == Stacks && Depot->GetCentralStorageTimeToUpload() == Seconds,
+                  FString::Printf(TEXT("%s (%s): %d stacks, %.4f s"), Upgrade.Research, Node ? TEXT("researched") : TEXT("its unlock alone"), Depot->GetCentralStorageItemStackLimit(),
+                                  Depot->GetCentralStorageTimeToUpload()));
+        }
+        Set(SizeMultiplier, 3.f);
+        Set(UploadPercent, 50.f);
+        Check(Depot->GetCentralStorageItemStackLimit() == Stacks * 3 && Depot->GetCentralStorageTimeToUpload() == Seconds / 2.f,
+              FString::Printf(TEXT("with both sliders on top: %d stacks, %.4f s"), Depot->GetCentralStorageItemStackLimit(), Depot->GetCentralStorageTimeToUpload()));
+        Set(SizeMultiplier, 1.f);
+        Set(UploadPercent, 100.f);
+    }
+
+    void Menu()
+    {
+        UConfigPropertyBool *Setting = HyperTabSetting(World->GetGameInstance());
+        Check(Setting && !Setting->Value, TEXT("the Hyper tab option is there, and off"));
+        for (const TCHAR *Asset : {TEXT("Desc_HyperdepotPort"), TEXT("Desc_HyperdepotUploader")})
+            if (UClass *Descriptor = Setting ? Load(Asset) : nullptr)
+            {
+                const auto Place = [&] {
+                    TArray<TSubclassOf<UFGCategory>> Sections;
+                    UFGItemDescriptor::GetSubCategories(Descriptor, Sections);
+                    return GetNameSafe(UFGItemDescriptor::GetCategory(Descriptor)) + TEXT(" > ") + (Sections.Num() == 1 ? GetNameSafe(Sections[0]) : FString::FromInt(Sections.Num()));
+                };
+                const FString Inline = Place();
+                Setting->Value = true;
+                Setting->MarkDirty(); // what the Mods page does
+                const FString Tab = Place();
+                Setting->Value = false;
+                Setting->MarkDirty();
+                Check(Tab == GetNameSafe(HyperTab()) + TEXT(" > HyperdepotSubCategory") && Inline != Tab && Place() == Inline, FString::Printf(TEXT("%s: %s, on %s, off again %s"), Asset, *Inline, *Tab, *Place()));
+            }
+    }
+
+    // Mid-upload, with the depot full and a port holding some on top.
+    void Leave()
+    {
+        Set(FromContainers, 1.f);
+        Put(Rod, 0);
+        Put(Plate, Depot->GetCentralStorageItemLimit(Plate));
+        auto *Port = Build<AFGBuildableSplitterSmart>(PortClass, 3000.f);
+        FSplitterSortRule Rule;
+        Rule.ItemClass = Plate;
+        Rule.OutputIndex = 0;
+        Port->SetSortRules({Rule});
+        Mod->Tick(0.01f);
+        Put(Plate, Depot->GetCentralStorageItemLimit(Plate));
+        Box->Empty();
+        Box->AddStack(FInventoryStack(134, Plate), true);
+        Box->AddStack(FInventoryStack(FMath::Min(Depot->GetCentralStorageItemLimit(Rod), 4000), Rod), true);
+        Remote->Server_ToggleUpload_Implementation(BoxActor);
+        Check(Remote->Uploading == BoxActor, TEXT("left uploading, to save now: ") + State());
+        FFileHelper::SaveStringToFile(State(), *StateFile());
+    }
+
+    void All()
+    {
+        FString Start;
+        for (float Value : CurrentSettings)
+            Start += FString::Printf(TEXT(" %.0f"), Value);
+        UE_LOG(LogHyperdepot, Display, TEXT("SELFTEST start, settings:%s"), *Start);
+        if (FString Left; Everywhere(Plate) > 0 && FFileHelper::LoadFileToString(Left, *StateFile()))
+        {
+            for (int32 Index = 0; Index < SettingCount; ++Index)
+                Set(ESetting(Index), DefaultSettings[Index]);
+            Check(State() == Left, FString::Printf(TEXT("loaded a save from the middle of an upload: %s (%d and %d in the depot, which has room for %d stacks); saved %s"), *State(),
+                                                   Own(Plate), Own(Rod), Depot->GetCentralStorageItemStackLimit(), *Left));
+        }
+        for (int32 Index = 0; Index < SettingCount; ++Index)
+            Set(ESetting(Index), DefaultSettings[Index]);
+        // Whatever an earlier run left.
+        for (TActorIterator<AFGBuildableSplitterSmart> It(World); It; ++It)
+            It->Destroy();
+        for (TActorIterator<AFGBuildableStorage> It(World); It; ++It)
+            It->Destroy();
+        Mod->Tick(0.01f);
+        Put(Plate, 0);
+        Put(Rod, 0);
+        Mod->Tick(0.01f);
+        Put(Plate, 0);
+
+        Check(Saw && StorageClass && PortClass && UploaderClass, TEXT("found the chainsaw, the container and both buildings"));
+        FActorSpawnParameters Always;
+        Always.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        UClass *PlayerClass = LoadClass<AFGCharacterPlayer>(nullptr, TEXT("/Game/FactoryGame/Character/Player/Char_Player.Char_Player_C"));
+        Player = World->SpawnActor<AFGCharacterPlayer>(PlayerClass, FTransform(FVector(0., 0., 50000.)), Always);
+        Controller = World->SpawnActor<AFGPlayerController>(World->GetAuthGameMode()->PlayerControllerClass, Always);
+        if (!Controller || !Player || !Saw || !StorageClass || !PortClass || !UploaderClass)
+            return Check(false, TEXT("cannot go on"));
+        Controller->Possess(Player);
+        Remote = Controller->GetRemoteCallObjectOfClass<UHyperdepotRemoteCallObject>();
+        if (!Remote)
+            Remote = Cast<UHyperdepotRemoteCallObject>(Controller->RegisterRemoteCallObjectClass(UHyperdepotRemoteCallObject::StaticClass()));
+        Bag = Player->GetInventory();
+        Bag->Empty();
+        BoxActor = Build<AFGBuildableStorage>(StorageClass, 800.f);
+        Box = BoxActor->GetStorageInventory();
+        Check(Remote && RemoteOf(Player) == Remote && Remote->GetOwnerPlayerCharacter() == Player, TEXT("a player, with our remote call object"));
+        if (!Remote)
+            return;
+        Box->AddStack(FInventoryStack(10, Plate), true);
+        if (!MayUpload(Player))
+        {
+            Remote->Server_ToggleUpload_Implementation(BoxActor);
+            Check(!Remote->Uploading, TEXT("no upload without an upload slot"));
+            Unlocks->UnlockCentralStorageUploadSlots(5);
+        }
+        Check(MayUpload(Player), TEXT("the player has an upload slot"));
+
+        Menu();
+        Settings();
+        for (const bool bContainers : {true, false})
+            for (const float Keep : {0.f, DefaultSettings[PortKeepPercent], 90.f})
+                PortFloor(Keep, bContainers);
+        PortGivesBack();
+        ContainerUpload();
+        InventoryUpload();
+        Restock();
+        Research();
+        Leave();
+    }
+
+    static void Run(AHyperdepotSubsystem *Mod)
+    {
+        FHyperdepotSelfTest Test{Mod};
+        Test.All();
+        UE_LOG(LogHyperdepot, Display, TEXT("SELFTEST done, %d passed, %d failed"), Test.Passes, Test.Failures);
+    }
+};

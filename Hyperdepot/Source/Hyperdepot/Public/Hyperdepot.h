@@ -181,6 +181,7 @@ class HYPERDEPOT_API AHyperdepotSubsystem : public AModSubsystem, public IFGSave
     virtual void PostLoadGame_Implementation(int32 SaveVersion, int32 GameVersion) override;
 
   private:
+    friend struct FHyperdepotSelfTest; // Private/SelfTest.inl, in test builds only
     /** The local player's upload and restock keys, and the hint under the crosshair. */
     void TickLocalPlayer();
     void TickPortWindow();

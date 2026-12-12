@@ -542,6 +542,15 @@ void LoadKeys()
 class FHyperdepotHooks
 {
   public:
+#if HYPERDEPOT_SELFTEST
+    // What a belt on that output would be given.
+    static UClass *Grab(AFGBuildableSplitterSmart *Port, int32 Output)
+    {
+        FInventoryItem Out;
+        float Offset = 0.f;
+        return Port->Factory_GrabOutput_Implementation(Port->mOutputs[Output], Out, Offset, nullptr) ? Out.GetItemClass().Get() : nullptr;
+    }
+#endif
     static void Install()
     {
         // PayForResearch is private: the MAM's half of spending from containers (InstallPoolHooks has the rest).
@@ -957,6 +966,10 @@ void UHyperdepotRemoteCallObject::TickUpload(AFGCentralStorageSubsystem *Depot, 
                          : NSLOCTEXT("Hyperdepot", "HintNothing", "Nothing here the Dimensional Depot has room for"));
 }
 
+#if HYPERDEPOT_SELFTEST
+#include "SelfTest.inl"
+#endif
+
 AHyperdepotSubsystem::AHyperdepotSubsystem()
 {
     ReplicationPolicy = ESubsystemReplicationPolicy::SpawnOnServer_Replicate;
@@ -985,6 +998,10 @@ void AHyperdepotSubsystem::BeginPlay()
     Scratch->Resize(1);
     // The depot may have begun play first; the game mode had the settings in place already, but say what applies.
     Refresh(GetWorld());
+#if HYPERDEPOT_SELFTEST
+    static FTimerHandle TestTimer;
+    GetWorldTimerManager().SetTimer(TestTimer, FTimerDelegate::CreateWeakLambda(this, [this] { FHyperdepotSelfTest::Run(this); }), 20.f, false);
+#endif
 }
 
 void AHyperdepotSubsystem::OnSetting(FString Id, FVariant Value)
