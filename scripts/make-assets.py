@@ -273,7 +273,7 @@ def data_asset(name, cls):
 action = data_asset("IA_HyperdepotUpload", unreal.InputAction)
 key_settings = unreal.new_object(unreal.load_class(None, "/Script/EnhancedInput.PlayerMappableKeySettings"), outer=action)
 key_settings.set_editor_property("Name", "Hyperdepot_Upload")
-key_settings.set_editor_property("DisplayName", "Upload crate or vehicle to the Dimensional Depot")
+key_settings.set_editor_property("DisplayName", "Upload to the Dimensional Depot")
 action.set_editor_property("PlayerMappableKeySettings", key_settings)
 keys = data_asset("MC_Hyperdepot", unreal.FGChildInputMappingContext)
 keys.set_editor_property("mDisplayName", "Hyperdepot")

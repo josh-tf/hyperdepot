@@ -81,26 +81,28 @@ class HYPERDEPOT_API UHyperdepotWorldModule : public UGameWorldModule
     virtual void DispatchLifecycleEvent(ELifecyclePhase Phase) override;
 };
 
-/** One per player: their upload from a crate or vehicle. The client asks; the server keeps what is being emptied, and
- *  AHyperdepotSubsystem::Tick does the uploading. */
+/** One per player: their upload from a crate, vehicle, container or their own inventory. The client asks; the server keeps
+ *  what is being emptied, and AHyperdepotSubsystem::Tick does the uploading. */
 UCLASS(NotBlueprintable)
 class HYPERDEPOT_API UHyperdepotRemoteCallObject : public UFGRemoteCallObject
 {
     GENERATED_BODY()
   public:
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const override;
-    /** Start emptying Target into the depot, or stop if that is what is being emptied. */
+    /** Start emptying Target (the player's own character for their inventory) into the depot. Stops if that is what is being
+     *  emptied already, or if there is no Target. */
     UFUNCTION(Server, Reliable)
     void Server_ToggleUpload(AActor *Target);
-    /** Nothing in it the depot takes or has room for. */
+    /** Shown for a moment where the upload hint goes. */
     UFUNCTION(Client, Reliable)
-    void Client_NothingToUpload();
+    void Client_Note(const FText &Text);
     /** Server: uploads as many items as the depot's upload time allows for DeltaSeconds. */
     void TickUpload(class AFGCentralStorageSubsystem *Depot, float DeltaSeconds);
     UPROPERTY(Replicated)
     TObjectPtr<AActor> Uploading;
-    /** Client: show "nothing to upload" until then (real time). */
-    double NothingUntil = 0.;
+    /** Client: the last note, shown until then (real time). */
+    FText Note;
+    double NoteUntil = 0.;
 
   private:
     float Progress = 0.f; // seconds towards the next item
