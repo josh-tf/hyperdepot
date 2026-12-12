@@ -1,9 +1,11 @@
-"""Run inside the CSS Unreal Editor: creates Hyperdepot's Blueprint classes, research tree and upload key.
+"""Run inside the CSS Unreal Editor: creates Hyperdepot's Blueprint classes, models, research tree and upload key.
 
-Each building is an empty child of its vanilla one (so it keeps the hologram, model, UI and behaviour), plus a build menu
-descriptor and a recipe. Names, costs and the unlock are set at runtime (Hyperdepot.cpp), which also gives the
+Each building is a child of its vanilla one (so it keeps the hologram, model, UI and behaviour) with its lights turned
+violet and a part of ours bolted on (scripts/make-models.py), plus a build menu descriptor and a recipe. Names, costs and the unlock are set at runtime (Hyperdepot.cpp), which also gives the
 buildings their behaviour by class.
 """
+from pathlib import Path
+
 import unreal
 
 tools = unreal.AssetToolsHelpers.get_asset_tools()
@@ -40,6 +42,193 @@ if not unreal.EditorAssetLibrary.save_loaded_asset(port):
     raise RuntimeError("Could not save Build_HyperdepotPort")
 if unreal.get_default_object(port.generated_class()).get_editor_property("mHologramOverrides"):
     raise RuntimeError("Build_HyperdepotPort kept its hologram overrides")
+
+# Models. Ours are drawn beside the game's own meshes, at the same transform.
+assets = Path(__file__).resolve().parents[1] / "assets"
+L = unreal.MaterialEditingLibrary
+PORTAL_GLOW = unreal.LinearColor(0.36, 0.03, 1.0, 1.0)  # as VIOLET in make-models.py; at or below 1, brighter washes out
+
+
+def save(asset):
+    if not unreal.EditorAssetLibrary.save_loaded_asset(asset, False):
+        raise RuntimeError("Could not save " + asset.get_name())
+    return asset
+
+
+def vanilla(path):
+    asset = unreal.EditorAssetLibrary.load_asset(path)
+    if asset is None:
+        raise RuntimeError("Missing game asset: " + path)
+    return asset
+
+
+def import_file(path, folder, options=None):
+    task = unreal.AssetImportTask()
+    task.filename, task.destination_path = str(assets / path), "/Hyperdepot/" + folder
+    task.automated = task.replace_existing = True
+    if options:
+        task.options, task.factory = options, unreal.FbxFactory()
+    tools.import_asset_tasks([task])
+    asset = unreal.EditorAssetLibrary.load_asset("/Hyperdepot/%s/%s" % (folder, Path(path).stem))
+    if asset is None:
+        raise RuntimeError("Import failed: " + path)
+    return asset
+
+
+def recoloured(name, parent, textures=None):
+    """The game's material with violet lights. Every inherited parameter is set on the instance itself: the build gun's
+    materialise effect copies only an instance's own (as Hyperbelt's make-assets.py)."""
+    material = tools.create_asset(name, "/Hyperdepot/Models", unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    parent = vanilla(base + parent)
+    L.set_material_instance_parent(material, parent)
+    for kind in ("texture", "scalar", "vector"):
+        get = getattr(L, "get_material_instance_%s_parameter_value" % kind)
+        put = getattr(L, "set_material_instance_%s_parameter_value" % kind)
+        for parameter in getattr(L, "get_%s_parameter_names" % kind)(parent):
+            put(material, parameter, get(material, parameter))
+    for parameter, texture in (textures or {}).items():
+        L.set_material_instance_texture_parameter_value(material, parameter, texture)
+    L.set_material_instance_vector_parameter_value(material, "Emissive Color", PORTAL_GLOW)
+    L.update_material_instance(material)
+    return save(material)
+
+
+light_textures = {}
+for parameter, kind, compression in (("Albedo", "BC", None), ("ReflectionMap", "Refl", unreal.TextureCompressionSettings.TC_MASKS),
+                                     ("AOMasks", "AOMasks", unreal.TextureCompressionSettings.TC_MASKS),
+                                     ("Normal", "N", unreal.TextureCompressionSettings.TC_NORMALMAP)):
+    texture = import_file("T_HyperdepotLight_%s.png" % kind, "Models")
+    if compression:
+        texture.set_editor_property("srgb", False)
+        texture.set_editor_property("compression_settings", compression)
+    light_textures[parameter] = save(texture)
+slots = {"factory": vanilla("/Game/FactoryGame/-Shared/Material/MI_Factory_Base_01"),
+         "light": recoloured("MI_HyperdepotLight", "CentralStorage/Material/MI_CentralStorage_01", light_textures)}
+port_body = recoloured("MI_HyperdepotPort", "CA_SplitterProgrammable/Material/MI_ProgmmableSplitter_01")
+uploader_body = recoloured("MI_HyperdepotUploader", "CentralStorage/Material/MI_CentralStorage_01")
+
+options = unreal.FbxImportUI()
+options.import_mesh = True
+options.import_as_skeletal = options.import_materials = options.import_textures = False
+options.mesh_type_to_import = unreal.FBXImportType.FBXIT_STATIC_MESH
+options.static_mesh_import_data.combine_meshes = True
+options.static_mesh_import_data.auto_generate_collision = False
+options.static_mesh_import_data.generate_lightmap_u_vs = False
+options.static_mesh_import_data.normal_import_method = unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS
+editor = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem) or unreal.new_object(unreal.StaticMeshEditorSubsystem)
+reduction = unreal.StaticMeshReductionOptions()
+reduction.set_editor_property("auto_compute_lod_screen_size", False)
+levels = []
+for triangles, screen in ((1.0, 1.0), (0.5, 0.2), (0.2, 0.07)):
+    level = unreal.StaticMeshReductionSettings()
+    level.set_editor_property("percent_triangles", triangles)
+    level.set_editor_property("screen_size", screen)
+    levels.append(level)
+reduction.set_editor_property("reduction_settings", levels)
+
+
+def model(name, centre, extent):
+    """centre and extent are what make-models.py built, in the axes of the game's mesh: X forward, Y right."""
+    mesh = import_file("SM_Hyperdepot%s.obj" % name, "Models", options)
+    for index, slot in enumerate(mesh.static_materials):
+        mesh.set_material(index, slots[str(slot.material_slot_name)])
+    if len(mesh.static_materials) != len(slots):
+        raise RuntimeError(name + " lost a material slot")
+    bounds = mesh.get_bounds()
+    for got, want in ((bounds.origin, centre), (bounds.box_extent, extent)):
+        if max(abs(a - b) for a, b in zip((got.x, got.y, got.z), want)) > 2:
+            raise RuntimeError("%s was imported with the wrong size or axes: %s" % (name, bounds))
+    if editor.set_lods(mesh, reduction) != len(levels):
+        raise RuntimeError("Could not make LODs for " + name)
+    return save(mesh)
+
+
+port_mesh = model("Port", (0, 0, 238), (120, 120, 11))
+uploader_mesh = model("Uploader", (0, -122, 336), (113, 152, 35))  # Y flips on import, as it does for the game's mesh
+
+# The port draws from a list of instances: the game's splitter, recoloured, and our roof part with the same transform.
+stock = unreal.get_default_object(unreal.EditorAssetLibrary.load_blueprint_class(base + PARTS[0][1])).get_editor_property("mInstanceDataCDO")
+
+
+def instance(*changes):
+    """The splitter's own instance with some fields replaced; as text, since Python may not set them one by one."""
+    data, = stock.get_editor_property("Instances")
+    text = data.export_text()
+    for old, new in changes:
+        if text.count(old) != 1:
+            raise RuntimeError("The splitter's instance data changed: no single %s in %s" % (old, text))
+        text = text.replace(old, new)
+    data.import_text(text)
+    return data
+
+
+stock_mesh = stock.get_editor_property("Instances")[0].get_editor_property("StaticMesh")
+splitter = instance(("OverridenMaterials=,", "OverridenMaterials=(\"%s\")," % port_body.get_path_name()))
+roof = instance((stock_mesh.get_path_name(), port_mesh.get_path_name()), ("bUseBatchedCollision=True", "bUseBatchedCollision=False"),
+                ('CollisionProfileName="BlockAll"', 'CollisionProfileName="NoCollision"'))
+# Inside the class defaults: Python may only fill one in there.
+instances = unreal.new_object(unreal.AbstractInstanceDataObject, outer=unreal.get_default_object(port.generated_class()),
+                              name="HyperdepotPortInstances")
+instances.set_editor_property("Instances", [splitter, roof])
+unreal.get_default_object(port.generated_class()).set_editor_property("mInstanceDataCDO", instances)
+unreal.BlueprintEditorLibrary.compile_blueprint(port)
+save(port)
+kept = unreal.get_default_object(port.generated_class()).get_editor_property("mInstanceDataCDO").get_editor_property("Instances")
+if [i.get_editor_property("StaticMesh") for i in kept] != [stock_mesh, port_mesh] or list(kept[0].get_editor_property("OverridenMaterials")) != [port_body]:
+    raise RuntimeError("Build_HyperdepotPort did not keep its models")
+if len(stock.get_editor_property("Instances")) != 1 or stock.get_editor_property("Instances")[0].get_editor_property("OverridenMaterials"):
+    raise RuntimeError("The vanilla splitter was changed")
+
+# The uploader is made of components: recolour the inherited body and attach the drain to it.
+uploader = unreal.EditorAssetLibrary.load_asset("/Hyperdepot/Build_HyperdepotUploader")
+subobjects = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
+S = unreal.SubobjectDataBlueprintFunctionLibrary
+
+
+def component(blueprint, name):
+    for handle in subobjects.k2_gather_subobject_data_for_blueprint(blueprint):
+        data = subobjects.k2_find_subobject_data_from_handle(handle)
+        if str(S.get_variable_name(data)) == name:
+            return handle, S.get_object_for_blueprint(data, blueprint)
+    raise RuntimeError("%s has no %s" % (blueprint.get_name(), name))
+
+
+body_handle, body = component(uploader, "MainMesh")
+if not body.get_path_name().startswith("/Hyperdepot/"):
+    raise RuntimeError("The uploader's body is still the game's own: " + body.get_path_name())
+body.set_editor_property("override_materials", [uploader_body])
+handle, reason = subobjects.add_new_subobject(unreal.AddNewSubobjectParams(
+    parent_handle=body_handle, new_class=unreal.StaticMeshComponent, blueprint_context=uploader))
+if not S.is_handle_valid(handle):
+    raise RuntimeError("Could not add the uploader's drain: %s" % reason)
+subobjects.rename_subobject(handle, "HyperdepotDrain")
+drain = component(uploader, "HyperdepotDrain")[1]
+drain.set_editor_property("static_mesh", uploader_mesh)
+drain.set_editor_property("mobility", unreal.ComponentMobility.STATIC)
+drain.set_collision_profile_name("NoCollision")
+unreal.BlueprintEditorLibrary.compile_blueprint(uploader)
+save(uploader)
+if list(component(uploader, "MainMesh")[1].get_editor_property("override_materials")) != [uploader_body] \
+        or component(uploader, "HyperdepotDrain")[1].static_mesh != uploader_mesh:
+    raise RuntimeError("Build_HyperdepotUploader did not keep its models")
+stock_body = component(vanilla(base + PARTS[1][1]), "MainMesh")[1]
+if uploader_body in list(stock_body.get_editor_property("override_materials")):
+    raise RuntimeError("The vanilla uploader was changed")
+
+# Build menu icons.
+for name, _ in PARTS:
+    descriptor = unreal.EditorAssetLibrary.load_asset("/Hyperdepot/Desc_" + name)
+    for size, field in ((256, "mSmallIcon"), (512, "mPersistentBigIcon")):
+        icon = import_file("icons/T_%s_%d.png" % (name, size), "Icons")
+        icon.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_UI)
+        icon.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_EDITOR_ICON)
+        icon.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_NO_MIPMAPS)
+        save(icon)
+        unreal.get_default_object(descriptor.generated_class()).set_editor_property(field, icon)
+    unreal.BlueprintEditorLibrary.compile_blueprint(descriptor)
+    save(descriptor)
+    if unreal.get_default_object(descriptor.generated_class()).get_editor_property("mSmallIcon") is None:
+        raise RuntimeError("Desc_%s did not keep its icon" % name)
 
 # The MAM research tree: one node. The node data is a Blueprint struct, so it is filled in from text with the game's
 # own field names (as Hyperpipes' make-assets.py).

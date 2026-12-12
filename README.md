@@ -10,6 +10,9 @@ More out of the Dimensional Depot.
 - **Hyper Uploader** (a Dimensional Depot Uploader underneath): uploads the moment items arrive. Once the depot is full of
   an item, the rest goes to the AWESOME Sink for points, so the depot stays topped up and the belt never backs up.
 
+Both keep the game's own mesh with violet lights, plus a part of ours: a portal in the Port's roof with an orange arrow on
+the input side and green ones on the outputs, and an overflow drain on top of the Uploader.
+
 ## Uploading from crates and vehicles
 
 Look at a crate, truck, freight wagon or drone and press **U** (rebindable in the game's key settings) to upload its cargo
@@ -26,3 +29,7 @@ you walk away. You need an upload slot unlocked, as for uploading by hand. Fuel 
 All apply straight away. Multiplayer clients follow the host's settings.
 
 Requires [SML](https://ficsit.app/mod/SML) 3.12.1+. Build: `scripts/build.sh` (toolchain in `~/development/satisfactory/.toolchains`).
+
+Models: `blender -b --factory-startup --python scripts/make-models.py` rebuilds `assets/` (add `-- <folder>` for previews
+from four sides). The icons also need the vanilla meshes and textures, exported with FModel into `vanilla/` (Coffee Stain's,
+not in git): `CA_SplitterProgrammable/` and `CentralStorage/` under `FactoryGame/Buildable/Factory/`.

@@ -538,7 +538,7 @@ void UHyperdepotDescriptor::Setup(UClass *Buildable, UClass *VanillaDescriptor, 
     mDescription = Description;
     if (!VanillaDescriptor)
         return;
-    for (const TCHAR *Property : {TEXT("mCategory"), TEXT("mSubCategories"), TEXT("mMenuPriority"), TEXT("mSmallIcon"), TEXT("mPersistentBigIcon")})
+    for (const TCHAR *Property : {TEXT("mCategory"), TEXT("mSubCategories"), TEXT("mMenuPriority")}) // our icons: scripts/make-assets.py
         CopyProperty(UFGItemDescriptor::StaticClass(), Property, VanillaDescriptor->GetDefaultObject(), this);
     mMenuPriority += 0.01f; // straight after the vanilla building
 }
