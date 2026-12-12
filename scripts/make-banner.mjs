@@ -1,4 +1,4 @@
-// The README / ficsit.app banner and the 1024px logo (docs/media), in the sister mods' style, from scripts/make-models.py's
+// The README / ficsit.app banner and the 1024px logo (docs/media), and the mod's own icon (Resources/Icon128.png), in the sister mods' style, from scripts/make-models.py's
 // renders. Run: node scripts/make-banner.mjs   (needs Playwright's Chromium; OpenSans Bold from FONT)
 import {readFile} from 'node:fs/promises';
 const env = process.env;
@@ -20,7 +20,7 @@ const pages = {
     <div style="display:flex;align-items:center;gap:26px"><img src="${PORT}" style="width:340px"><img src="${UPLOADER}" style="width:370px"></div></div>`],
   'logo.png': [512, 512, `<div style="position:relative;height:100%;text-align:center">
     <div class=t style="position:absolute;top:26px;width:100%">HYPERDEPOT</div>
-    <img src="${UPLOADER}" style="position:absolute;left:14px;top:64px;width:350px"><img src="${PORT}" style="position:absolute;right:12px;top:212px;width:235px">
+    <img src="${UPLOADER}" style="position:absolute;left:14px;top:64px;width:350px"><img src="${PORT}" style="position:absolute;right:16px;top:222px;width:212px">
     <div class=t style="position:absolute;bottom:26px;width:100%;font-size:42px;white-space:nowrap">UP TO 1000x STORAGE!</div></div>`],
 };
 const browser = await chromium.launch(env.CHROME ? {executablePath: env.CHROME} : {});
@@ -31,5 +31,9 @@ for (const [name, [width, height, body]] of Object.entries(pages)) {
   await page.screenshot({path: media + name});
   await page.close();
 }
+// The white symbol in the game's mod list.
+const page = await browser.newPage({viewport: {width: 128, height: 128}});
+await page.setContent(`<style>*{margin:0}svg{display:block}</style>${await readFile(new URL('../assets/icon128.svg', import.meta.url), 'utf8')}`);
+await page.screenshot({path: new URL('../Hyperdepot/Resources/Icon128.png', import.meta.url).pathname, omitBackground: true});
 await browser.close();
-console.log('banner.png and logo.png written to', media);
+console.log('banner.png, logo.png and the mod icon written');

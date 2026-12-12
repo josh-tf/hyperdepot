@@ -222,7 +222,9 @@ for name, _ in PARTS:
         icon = import_file("icons/T_%s_%d.png" % (name, size), "Icons")
         icon.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_UI)
         icon.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_EDITOR_ICON)
-        icon.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_NO_MIPMAPS)
+        # Mips, as the game's own icons have: the build menu draws them at about 85 px, and without mips they look jagged.
+        icon.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_SIMPLE_AVERAGE)
+        icon.set_editor_property("never_stream", True)
         save(icon)
         unreal.get_default_object(descriptor.generated_class()).set_editor_property(field, icon)
     unreal.BlueprintEditorLibrary.compile_blueprint(descriptor)

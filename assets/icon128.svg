@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="#f5f6f8">
+  <!-- Hyperdepot's symbol in the mod list: an arrow up out of an open crate. Rendered to Hyperdepot/Resources/Icon128.png by scripts/make-banner.mjs. -->
+  <path d="M64 5 92 35H75V58H53V35H36Z"/>
+  <path d="M11 52 41 46V66H87V46L117 52V66H11Z"/>
+  <path fill-rule="evenodd" d="M16 73H112V114Q112 121 105 121H23Q16 121 16 114ZM44 86V95H84V86Z"/>
+</svg>

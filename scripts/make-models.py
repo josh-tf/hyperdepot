@@ -127,14 +127,12 @@ def tank(length, radius, place, cap="primary", bands=2):
 
 
 def port():
-    """Four depot tanks on the corners, inside the splitter's 4 m square and clear of the belts; and a portal in the roof
-    recess, with an arrow in from the input and one out to each output. Nothing above the rim (z 250), so ports stack."""
+    """Four depot tanks set into the corner panels (face 209..217 from the centre, z 5..195), so the outline stays the
+    splitter's and the icon sits with the game's; and a portal in the roof recess, with an arrow in from the input and one
+    out to each output. Nothing above the rim (z 250), so ports stack."""
     for i in range(4):
         a = math.pi / 4 + i * math.pi / 2
-        at = Vector((240 * math.cos(a), 240 * math.sin(a), 0))
-        tank(228, 25, Matrix.Translation(at + Vector((0, 0, -30))) @ Matrix.Rotation(a, 4, "Z"))
-        for z in (-12, 180):  # brackets to the body
-            box((218 * math.cos(a), 218 * math.sin(a), z), (40, 34, 12), "steel", 2, a)
+        tank(164, 22, Matrix.Translation((205 * math.cos(a), 205 * math.sin(a), 16)) @ Matrix.Rotation(a, 4, "Z"), "secondary")
     ring(0, 0, 60, 88, 226, 242, "secondary", 8, 3)
     ring(0, 0, 52, 63, 226, 247, "steel", 32, 2)
     ring(0, 0, 47, 53, 226, 244, "portal", 32, 1)
