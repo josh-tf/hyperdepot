@@ -21,7 +21,7 @@ const pages = {
   'logo.png': [512, 512, `<div style="position:relative;height:100%;text-align:center">
     <div class=t style="position:absolute;top:26px;width:100%">HYPERDEPOT</div>
     <img src="${UPLOADER}" style="position:absolute;left:14px;top:64px;width:350px"><img src="${PORT}" style="position:absolute;right:12px;top:212px;width:235px">
-    <div class=t style="position:absolute;bottom:26px;width:100%;font-size:46px">UP TO 1000x DEPOT!</div></div>`],
+    <div class=t style="position:absolute;bottom:26px;width:100%;font-size:42px;white-space:nowrap">UP TO 1000x STORAGE!</div></div>`],
 };
 const browser = await chromium.launch(env.CHROME ? {executablePath: env.CHROME} : {});
 for (const [name, [width, height, body]] of Object.entries(pages)) {
