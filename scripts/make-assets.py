@@ -143,7 +143,7 @@ def model(name, centre, extent):
     return save(mesh)
 
 
-port_mesh = model("Port", (0, 0, 109), (196, 196, 139))
+port_mesh = model("Port", (0, 0, 132.25), (168, 168, 116.25))
 uploader_mesh = model("Uploader", (0, 0, 246), (192, 285, 176))
 
 # The port draws from a list of instances: the game's splitter, recoloured, and our roof part with the same transform.
