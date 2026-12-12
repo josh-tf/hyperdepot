@@ -259,7 +259,8 @@ void SetUp()
          TEXT("CA_SplitterProgrammable/Desc_ConveyorAttachmentSplitterProgrammable.Desc_ConveyorAttachmentSplitterProgrammable_C"),
          NSLOCTEXT("Hyperdepot", "PortName", "Depot Port"),
          NSLOCTEXT("Hyperdepot", "PortInfo", "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out "
-                                             "the items you set for it, as on a Programmable Splitter, taken straight from the depot."),
+                                             "the items you set for it, as on a Programmable Splitter, taken straight from the depot. It leaves a "
+                                             "share of each item in the depot for you; Session Settings sets how much."),
          Items({{TEXT("ModularFrame"), 2}, {TEXT("Rotor"), 2}, {TEXT("Cable"), 20}}), &PortClass},
         {TEXT("HyperdepotUploader"), Researches[0], TEXT("CentralStorage/Desc_CentralStorage.Desc_CentralStorage_C"),
          NSLOCTEXT("Hyperdepot", "UploaderName", "Hyper Uploader"),

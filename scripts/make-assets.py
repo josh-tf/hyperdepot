@@ -1,8 +1,8 @@
 """Run inside the CSS Unreal Editor: creates Hyperdepot's Blueprint classes, models, research tree and keys.
 
 Each building is a child of its vanilla one (so it keeps the hologram, model, UI and behaviour) with its lights turned
-violet and a part of ours bolted on (scripts/make-models.py), plus a build menu descriptor and a recipe. Names, costs and the unlock are set at runtime (Hyperdepot.cpp), which also gives the
-buildings their behaviour by class.
+violet and a part of ours bolted on (scripts/make-models.py), plus a build menu descriptor and a recipe. Names, costs and
+unlocks are set at runtime (Hyperdepot.cpp), which also gives the buildings their behaviour by class.
 """
 from pathlib import Path
 
