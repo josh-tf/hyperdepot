@@ -3,6 +3,8 @@
 // start over in a new game instead, delete Saved/HyperdepotSelfTest.txt first, or it fails for what that game does not hold.
 #include "Equipment/FGEquipment.h"
 #include "FGBuildableSubsystem.h"
+#include "FGDismantleInterface.h"
+#include "FGItemPickup_Spawnable.h"
 #include "FGRecipeManager.h"
 #include "FGSchematicManager.h"
 #include "Misc/FileHelper.h"
@@ -80,6 +82,22 @@ struct FHyperdepotSelfTest
     {
         for (int32 Tick = 0; Tick < 5000 && Remote->Uploading; ++Tick)
             Mod->Tick(0.05f);
+    }
+    AFGCharacterPlayer *Join(AFGPlayerController *&OutController, float X)
+    {
+        FActorSpawnParameters Always;
+        Always.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        UClass *PlayerClass = LoadClass<AFGCharacterPlayer>(nullptr, TEXT("/Game/FactoryGame/Character/Player/Char_Player.Char_Player_C"));
+        auto *Character = World->SpawnActor<AFGCharacterPlayer>(PlayerClass, FTransform(FVector(X, 0., 50000.)), Always);
+        OutController = World->SpawnActor<AFGPlayerController>(World->GetAuthGameMode()->PlayerControllerClass, Always);
+        if (Character && OutController)
+            OutController->Possess(Character);
+        return Character;
+    }
+    static UHyperdepotRemoteCallObject *Ours(AFGPlayerController *Of)
+    {
+        auto *Found = Of->GetRemoteCallObjectOfClass<UHyperdepotRemoteCallObject>();
+        return Found ? Found : Cast<UHyperdepotRemoteCallObject>(Of->RegisterRemoteCallObjectClass(UHyperdepotRemoteCallObject::StaticClass()));
     }
     bool HasResearch(const TCHAR *Asset) const
     {
@@ -185,6 +203,17 @@ struct FHyperdepotSelfTest
         IFGSaveInterface::Execute_PostLoadGame(Mod, 0, 0);
         Check(Everywhere(Plate) == Before, FString::Printf(TEXT("loading it: %d plates"), Everywhere(Plate)));
         Mod->Tick(0.01f);
+        Put(Rod, Depot->GetCentralStorageItemLimit(Rod));
+        FSplitterSortRule Rods = Rule;
+        Rods.ItemClass = Rod;
+        Port->SetSortRules({Rods});
+        const int32 RodsBefore = Everywhere(Rod);
+        Mod->Tick(0.01f);
+        Check(FHyperdepotHooks::Grab(Port, 0) == Rod && Everywhere(Plate) == Before && Everywhere(Rod) == RodsBefore - 1,
+              FString::Printf(TEXT("the port set to rods instead: %d plates, and it sends rods"), Everywhere(Plate)));
+        Port->SetSortRules({Rule});
+        Put(Rod, 0);
+        Mod->Tick(0.01f);
         Port->Destroy();
         Mod->Tick(0.01f);
         Check(Everywhere(Plate) == Before, FString::Printf(TEXT("dismantling the port: %d plates"), Everywhere(Plate)));
@@ -236,8 +265,10 @@ struct FHyperdepotSelfTest
     {
         Set(SizeMultiplier, 10.f);
         Set(UploadPercent, 0.f);
+        Set(FromContainers, 1.f);
         Put(Rod, 0);
         Box->Empty();
+        Box->AddStack(FInventoryStack(100, Rod), true); // in a container, which is not the depot holding some
         const bool bSaws = Saw && Mod->AddToDepot(Depot, Saw, 1) == 1;
         FInventoryItem Used(Plate); // a plate with a state of its own, as a half-empty magazine has
         Used.SetItemState(FFGDynamicStruct(FItemAmount(Rod, 1)));
@@ -279,6 +310,65 @@ struct FHyperdepotSelfTest
         Set(KeepStacks, DefaultSettings[KeepStacks]);
     }
 
+    // A crate, a second player, and targets that go away in the middle of an upload.
+    void Interruptions()
+    {
+        Set(SizeMultiplier, 20.f);
+        Set(UploadPercent, 0.f);
+        Box->Empty();
+        Bag->Empty();
+        Put(Plate, 0);
+        AFGCrate *Crate = AFGItemPickup_Spawnable::SpawnInventoryCrate(World, {FInventoryStack(200, Plate), FInventoryStack(50, Plate)}, Player->GetActorLocation());
+        Remote->Server_ToggleUpload_Implementation(Crate);
+        Upload();
+        // The game removes the crate itself, a little later.
+        Check(Own(Plate) == 250 && !Remote->Uploading && (!IsValid(Crate) || Crate->GetInventory()->IsEmpty()), FString::Printf(TEXT("a crate of 250: %d uploaded"), Own(Plate)));
+
+        auto *Doomed = Build<AFGBuildableStorage>(StorageClass, 400.f);
+        Doomed->GetStorageInventory()->AddStack(FInventoryStack(500, Plate), true);
+        Remote->Server_ToggleUpload_Implementation(Doomed);
+        Mod->Tick(0.05f);
+        IFGDismantleInterface::Execute_Dismantle(Doomed);
+        Mod->Tick(0.05f);
+        Mod->Tick(0.05f);
+        Check(!Remote->Uploading && Own(Plate) == 250 + MaxUploadsPerTick, FString::Printf(TEXT("dismantling a container stops its upload: %d in the depot"), Own(Plate)));
+
+        AFGPlayerController *Second = nullptr;
+        AFGCharacterPlayer *Other = Join(Second, -300.f);
+        if (!Other || !Second)
+            return Check(false, TEXT("no second player"));
+        UHyperdepotRemoteCallObject *Theirs = Ours(Second);
+        Other->GetInventory()->Empty();
+        Other->GetInventory()->AddStack(FInventoryStack(1000, Plate), true);
+        Remote->Server_ToggleUpload_Implementation(Other);
+        Check(!Remote->Uploading, TEXT("the server refuses another player's inventory"));
+
+        Box->AddStack(FInventoryStack(1000, Plate), true);
+        const int32 Before = Everywhere(Plate);
+        Remote->Server_ToggleUpload_Implementation(BoxActor);
+        Theirs->Server_ToggleUpload_Implementation(BoxActor);
+        Mod->Tick(0.05f);
+        const int32 Two = 1000 - Box->GetNumItems(Plate);
+        Upload();
+        Mod->Tick(0.05f);
+        Check(Two == 2 * MaxUploadsPerTick && Box->IsEmpty() && Everywhere(Plate) == Before && !Remote->Uploading && !Theirs->Uploading,
+              FString::Printf(TEXT("two players emptying one container: %d in the first tick, then all of it"), Two));
+
+        Theirs->Server_ToggleUpload_Implementation(Other);
+        Mod->Tick(0.05f);
+        const int32 Uploaded = Own(Plate) - Before;
+        UGameplayStatics::ApplyDamage(Other, 1.e6f, nullptr, nullptr, UDamageType::StaticClass());
+        Mod->Tick(0.05f);
+        Mod->Tick(0.05f);
+        int32 Left = Other->GetInventory()->GetNumItems(Plate);
+        for (TActorIterator<AFGCrate> It(World); It; ++It)
+            Left += It->GetInventory()->GetNumItems(Plate);
+        Check(!Other->IsAliveAndWell() && !Theirs->Uploading && Uploaded == MaxUploadsPerTick && Own(Plate) - Before + Left == 1000,
+              FString::Printf(TEXT("dying stops the upload (%s): %d uploaded, %d left"), Other->IsAliveAndWell() ? TEXT("alive") : TEXT("dead"), Own(Plate) - Before, Left));
+        Second->Destroy();
+        Other->Destroy();
+    }
+
     // Presses the restock key with Carried plates on the player and Stored in the depot.
     void RestockOnce(int32 Stacks, int32 Carried, int32 Stored, int32 Wanted)
     {
@@ -305,6 +395,10 @@ struct FHyperdepotSelfTest
         RestockOnce(1, 200, 1000, 200);
         RestockOnce(1, 30, 20, 50);
         RestockOnce(0, 30, 1000, 30);
+        Remote->Server_ToggleUpload_Implementation(Player);
+        Check(Remote->Uploading == Player, TEXT("uploading the inventory"));
+        RestockOnce(1, 30, 1000, 200);
+        Check(!Remote->Uploading, TEXT("restocking stops that"));
         Check(Bag->GetNumItems(Saw) == 1 && Bag->GetNumItems(Rod) == 0, TEXT("no second chainsaw, and no rods the player did not carry"));
         Put(Rod, 0);
         for (int32 Slot = 0; Slot < Bag->GetSizeLinear(); ++Slot)
@@ -431,7 +525,13 @@ struct FHyperdepotSelfTest
         FString Start;
         for (float Value : CurrentSettings)
             Start += FString::Printf(TEXT(" %.0f"), Value);
-        UE_LOG(LogHyperdepot, Display, TEXT("SELFTEST start, settings:%s"), *Start);
+        int32 PortCount = 0;
+        for (TActorIterator<AFGBuildableSplitterSmart> It(World, PortClass); It; ++It)
+            PortCount += It->GetSortRules().Num() > 0;
+        for (const TCHAR *Asset : {TEXT("Recipe_HyperdepotUploader"), TEXT("Recipe_HyperdepotPort")})
+            if (UClass *Recipe = Load(Asset); Recipe && AFGRecipeManager::Get(World)->IsRecipeAvailable(Recipe))
+                Start += FString(TEXT(", ")) + Asset;
+        UE_LOG(LogHyperdepot, Display, TEXT("SELFTEST start, settings:%s; %d plates in the depot, %d ports with rules"), *Start, Own(Plate), PortCount);
         if (FString Left; FFileHelper::LoadFileToString(Left, *StateFile()))
         {
             IFileManager::Get().Delete(*StateFile());
@@ -447,6 +547,8 @@ struct FHyperdepotSelfTest
             It->Destroy();
         for (TActorIterator<AFGBuildableStorage> It(World); It; ++It)
             It->Destroy();
+        for (TActorIterator<AFGCrate> It(World); It; ++It)
+            It->Destroy();
         Mod->Tick(0.01f);
         Put(Plate, 0);
         Put(Rod, 0);
@@ -454,17 +556,10 @@ struct FHyperdepotSelfTest
         Put(Plate, 0);
 
         Check(Saw && Inhaler && StorageClass && PortClass && UploaderClass, TEXT("found the chainsaw, the inhaler, the container and both buildings"));
-        FActorSpawnParameters Always;
-        Always.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-        UClass *PlayerClass = LoadClass<AFGCharacterPlayer>(nullptr, TEXT("/Game/FactoryGame/Character/Player/Char_Player.Char_Player_C"));
-        Player = World->SpawnActor<AFGCharacterPlayer>(PlayerClass, FTransform(FVector(0., 0., 50000.)), Always);
-        Controller = World->SpawnActor<AFGPlayerController>(World->GetAuthGameMode()->PlayerControllerClass, Always);
+        Player = Join(Controller, 0.f);
         if (!Controller || !Player || !Saw || !Inhaler || !StorageClass || !PortClass || !UploaderClass)
             return Check(false, TEXT("cannot go on"));
-        Controller->Possess(Player);
-        Remote = Controller->GetRemoteCallObjectOfClass<UHyperdepotRemoteCallObject>();
-        if (!Remote)
-            Remote = Cast<UHyperdepotRemoteCallObject>(Controller->RegisterRemoteCallObjectClass(UHyperdepotRemoteCallObject::StaticClass()));
+        Remote = Ours(Controller);
         Bag = Player->GetInventory();
         Bag->Empty();
         BoxActor = Build<AFGBuildableStorage>(StorageClass, 800.f);
@@ -491,6 +586,7 @@ struct FHyperdepotSelfTest
         PortGivesBack();
         ContainerUpload();
         InventoryUpload();
+        Interruptions();
         Restock();
         Content();
         Research();
