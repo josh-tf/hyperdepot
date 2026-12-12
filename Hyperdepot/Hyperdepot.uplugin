@@ -7,6 +7,8 @@
   "Description": "Bigger, faster Dimensional Depot: per-save size and upload settings, a Depot Port that belts items out of it, and an uploader that sinks what will not fit.",
   "CreatedBy": "josh-tf",
   "CreatedByURL": "https://github.com/josh-tf",
+  "DocsURL": "https://github.com/josh-tf/hyperdepot",
+  "SupportURL": "https://github.com/josh-tf/hyperdepot/issues",
   "Category": "Logistics",
   "CanContainContent": true,
   "EnabledByDefault": true,
