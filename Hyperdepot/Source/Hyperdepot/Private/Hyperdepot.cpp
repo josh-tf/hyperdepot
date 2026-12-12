@@ -56,20 +56,22 @@ namespace
 // and plays as vanilla.
 enum ESetting : int32
 {
-    SizeMultiplier, // the depot's stacks per item, after research, times this
-    UploadPercent,  // upload time, after research, as a percentage of the game's; 0 is instant
-    FromContainers, // 1: building, crafting and research also spend from storage containers
+    SizeMultiplier,  // the depot's stacks per item, after research, times this
+    UploadPercent,   // upload time, after research, as a percentage of the game's; 0 is instant
+    FromContainers,  // 1: building, crafting and research also spend from storage containers
+    PortKeepPercent, // ports leave this share of an item's limit in the depot
     SettingCount
 };
-constexpr float DefaultSettings[SettingCount] = {1.f, 100.f, 1.f};
-constexpr float SettingMin[SettingCount] = {1.f, 0.f, 0.f};
-constexpr float SettingMax[SettingCount] = {1000.f, 100.f, 1.f};
-const TCHAR *const SettingKeys[SettingCount] = {TEXT("Hyperdepot.SizeMultiplier"), TEXT("Hyperdepot.UploadPercent"), TEXT("Hyperdepot.FromContainers")};
+constexpr float DefaultSettings[SettingCount] = {1.f, 100.f, 1.f, 10.f};
+constexpr float SettingMin[SettingCount] = {1.f, 0.f, 0.f, 0.f};
+constexpr float SettingMax[SettingCount] = {1000.f, 100.f, 1.f, 90.f}; // 1: a checkbox
+const TCHAR *const SettingKeys[SettingCount] = {TEXT("Hyperdepot.SizeMultiplier"), TEXT("Hyperdepot.UploadPercent"), TEXT("Hyperdepot.FromContainers"),
+                                                TEXT("Hyperdepot.PortKeepPercent")};
 // The game keeps each item's limit as stacks x stack size in an int32: 1,000,000 stacks of 2,000 still fits.
 constexpr int64 MaxStacks = 1000000;
 // A zero upload time would leave the depot's upload timer with nothing to count; this is instant to the eye.
 constexpr float MinUploadSeconds = 0.01f;
-float CurrentSettings[SettingCount] = {1.f, 100.f, 1.f};
+float CurrentSettings[SettingCount] = {1.f, 100.f, 1.f, 10.f};
 
 float SettingValue(const FVariant &Value, float Default)
 {
@@ -491,8 +493,31 @@ class FHyperdepotHooks
 void UHyperdepotGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phase)
 {
     if (Phase == ELifecyclePhase::INITIALIZATION)
-        // One slider per setting under pause menu > Session Settings (and on the new game screen); SML stores them in the
-        // save. Registered by Super below.
+    {
+        // One slider or checkbox per setting under pause menu > Session Settings (and on the new game screen); SML stores
+        // them in the save. Registered by Super below.
+        const FText Names[SettingCount] = {
+            NSLOCTEXT("Hyperdepot", "SizeName", "Dimensional Depot size multiplier"),
+            NSLOCTEXT("Hyperdepot", "UploadName", "Dimensional Depot upload time (%)"),
+            NSLOCTEXT("Hyperdepot", "ContainersName", "Build, craft and research from storage containers"),
+            NSLOCTEXT("Hyperdepot", "PortKeepName", "Depot Ports leave in the depot (%)"),
+        };
+        const FText Tips[SettingCount] = {
+            NSLOCTEXT("Hyperdepot", "SizeTip",
+                      "Multiplies how many stacks of each item the depot holds, research included. 1 is the game's own "
+                      "limit. Lowering it keeps what is stored, but nothing more uploads until it is back under the limit."),
+            NSLOCTEXT("Hyperdepot", "UploadTip",
+                      "How long an upload takes, research included, as a percentage of the game's time. 100 is the "
+                      "game's own speed, 0 is instant. Applies to you and to Dimensional Depot Uploaders."),
+            NSLOCTEXT("Hyperdepot", "ContainersTip",
+                      "The build gun, the workbench and the MAM also spend from every storage container, at any "
+                      "distance. Your inventory and the Dimensional Depot are spent first; containers cover what is "
+                      "missing. Cost panels count what the containers hold."),
+            NSLOCTEXT("Hyperdepot", "PortKeepTip",
+                      "Depot Ports stop taking an item once the depot is down to this share of the most it can hold of that "
+                      "item, size multiplier included. 0 lets them empty it. Only ports keep to this: you, building and "
+                      "crafting can still spend everything."),
+        };
         for (int32 Index = 0; Index < SettingCount; ++Index)
         {
             auto *Setting = NewObject<USMLSessionSetting>(this, *FString::Printf(TEXT("Setting%d"), Index));
@@ -500,28 +525,16 @@ void UHyperdepotGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phase
             Setting->WidgetsToCreate = {FSettingsWidgetLocationDescriptor(UHyperdepotSettingsCategory::StaticClass(),
                                                                           UHyperdepotSettingsCategory::StaticClass(), nullptr, float(Index))};
             Setting->ApplyType = UFGUserSettingApplyType::StaticClass();
-            if (Index == FromContainers)
+            Setting->DisplayName = Names[Index];
+            Setting->ToolTip = Tips[Index];
+            if (SettingMax[Index] == 1.f)
             {
-                Setting->DisplayName = NSLOCTEXT("Hyperdepot", "ContainersName", "Build, craft and research from storage containers");
-                Setting->ToolTip = NSLOCTEXT("Hyperdepot", "ContainersTip",
-                                             "The build gun, the workbench and the MAM also spend from every storage container, at any "
-                                             "distance. Your inventory and the Dimensional Depot are spent first; containers cover what is "
-                                             "missing. Cost panels count what the containers hold.");
                 auto *CheckBox = NewObject<UFGUserSetting_CheckBox>(Setting);
                 CheckBox->DefaultCheckBoxValue = DefaultSettings[Index] > 0.5f;
                 Setting->ValueSelector = CheckBox;
             }
             else
             {
-                Setting->DisplayName = Index == SizeMultiplier ? NSLOCTEXT("Hyperdepot", "SizeName", "Dimensional Depot size multiplier")
-                                                               : NSLOCTEXT("Hyperdepot", "UploadName", "Dimensional Depot upload time (%)");
-                Setting->ToolTip = Index == SizeMultiplier
-                                       ? NSLOCTEXT("Hyperdepot", "SizeTip",
-                                                   "Multiplies how many stacks of each item the depot holds, research included. 1 is the game's own "
-                                                   "limit. Lowering it keeps what is stored, but nothing more uploads until it is back under the limit.")
-                                       : NSLOCTEXT("Hyperdepot", "UploadTip",
-                                                   "How long an upload takes, research included, as a percentage of the game's time. 100 is the "
-                                                   "game's own speed, 0 is instant. Applies to you and to Dimensional Depot Uploaders.");
                 auto *Slider = NewObject<UFGUserSetting_Slider>(Setting);
                 Slider->MinValue = Slider->MinDisplayValue = SettingMin[Index];
                 Slider->MaxValue = Slider->MaxDisplayValue = SettingMax[Index];
@@ -531,6 +544,7 @@ void UHyperdepotGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phase
             }
             SessionSettings.Add(Setting);
         }
+    }
     Super::DispatchLifecycleEvent(Phase);
     if (Phase != ELifecyclePhase::INITIALIZATION)
         return;
@@ -969,13 +983,16 @@ void AHyperdepotSubsystem::Tick(float DeltaSeconds)
                         Want.Add(Item, PortReserve - Has);
             }
             for (const auto &[Item, Count] : Want)
-                if (const int32 Take = FMath::Min(Count, Depot->GetNumItemsFromCentralStorage(Item)); Take > 0)
+            {
+                const int32 Keep = int32(int64(Depot->GetCentralStorageItemLimit(Item)) * int64(CurrentSettings[PortKeepPercent]) / 100);
+                if (const int32 Take = FMath::Min(Count, Depot->GetNumItemsFromCentralStorage(Item) - Keep); Take > 0)
                     if (const int32 Got = Depot->TryRemoveItemsFromCentralStorage(Item, Take))
                     {
                         FScopeLock Locked(&Lock);
                         if (FPort *State = Ports.Find(TWeakObjectPtr<const AActor>(Port)))
                             State->Reserve.FindOrAdd(Item) += Got;
                     }
+            }
         }
     {
         FScopeLock Locked(&Lock);
