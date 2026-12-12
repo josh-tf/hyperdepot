@@ -37,11 +37,15 @@ blueprint("Research_Hyperdepot", unreal.load_class(None, "/Script/Hyperdepot.Hyp
 # The splitter swaps itself for the vanilla lift splitter when aimed at a conveyor lift; the port must stay a port.
 port = unreal.EditorAssetLibrary.load_asset("/Hyperdepot/Build_HyperdepotPort")
 unreal.get_default_object(port.generated_class()).set_editor_property("mHologramOverrides", [])
+# The splitter starts with an Any rule, which means nothing on a port.
+unreal.get_default_object(port.generated_class()).set_editor_property("mSortRules", [])
 unreal.BlueprintEditorLibrary.compile_blueprint(port)
 if not unreal.EditorAssetLibrary.save_loaded_asset(port):
     raise RuntimeError("Could not save Build_HyperdepotPort")
 if unreal.get_default_object(port.generated_class()).get_editor_property("mHologramOverrides"):
     raise RuntimeError("Build_HyperdepotPort kept its hologram overrides")
+if unreal.get_default_object(port.generated_class()).get_editor_property("mSortRules"):
+    raise RuntimeError("Build_HyperdepotPort kept the splitter's Any rule")
 
 # Models. Ours are drawn beside the game's own meshes, at the same transform.
 assets = Path(__file__).resolve().parents[1] / "assets"

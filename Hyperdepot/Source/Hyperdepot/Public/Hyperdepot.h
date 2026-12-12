@@ -126,6 +126,7 @@ class HYPERDEPOT_API AHyperdepotSubsystem : public AModSubsystem, public IFGSave
   private:
     /** The local player's upload key and the hint under the crosshair. */
     void TickLocalPlayer();
+    void TickPortWindow();
     void OnUploadKey();
     UPROPERTY(Transient)
     TObjectPtr<class UInputComponent> BoundInput;

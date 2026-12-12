@@ -20,7 +20,7 @@ Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Wi
 
 <img alt="Depot Port" src="docs/media/render-port.png" width="400"> <img alt="Hyper Uploader" src="docs/media/render-uploader.png" width="400">
 
-**The Depot Port** works like a Programmable Splitter. Use it (the interact key) and set items on each output: the port sends them out, taken straight from the depot. Whatever comes in on its input is uploaded at once. The wildcards (Any, None, Overflow) do nothing on a port. The orange arrow on its roof marks the input, the green ones the outputs.
+**The Depot Port** works like a Programmable Splitter. Use it (the interact key) and set items on each output: the port sends them out, taken straight from the depot. Whatever comes in on its input is uploaded at once. The orange arrow on its roof marks the input, the green ones the outputs.
 
 **The Hyper Uploader** uploads the moment items arrive. Once the depot is full of an item, the rest goes to the AWESOME Sink for points, so the depot stays topped up and the belt never backs up.
 

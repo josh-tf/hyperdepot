@@ -39,6 +39,9 @@
 #include "Settings/FGUserSetting.h"
 #include "Settings/FGUserSettingApplyType.h"
 #include "Styling/CoreStyle.h"
+#include "Blueprint/UserWidget.h"
+#include "Blueprint/WidgetBlueprintLibrary.h"
+#include "UI/FGInteractWidget.h"
 #include "TimerManager.h"
 #include "WheeledVehicles/FGWheeledVehicle.h"
 #include "Widgets/SOverlay.h"
@@ -220,6 +223,29 @@ bool IsWildcard(const UClass *Item)
 {
     return !Item || Item->IsChildOf<UFGWildCardDescriptor>() || Item->IsChildOf<UFGNoneDescriptor>() || Item->IsChildOf<UFGOverflowDescriptor>() ||
            Item->IsChildOf<UFGAnyUndefinedDescriptor>();
+}
+
+// The Depot Port opens the Programmable Splitter's own window. Its widgets, and the list entries they show, each carry the
+// items to choose from in mDescriptorListObjects; the wildcards come out of those while a port's window is open.
+void HideWildcards(UObject *Holder, TSet<UObject *> &Done)
+{
+    bool bSeen = false;
+    Done.Add(Holder, &bSeen);
+    const auto *Property = bSeen ? nullptr : FindFProperty<FArrayProperty>(Holder->GetClass(), TEXT("mDescriptorListObjects"));
+    const auto *Inner = Property ? CastField<FObjectProperty>(Property->Inner) : nullptr;
+    if (!Inner)
+        return;
+    FScriptArrayHelper Choices(Property, Property->ContainerPtrToValuePtr<void>(Holder));
+    for (int32 Index = Choices.Num() - 1; Index >= 0; --Index)
+    {
+        UObject *Choice = Inner->GetObjectPropertyValue(Choices.GetRawPtr(Index));
+        const auto *Descriptor = Choice ? FindFProperty<FClassProperty>(Choice->GetClass(), TEXT("mDescriptor")) : nullptr;
+        const UObject *Item = Descriptor ? Descriptor->GetObjectPropertyValue_InContainer(Choice) : nullptr;
+        if (Item && IsWildcard(Cast<UClass>(Item)))
+            Choices.RemoveValues(Index);
+        else if (Choice)
+            HideWildcards(Choice, Done);
+    }
 }
 
 // --- Spending from storage containers ----------------------------------------------------------------------------
@@ -792,11 +818,31 @@ void AHyperdepotSubsystem::OnUploadKey()
         Remote->Server_ToggleUpload(Character->GetBestUsableActor());
 }
 
+void AHyperdepotSubsystem::TickPortWindow()
+{
+    TArray<UUserWidget *> Windows, Widgets;
+    UWidgetBlueprintLibrary::GetAllWidgetsOfClass(this, Windows, UFGInteractWidget::StaticClass(), false);
+    const bool bOpen = PortClass && Windows.ContainsByPredicate([](const UUserWidget *Window) {
+        const auto *Interact = FindFProperty<FObjectProperty>(Window->GetClass(), TEXT("mInteractObject"));
+        const UObject *Target = Interact ? Interact->GetObjectPropertyValue_InContainer(Window) : nullptr;
+        return Window->GetCachedWidget().IsValid() && Target && Target->IsA(PortClass);
+    });
+    if (!bOpen)
+        return;
+    // ponytail: every widget, every frame, but only while a port's window is open: its rows are made as they are needed.
+    UWidgetBlueprintLibrary::GetAllWidgetsOfClass(this, Widgets, UUserWidget::StaticClass(), false);
+    TSet<UObject *> Done;
+    for (UUserWidget *Widget : Widgets)
+        HideWildcards(Widget, Done);
+}
+
 void AHyperdepotSubsystem::TickLocalPlayer()
 {
     auto *Player = UploadAction && GEngine->GameViewport ? Cast<AFGPlayerController>(GEngine->GetFirstLocalPlayerController(GetWorld())) : nullptr;
     if (!Player)
         return;
+    if (Player->bShowMouseCursor)
+        TickPortWindow();
     if (Player->InputComponent && BoundInput != Player->InputComponent)
     {
         BoundInput = Player->InputComponent;
@@ -886,6 +932,18 @@ void AHyperdepotSubsystem::Tick(float DeltaSeconds)
         {
             AFGBuildableSplitterSmart *Port = *It;
             Live.Add(Port);
+            bool bNew;
+            {
+                FScopeLock Locked(&Lock);
+                bNew = !Ports.Contains(TWeakObjectPtr<const AActor>(Port));
+            }
+            if (bNew)
+            {
+                // Wildcards from an older save. Only once per load: changing the rules redraws an open window.
+                TArray<FSplitterSortRule> Rules = Port->GetSortRules();
+                if (Rules.RemoveAll([](const FSplitterSortRule &Rule) { return IsWildcard(Rule.ItemClass); }))
+                    Port->SetSortRules(Rules);
+            }
             TArray<FItem> Sends[Outputs];
             TSet<FItem> Wanted;
             for (const FSplitterSortRule &Rule : Port->GetSortRules())
