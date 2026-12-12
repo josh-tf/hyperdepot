@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "ItemAmount.h"
 #include "FGRecipe.h"
+#include "FGRemoteCallObject.h"
 #include "FGSaveInterface.h"
 #include "FGSchematic.h"
 #include "Module/GameInstanceModule.h"
@@ -80,6 +81,32 @@ class HYPERDEPOT_API UHyperdepotWorldModule : public UGameWorldModule
     virtual void DispatchLifecycleEvent(ELifecyclePhase Phase) override;
 };
 
+/** One per player: their upload from a crate or vehicle. The client asks; the server keeps what is being emptied, and
+ *  AHyperdepotSubsystem::Tick does the uploading. */
+UCLASS(NotBlueprintable)
+class HYPERDEPOT_API UHyperdepotRemoteCallObject : public UFGRemoteCallObject
+{
+    GENERATED_BODY()
+  public:
+    virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const override;
+    /** Start emptying Target into the depot, or stop if that is what is being emptied. */
+    UFUNCTION(Server, Reliable)
+    void Server_ToggleUpload(AActor *Target);
+    /** Nothing in it the depot takes or has room for. */
+    UFUNCTION(Client, Reliable)
+    void Client_NothingToUpload();
+    /** Server: uploads as many items as the depot's upload time allows for DeltaSeconds. */
+    void TickUpload(class AFGCentralStorageSubsystem *Depot, float DeltaSeconds);
+    UPROPERTY(Replicated)
+    TObjectPtr<AActor> Uploading;
+    /** Client: show "nothing to upload" until then (real time). */
+    double NothingUntil = 0.;
+
+  private:
+    float Progress = 0.f; // seconds towards the next item
+    bool bUploadedAny = false;
+};
+
 /** Follows this save's settings on the server and sends them to clients (whose depot UI shows the upload time). On the
  *  server it also moves items between the depot and the Depot Ports and Hyper Uploaders, on the game thread. */
 UCLASS()
@@ -97,6 +124,13 @@ class HYPERDEPOT_API AHyperdepotSubsystem : public AModSubsystem, public IFGSave
     virtual void PreSaveGame_Implementation(int32 SaveVersion, int32 GameVersion) override;
 
   private:
+    /** The local player's upload key and the hint under the crosshair. */
+    void TickLocalPlayer();
+    void OnUploadKey();
+    UPROPERTY(Transient)
+    TObjectPtr<class UInputComponent> BoundInput;
+    TSharedPtr<class SWidget> Hint;
+    TSharedPtr<class STextBlock> HintText;
     /** Uploads Count of Item through Scratch; returns how many the depot took. */
     int32 AddToDepot(class AFGCentralStorageSubsystem *Depot, TSubclassOf<class UFGItemDescriptor> Item, int32 Count);
     void ReturnAll(class AFGCentralStorageSubsystem *Depot);

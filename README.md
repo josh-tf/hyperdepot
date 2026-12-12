@@ -10,6 +10,12 @@ More out of the Dimensional Depot.
 - **Hyper Uploader** (a Dimensional Depot Uploader underneath): uploads the moment items arrive. Once the depot is full of
   an item, the rest goes to the AWESOME Sink for points, so the depot stays topped up and the belt never backs up.
 
+## Uploading from crates and vehicles
+
+Look at a crate, truck, freight wagon or drone and press **U** (rebindable in the game's key settings) to upload its cargo
+to the depot; press it again to stop. It runs at the depot's own upload speed, one at a time per player, and carries on when
+you walk away. You need an upload slot unlocked, as for uploading by hand. Fuel and fluids stay where they are.
+
 ## Save settings (pause menu > Session Settings > Hyperdepot, also on the new game screen)
 
 - **Dimensional Depot size multiplier** (1–1000): multiplies the stacks of each item the depot holds, research included.

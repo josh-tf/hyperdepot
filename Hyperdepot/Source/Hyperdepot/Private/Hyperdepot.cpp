@@ -2,16 +2,28 @@
 #include "Buildables/FGBuildableSplitterSmart.h"
 #include "Buildables/FGBuildableStorage.h"
 #include "Buildables/FGCentralStorageContainer.h"
+#include "Engine/AssetManager.h"
+#include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
 #include "Engine/Texture2D.h"
 #include "EngineUtils.h"
+#include "EnhancedInputComponent.h"
+#include "FGCharacterPlayer.h"
 #include "FGCentralStorageSubsystem.h"
+#include "FGCrate.h"
+#include "FGDroneVehicle.h"
 #include "FGFactoryConnectionComponent.h"
+#include "FGFreightWagon.h"
+#include "FGInputLibrary.h"
 #include "FGInventoryComponent.h"
+#include "FGPlayerController.h"
 #include "FGResearchManager.h"
 #include "FGResearchTree.h"
 #include "FGResourceSinkSubsystem.h"
 #include "FGUnlockSubsystem.h"
 #include "GameFramework/GameModeBase.h"
+#include "Input/FGChildInputMappingContext.h"
+#include "InputAction.h"
 #include "Kismet/GameplayStatics.h"
 #include "Algo/AllOf.h"
 #include "Misc/ScopeLock.h"
@@ -26,7 +38,11 @@
 #include "SessionSettings/SessionSettingsManager.h"
 #include "Settings/FGUserSetting.h"
 #include "Settings/FGUserSettingApplyType.h"
+#include "Styling/CoreStyle.h"
 #include "TimerManager.h"
+#include "WheeledVehicles/FGWheeledVehicle.h"
+#include "Widgets/SOverlay.h"
+#include "Widgets/Text/STextBlock.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogHyperdepot, Log, All);
 IMPLEMENT_MODULE(FDefaultGameModuleImpl, Hyperdepot)
@@ -297,6 +313,65 @@ void InstallPoolHooks()
         Scope.Override(CanCover(Self, Inventory, UFGSchematic::GetCost(Schematic)));
     });
 }
+
+// --- Uploading from crates and vehicles --------------------------------------------------------------------------
+// Look at one and press the upload key (U, rebindable: scripts/make-assets.py). The depot takes uploads from any inventory;
+// the game just never offers it these.
+const FName UploadKeyName = TEXT("Hyperdepot_Upload");
+constexpr float UploadReach = 1000.f; // cm from its bounds; the server's check on what a client asks for
+// The game tells every client about each item with a reliable message; a truckload in one tick would overflow the channel and
+// drop them. 32 a tick empties it at about 1,000 items a second.
+constexpr int32 MaxUploadsPerTick = 32;
+UInputAction *UploadAction = nullptr;
+
+// What can be emptied into the depot: crates (death, dismantle), trucks, freight wagons and drones. Never their fuel.
+UFGInventoryComponent *Cargo(AActor *Target)
+{
+    if (const auto *Crate = Cast<AFGCrate>(Target))
+        return Crate->GetInventory();
+    if (const auto *Wheeled = Cast<AFGWheeledVehicle>(Target))
+        return Wheeled->GetStorageInventory();
+    if (const auto *Wagon = Cast<AFGFreightWagon>(Target))
+        return Wagon->GetFreightInventory();
+    if (const auto *Drone = Cast<AFGDroneVehicle>(Target))
+        return Drone->GetStorageInventory();
+    return nullptr;
+}
+
+// The game's own rule for uploading by hand: you have an upload slot, so the research is done.
+bool MayUpload(const AFGCharacterPlayer *Character)
+{
+    return Character && Character->GetUploadInventory() && Character->GetUploadInventory()->GetSizeLinear() > 0;
+}
+
+void LoadUploadKey()
+{
+    UploadAction = LoadObject<UInputAction>(nullptr, TEXT("/Hyperdepot/Inputs/IA_HyperdepotUpload.IA_HyperdepotUpload"));
+    if (!UploadAction)
+    {
+        UE_LOG(LogHyperdepot, Error, TEXT("Could not load the upload key; crates and vehicles cannot be uploaded"));
+        return;
+    }
+    UploadAction->AddToRoot();
+    // The game looks child key contexts up once, through the asset manager, and skips any whose parent is not loaded at that
+    // moment: keep the parent loaded, and add our folder to where the asset manager looks.
+    if (UObject *Parent = LoadObject<UFGInputMappingContext>(nullptr, TEXT("/Game/FactoryGame/Inputs/Player/MC_PlayerActions.MC_PlayerActions")))
+        Parent->AddToRoot();
+    UAssetManager::Get().ScanPathsForPrimaryAssets(TEXT("FGChildInputMappingContext"), {TEXT("/Hyperdepot/Inputs")},
+                                                   UFGChildInputMappingContext::StaticClass(), false);
+    TMultiMap<TSoftObjectPtr<UFGInputMappingContext>, TSoftObjectPtr<UFGInputMappingContext>> Children;
+    UFGInputLibrary::FindAllChildMappingContexts(Children);
+    for (const auto &[Parent, Child] : Children)
+        if (Child.ToString().StartsWith(TEXT("/Hyperdepot/")))
+        {
+            TArray<UFGInputMappingContext *> Rebindable;
+            UFGInputLibrary::GetPlayerRebindableMappingContexts(Rebindable);
+            UE_LOG(LogHyperdepot, Display, TEXT("Upload key added to %s; %s the key settings"), *Parent.ToString(),
+                   Rebindable.Contains(Child.LoadSynchronous()) ? TEXT("in") : TEXT("missing from"));
+            return;
+        }
+    UE_LOG(LogHyperdepot, Error, TEXT("The game does not see the upload key; crates and vehicles cannot be uploaded"));
+}
 } // namespace
 
 // Friend of the splitter classes (Config/AccessTransformers.ini): the port replaces their tick and output.
@@ -440,6 +515,8 @@ void UHyperdepotGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phase
             Store(Index, SettingFromOptions(GameMode->OptionsString, Index));
     });
     SetUp();
+    RemoteCallObjects.Add(UHyperdepotRemoteCallObject::StaticClass());
+    LoadUploadKey();
 #if !WITH_EDITOR
     FHyperdepotHooks::Install();
     InstallPoolHooks();
@@ -519,6 +596,66 @@ void UHyperdepotWorldModule::DispatchLifecycleEvent(ELifecyclePhase Phase)
     Super::DispatchLifecycleEvent(Phase);
 }
 
+void UHyperdepotRemoteCallObject::GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+    DOREPLIFETIME(UHyperdepotRemoteCallObject, Uploading);
+}
+
+void UHyperdepotRemoteCallObject::Server_ToggleUpload_Implementation(AActor *Target)
+{
+    const AFGCharacterPlayer *Character = GetOwnerPlayerCharacter();
+    if (Uploading && Uploading == Target)
+    {
+        Uploading = nullptr;
+        return;
+    }
+    if (!Cargo(Target) || !MayUpload(Character) ||
+        Target->GetComponentsBoundingBox().ComputeSquaredDistanceToPoint(Character->GetActorLocation()) > FMath::Square(UploadReach))
+        return;
+    Uploading = Target;
+    Progress = 0.f;
+    bUploadedAny = false;
+}
+
+void UHyperdepotRemoteCallObject::Client_NothingToUpload_Implementation() { NothingUntil = FPlatformTime::Seconds() + 3.; }
+
+void UHyperdepotRemoteCallObject::TickUpload(AFGCentralStorageSubsystem *Depot, float DeltaSeconds)
+{
+    if (!Uploading)
+        return;
+    // One item per upload time, as one of the player's own upload slots.
+    const float Seconds = FMath::Max(Depot->GetCentralStorageTimeToUpload(), MinUploadSeconds);
+    Progress = FMath::Min(Progress + DeltaSeconds, Seconds * MaxUploadsPerTick);
+    int32 Items = Seconds <= MinUploadSeconds ? MaxUploadsPerTick : FMath::FloorToInt32(Progress / Seconds);
+    // Looked up again after every item: an emptied crate destroys itself.
+    bool bLeft = false;
+    UFGInventoryComponent *Inventory = IsValid(Uploading) ? Cargo(Uploading) : nullptr;
+    for (int32 Slot = 0; IsValid(Uploading) && IsValid(Inventory) && Slot < Inventory->GetSizeLinear(); ++Slot)
+    {
+        FInventoryStack Stack;
+        while (IsValid(Uploading) && IsValid(Inventory) && Inventory->GetStackFromIndex(Slot, Stack) && Stack.HasItems() &&
+               UFGItemDescriptor::GetForm(Stack.Item.GetItemClass()) == EResourceForm::RF_SOLID && Depot->CanUploadInventoryItemToCentralStorage(Stack.Item))
+        {
+            if (Items <= 0)
+            {
+                bLeft = true;
+                break;
+            }
+            if (!Depot->UploadItemFromInventoryToCentralStorage(Inventory, Slot))
+                break;
+            --Items;
+            Progress = FMath::Max(0.f, Progress - Seconds);
+            bUploadedAny = true;
+        }
+        if (bLeft)
+            return;
+    }
+    Uploading = nullptr;
+    if (!bUploadedAny)
+        Client_NothingToUpload();
+}
+
 AHyperdepotSubsystem::AHyperdepotSubsystem()
 {
     ReplicationPolicy = ESubsystemReplicationPolicy::SpawnOnServer_Replicate;
@@ -587,6 +724,10 @@ void AHyperdepotSubsystem::EndPlay(const EEndPlayReason::Type Reason)
     ClientPool.Reset();
     ServerPool.Reset();
     ServerPoolFrame = MAX_uint64;
+    if (Hint && GEngine && GEngine->GameViewport)
+        GEngine->GameViewport->RemoveViewportWidgetContent(Hint.ToSharedRef());
+    Hint.Reset();
+    HintText.Reset();
     Seen.Reset();
     Refused.Reset();
     Super::EndPlay(Reason);
@@ -642,9 +783,60 @@ void AHyperdepotSubsystem::PreSaveGame_Implementation(int32 SaveVersion, int32 G
         ReturnAll(Depot);
 }
 
+void AHyperdepotSubsystem::OnUploadKey()
+{
+    auto *Player = Cast<AFGPlayerController>(GEngine->GetFirstLocalPlayerController(GetWorld()));
+    const auto *Character = Player ? Cast<AFGCharacterPlayer>(Player->GetPawn()) : nullptr;
+    auto *Remote = MayUpload(Character) && Cargo(Character->GetBestUsableActor()) ? Player->GetRemoteCallObjectOfClass<UHyperdepotRemoteCallObject>() : nullptr;
+    if (Remote)
+        Remote->Server_ToggleUpload(Character->GetBestUsableActor());
+}
+
+void AHyperdepotSubsystem::TickLocalPlayer()
+{
+    auto *Player = UploadAction && GEngine->GameViewport ? Cast<AFGPlayerController>(GEngine->GetFirstLocalPlayerController(GetWorld())) : nullptr;
+    if (!Player)
+        return;
+    if (Player->InputComponent && BoundInput != Player->InputComponent)
+    {
+        BoundInput = Player->InputComponent;
+        if (auto *Input = Cast<UEnhancedInputComponent>(Player->InputComponent))
+            Input->BindAction(UploadAction, ETriggerEvent::Started, this, &AHyperdepotSubsystem::OnUploadKey);
+        else
+            UE_LOG(LogHyperdepot, Error, TEXT("Could not bind the upload key to %s"), *GetNameSafe(Player->InputComponent));
+    }
+    if (!Hint)
+    {
+        // Our own line of text: crates and wagons write their prompts in Blueprint, with nowhere to add to.
+        SAssignNew(Hint, SOverlay).Visibility(EVisibility::HitTestInvisible) +
+            SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(0.f, 260.f, 0.f, 0.f)[
+                SAssignNew(HintText, STextBlock)
+                    .Font(FCoreStyle::GetDefaultFontStyle("Bold", 14))
+                    .ShadowOffset(FVector2D(1.f, 1.f))
+                    .ShadowColorAndOpacity(FLinearColor(0.f, 0.f, 0.f, 0.8f))];
+        GEngine->GameViewport->AddViewportWidgetContent(Hint.ToSharedRef());
+    }
+    const auto *Character = Cast<AFGCharacterPlayer>(Player->GetPawn());
+    AActor *Target = MayUpload(Character) && !Player->bShowMouseCursor ? Character->GetBestUsableActor() : nullptr;
+    const auto *Remote = Cargo(Target) ? Player->GetRemoteCallObjectOfClass<UHyperdepotRemoteCallObject>() : nullptr;
+    HintText->SetVisibility(Remote ? EVisibility::HitTestInvisible : EVisibility::Collapsed);
+    if (!Remote)
+        return;
+    FText Key = UFGInputLibrary::GetInputActionNameAsText(Player, UploadKeyName);
+    if (Key.IsEmpty())
+        Key = FText::FromString(TEXT("U"));
+    if (Remote->Uploading == Target)
+        HintText->SetText(FText::Format(NSLOCTEXT("Hyperdepot", "HintStop", "Uploading to the Dimensional Depot...  [{0}] Stop"), Key));
+    else if (FPlatformTime::Seconds() < Remote->NothingUntil)
+        HintText->SetText(NSLOCTEXT("Hyperdepot", "HintNothing", "Nothing here the Dimensional Depot has room for"));
+    else
+        HintText->SetText(FText::Format(NSLOCTEXT("Hyperdepot", "HintStart", "[{0}] Upload to the Dimensional Depot"), Key));
+}
+
 void AHyperdepotSubsystem::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    TickLocalPlayer();
     AFGCentralStorageSubsystem *Depot = HasAuthority() && Scratch ? AFGCentralStorageSubsystem::Get(GetWorld()) : nullptr;
     if (!Depot)
         return;
@@ -660,6 +852,9 @@ void AHyperdepotSubsystem::Tick(float DeltaSeconds)
                     PoolTotals.Add(FItemAmount(Item, Count));
     }
     FPoolBypass Bypass;
+    for (TActorIterator<AFGPlayerController> It(GetWorld()); It; ++It)
+        if (auto *Remote = It->GetRemoteCallObjectOfClass<UHyperdepotRemoteCallObject>())
+            Remote->TickUpload(Depot, DeltaSeconds);
 
     // Port inputs into the depot; what does not fit waits for room.
     // ponytail: an item the depot never takes (it refuses a few) waits in Pending until the next load. Ports stop

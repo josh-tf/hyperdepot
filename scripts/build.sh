@@ -19,7 +19,7 @@ rm -rf "$dest/Content"
 mkdir -p "$dest/Content"
 "$engine/Engine/Binaries/Linux/UnrealEditor-Cmd" "$project" -run=pythonscript "-script=$root/scripts/make-assets.py" \
     -unattended -nosplash -nullrhi -DDC-ForceMemoryCache
-for asset in {Build,Desc,Recipe}_Hyperdepot{Port,Uploader} Research_Hyperdepot ResearchTree_Hyperdepot; do
+for asset in {Build,Desc,Recipe}_Hyperdepot{Port,Uploader} Research_Hyperdepot ResearchTree_Hyperdepot Inputs/{IA_HyperdepotUpload,MC_Hyperdepot}; do
     [[ -f "$dest/Content/$asset.uasset" ]] || { echo "Missing generated asset: $asset" >&2; exit 1; }
 done
 bash "$engine/Engine/Build/BatchFiles/RunUAT.sh" "-ScriptsForProject=$project" PackagePlugin "-project=$project" \
