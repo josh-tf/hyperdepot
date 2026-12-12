@@ -10,8 +10,9 @@ More out of the Dimensional Depot.
 - **Hyper Uploader** (a Dimensional Depot Uploader underneath): uploads the moment items arrive. Once the depot is full of
   an item, the rest goes to the AWESOME Sink for points, so the depot stays topped up and the belt never backs up.
 
-Both keep the game's own mesh with violet lights, plus a part of ours: a portal in the Port's roof with an orange arrow on
-the input side and green ones on the outputs, and an overflow drain on top of the Uploader.
+Both keep the game's own mesh with violet lights, plus parts of ours: violet depot tanks on the Port's corners and along the
+Uploader's sides, a portal in the Port's roof with an orange arrow on the input side and green ones on the outputs, and an
+overflow hopper on top of the Uploader.
 
 ## Uploading from crates and vehicles
 

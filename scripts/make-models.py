@@ -29,7 +29,7 @@ VIOLET = (0.36, 0.03, 1.0)  # linear, as PORTAL_GLOW in make-assets.py
 CELLS = {"primary": (.02, .69, .31, .98), "secondary": (.02, .355, .31, .645), "rubber": (.69, .69, .98, .98),
          "grey": (.355, .355, .645, .645), "chrome": (.02, .02, .31, .31), "steel": (.355, .02, .645, .31),
          "amber": (.69, .18, .82, .32), "in": (.85, .18, .90, .32), "out": (.93, .18, .98, .32)}
-COLOURS = {"primary": (.95, .28, .05), "secondary": (.05, .055, .065), "rubber": (.02, .02, .02), "grey": (.22, .22, .21),
+COLOURS = {"primary": (.62, .20, .035), "secondary": (.05, .055, .065), "rubber": (.02, .02, .02), "grey": (.22, .22, .21),
            "chrome": (.55, .55, .55), "steel": (.012, .012, .013), "amber": (1, .62, .0), "in": (1, .14, 0), "out": (0, 1, .4)}
 LIT = {"amber", "in", "out", "portal"}
 
@@ -108,9 +108,33 @@ def arrow(x, y, z, turn, cell, size=1.0):
     return add(bm, cell)
 
 
+def tank(length, radius, place, cap="primary", bands=2):
+    """The family mark: a glowing violet tube between two caps, with collars and four rods. Built standing at the origin,
+    then moved by place."""
+    r, parts = radius, []
+    parts.append(lathe(0, 0, [(0, 8), (r - 7, 8), (r - 7, length - 8), (0, length - 8)], "portal", 20))
+    for z, turn in ((0, 1), (length, -1)):
+        parts.append(lathe(0, 0, [(0, z), (r - 5, z), (r, z + turn * 5), (r, z + turn * 22), (0, z + turn * 22)], cap, 20))
+        parts.append(ring(0, 0, r - 9, r + 1, *sorted((z + turn * 22, z + turn * 30)), "steel", 20, 1))
+    for i in range(bands):
+        z = length * (i + 1) / (bands + 1)
+        parts.append(ring(0, 0, r - 9, r - 1, z - 5, z + 5, "chrome", 20, 1.5))
+    for i in range(4):
+        a = math.pi / 4 + i * math.pi / 2
+        parts.append(box(((r - 4) * math.cos(a), (r - 4) * math.sin(a), length / 2), (5, 5, length - 40), "steel", 1, a))
+    for part in parts:
+        part.data.transform(place)
+
+
 def port():
-    """A portal set in the roof recess, with an arrow in from the input and one out to each output. Nothing above the rim
-    (z 250): ports stack like splitters."""
+    """Four depot tanks on the corners, inside the splitter's 4 m square and clear of the belts; and a portal in the roof
+    recess, with an arrow in from the input and one out to each output. Nothing above the rim (z 250), so ports stack."""
+    for i in range(4):
+        a = math.pi / 4 + i * math.pi / 2
+        at = Vector((240 * math.cos(a), 240 * math.sin(a), 0))
+        tank(228, 25, Matrix.Translation(at + Vector((0, 0, -30))) @ Matrix.Rotation(a, 4, "Z"))
+        for z in (-12, 180):  # brackets to the body
+            box((218 * math.cos(a), 218 * math.sin(a), z), (40, 34, 12), "steel", 2, a)
     ring(0, 0, 60, 88, 226, 242, "secondary", 8, 3)
     ring(0, 0, 52, 63, 226, 247, "steel", 32, 2)
     ring(0, 0, 47, 53, 226, 244, "portal", 32, 1)
@@ -133,18 +157,29 @@ def port():
 
 
 def uploader():
-    """The overflow drain on the body behind the belt mouth: Hyperspawner's mark for a sink, fed by a duct from the dish."""
+    """Depot tanks in the bays along both sides of the body, and an overflow hopper on top: what the depot has no room for
+    goes to the sink. All inside the frame (|x| 195, z 427)."""
+    for side in (-1, 1):
+        lie = Matrix.Rotation(-math.pi / 2, 4, "X")  # standing to lying along +Y
+        tank(570, 30, Matrix.Translation((side * 161, -285, 100)) @ lie, bands=5)
+        tank(300, 34, Matrix.Translation((side * 156, -285, 212)) @ lie, bands=2)
+        for y in (-240, -40, 70, 240):
+            box((side * 128, y, 100), (44, 14, 16), "steel", 2)
+        for y in (-235, -35):
+            box((side * 122, y, 212), (30, 14, 18), "steel", 2)
     y, base = 150, 301
-    lathe(0, y, [(0, base), (78, base), (78, 330), (0, 330)], "grey", 8, False)
-    ring(0, y, 83, 104, 328, 362, "primary", 8, 4)
-    ring(0, y, 82, 108, 360, 368, "steel", 8, 2)
-    lathe(0, y, [(0, 350), (84, 350), (84, 340), (0, 340)], "rubber", 8, False)
-    ring(0, y, 78, 83, 350, 366, "amber", 8, 1)
-    for i in range(-3, 4):
-        box((i * 20, y, 365), (6, 2 * min(78, 108 - abs(i) * 20), 5), "chrome", .8)
-    for i in range(8):  # collar bolts
+    lathe(0, y, [(0, base), (78, base), (78, 334), (0, 334)], "steel", 8, False)
+    lathe(0, y, [(66, 332), (80, 332), (128, 408), (128, 416), (116, 416), (116, 408)], "primary", 8, False)
+    ring(0, y, 112, 132, 412, 422, "steel", 8, 2)
+    ring(0, y, 106, 117, 404, 417, "amber", 8, 1)
+    lathe(0, y, [(0, 396), (110, 396), (110, 388), (0, 388)], "rubber", 8, False)
+    for i in range(-4, 5):
+        box((i * 22, y, 413), (7, 2 * min(106, 148 - abs(i) * 22), 6), "chrome", .8)
+    for i in range(8):  # ribs up the funnel
         a = i * math.pi / 4
-        lathe(98 * math.cos(a), y + 98 * math.sin(a), [(0, 371), (4, 371), (4, 366), (0, 366)], "chrome", 6, False)
+        rib = box((0, 0, 0), (5, 9, 84), "steel", 1)
+        lean = Matrix.Rotation(math.atan2(44, 76), 4, "Y")
+        rib.data.transform(Matrix.Translation((0, y, 0)) @ Matrix.Rotation(a, 4, "Z") @ Matrix.Translation((98, 0, 370)) @ lean)
     # Duct from the dish to the drain, with violet bands: what the depot has no room for goes this way.
     box((0, 20, 324), (62, 100, 34), "secondary", 4)
     for dy in (2, 24):
@@ -180,13 +215,19 @@ def export(name, objects):
     corners = [Vector(c) for c in joined.bound_box]
     if name == "Port" and max(c.z for c in corners) > 250:
         raise RuntimeError("The port's roof part stands above the splitter's rim")
-    if name == "Uploader" and max(c.z for c in corners) > 390:
-        raise RuntimeError("The drain stands above the uploader's frame")
+    if name == "Uploader" and max(c.z for c in corners) > 427:
+        raise RuntimeError("The hopper stands above the uploader's frame")
     bpy.data.objects.remove(joined, do_unlink=True)
 
 
-# Rendering: the game's mesh with its own textures (paint masks in AOMasks G and B, lights in Refl B) plus our part.
-def vanilla(glb, textures, scale=100):
+# Rendering: the game's mesh with its own textures plus our part, lit and shot as the game's own icons are.
+PINK = (1.0, .30, .95)  # the depot's own glow, linear
+# Primary and secondary paint on the game's mesh in its stock icon: the uploader's is shown bare.
+STOCK_PAINT = {"Port": ((.62, .20, .035), (.30, .32, .36)), "Uploader": ((.060, .048, .064), (.050, .042, .056))}
+
+
+def vanilla(glb, textures, paints, glow, scale=100):
+    """paints: the primary and secondary colours; glow: the body lights' colour."""
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=str(VANILLA / glb))
     for obj in set(bpy.data.objects) - before:
@@ -199,40 +240,87 @@ def vanilla(glb, textures, scale=100):
             nodes.clear()
             shader, out = nodes.new("ShaderNodeBsdfPrincipled"), nodes.new("ShaderNodeOutputMaterial")
             links.new(shader.outputs[0], out.inputs[0])
-            if not material.name.startswith("MI_"):
-                screen = "Monitor" in material.name
-                shader.inputs["Base Color"].default_value = (.01, .01, .012, 1)
-                shader.inputs["Emission Color"].default_value = (*VIOLET, 1)
-                shader.inputs["Emission Strength"].default_value = .05 if screen else 1.6
-                continue
 
-            def image(kind, data):
+            def image(path, data=True):
                 node = nodes.new("ShaderNodeTexImage")
-                node.image = bpy.data.images.load(str(VANILLA / (textures + kind + ".png")), check_existing=True)
+                node.image = bpy.data.images.load(str(VANILLA / (path + ".png")), check_existing=True)
                 node.image.alpha_mode = "CHANNEL_PACKED"
                 if data:
                     node.image.colorspace_settings.name = "Non-Color"
-                split = nodes.new("ShaderNodeSeparateColor")
-                links.new(node.outputs[0], split.inputs[0])
-                return node, split
-            colour = image("_BC", False)[0].outputs[0]
-            masks, reflection = image("_AOMasks", True)[1], image("_Refl", True)[1]
-            for channel, paint in ((1, COLOURS["primary"]), (2, COLOURS["secondary"])):
+                return node
+
+            def split(socket):
+                node = nodes.new("ShaderNodeSeparateColor")
+                links.new(socket, node.inputs[0])
+                return node.outputs
+
+            def maths(operation, a, b):
+                node = nodes.new("ShaderNodeMath")
+                node.operation = operation
+                for index, value in enumerate((a, b)):
+                    if isinstance(value, (int, float)):
+                        node.inputs[index].default_value = value
+                    else:
+                        links.new(value, node.inputs[index])
+                return node.outputs[0]
+
+            def emit(colour, strength):
+                shader.inputs["Emission Color"].default_value = (*colour, 1)
+                if isinstance(strength, (int, float)):
+                    shader.inputs["Emission Strength"].default_value = strength
+                else:
+                    links.new(strength, shader.inputs["Emission Strength"])
+            if "GlowPlane" in material.name:  # a haze over the mouth, strongest in the middle
+                uv = split(nodes.new("ShaderNodeTexCoord").outputs["UV"])
+                # Distance from the middle, squarish like the mouth: 0 there, 1 where the haze ends.
+                far = maths("DIVIDE", maths("POWER", maths("ADD", maths("POWER", maths("ABSOLUTE", maths("SUBTRACT", uv[0], .5), 0), 4),
+                                                           maths("POWER", maths("ABSOLUTE", maths("SUBTRACT", uv[1], .5), 0), 4)), .25), .33)
+                near = maths("MAXIMUM", maths("SUBTRACT", 1, far), 0)
+                emit((1, .08, .75), maths("ADD", .8, maths("MULTIPLY", maths("POWER", near, 1.6), 60)))
+                shader.inputs["Base Color"].default_value = (0, 0, 0, 1)
+                shader.inputs["Specular IOR Level"].default_value = 0
+                links.new(maths("MINIMUM", maths("MULTIPLY", near, 2.2), .97), shader.inputs["Alpha"])
+                continue
+            if "Window" in material.name:
+                emit(PINK, 7.0)
+                continue
+            if "Monitor" in material.name:
+                folder = "CA_SplitterProgrammable/Material/"
+                links.new(image(folder + "T_PanelTexture_Alb", False).outputs[0], shader.inputs["Base Color"])
+                shader.inputs["Roughness"].default_value = .45
+                # The panel texture fills the mesh's U above a half; below it is the screen: the filter's lettering, and a
+                # grid with a few cells lit.
+                uv = split(nodes.new("ShaderNodeTexCoord").outputs["UV"])
+                grid = image(folder + "ProgrammableSplitter_MonitorGrid")
+                place = nodes.new("ShaderNodeCombineXYZ")
+                links.new(maths("MULTIPLY", uv[0], 2), place.inputs[0])
+                links.new(maths("MULTIPLY", uv[1], 2), place.inputs[1])
+                links.new(place.outputs[0], grid.inputs[0])
+                screen = maths("MULTIPLY", maths("LESS_THAN", uv[0], .5), maths("LESS_THAN", uv[1], .5))
+                cells = split(grid.outputs[0])[0]
+                emit((1, .42, .03), maths("MULTIPLY", screen, maths("ADD", maths("MULTIPLY", maths("GREATER_THAN", cells, .97), 3),
+                                                                     maths("MULTIPLY", cells, .03))))
+                continue
+            colour, detail = image(textures + "_BC", False).outputs[0], image(textures + "_N").outputs[0]
+            masks, reflection = split(image(textures + "_AOMasks").outputs[0]), split(image(textures + "_Refl").outputs[0])
+            for channel, paint in zip((1, 2), paints):
                 mix = nodes.new("ShaderNodeMix")
                 mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
-                links.new(masks.outputs[channel], mix.inputs[0])
+                links.new(masks[channel], mix.inputs[0])
                 links.new(colour, mix.inputs[6])
                 mix.inputs[7].default_value = (*paint, 1)
                 colour = mix.outputs[2]
             links.new(colour, shader.inputs["Base Color"])
-            links.new(reflection.outputs[0], shader.inputs["Metallic"])
-            links.new(reflection.outputs[1], shader.inputs["Roughness"])
-            shader.inputs["Emission Color"].default_value = (*VIOLET, 1)
-            strength = nodes.new("ShaderNodeMath")
-            strength.operation = "MULTIPLY"
-            strength.inputs[1].default_value = 2.5
-            links.new(reflection.outputs[2], strength.inputs[0])
-            links.new(strength.outputs[0], shader.inputs["Emission Strength"])
+            links.new(reflection[0], shader.inputs["Metallic"])
+            links.new(reflection[1], shader.inputs["Roughness"])
+            # Unreal's normal maps have green pointing the other way.
+            parts, flipped, bump = split(detail), nodes.new("ShaderNodeCombineColor"), nodes.new("ShaderNodeNormalMap")
+            links.new(parts[0], flipped.inputs[0])
+            links.new(maths("SUBTRACT", 1, parts[1]), flipped.inputs[1])
+            flipped.inputs[2].default_value = 1
+            links.new(flipped.outputs[0], bump.inputs["Color"])
+            links.new(bump.outputs[0], shader.inputs["Normal"])
+            emit(glow, maths("MULTIPLY", reflection[2], 4))
 
 
 def shade_ours():
@@ -243,15 +331,20 @@ def shade_ours():
         colour = COLOURS.get(cell, VIOLET)
         material.use_nodes = True
         shader = material.node_tree.nodes["Principled BSDF"]
-        shader.inputs["Base Color"].default_value = (*colour, 1)
+        shader.inputs["Base Color"].default_value = (*(c * (.3 if cell in LIT else 1) for c in colour), 1)
         shader.inputs["Metallic"].default_value = .8 if cell in ("chrome", "steel", "grey") else .2
         shader.inputs["Roughness"].default_value = .4
         if cell in LIT:
             shader.inputs["Emission Color"].default_value = (*colour, 1)
-            shader.inputs["Emission Strength"].default_value = 1.6 if cell == "portal" else 1.2
+            shader.inputs["Emission Strength"].default_value = 1.1
 
 
-def render(path, low, high, direction, size):
+# Sun lights: energy, size in radians, colour, and where from (towards the camera, its left, up).
+LIGHTS = ((14.0, .6, (.93, .96, 1), (.1, 1, 1.1)), (1.6, .8, (.85, .9, 1), (.6, -1, .6)), (3.5, .5, (.85, .92, 1), (-1, .3, .9)),
+          (1.1, 1.0, (.85, .88, 1), (1, .2, .35)))
+
+
+def render(path, low, high, direction, size, stock=None):
     scene = bpy.context.scene
     centre, span = (low + high) / 2, (high - low).length
     for obj in [o for o in scene.objects if o.type in ("CAMERA", "LIGHT")]:
@@ -261,11 +354,12 @@ def render(path, low, high, direction, size):
         obj.location = centre + Vector(at).normalized() * span * 2.4
         obj.rotation_euler = (centre - obj.location).to_track_quat("-Z", "Y").to_euler()
         scene.collection.objects.link(obj)
-    side = Vector((-direction[1], direction[0], 0))
-    for energy, at in ((2.4, Vector(direction) + side * 1.2 + Vector((0, 0, 1.6))), (1.0, Vector(direction) - side * 1.5),
-                       (2.5, -Vector(direction) + Vector((0, 0, 2.5)))):
+    front, up = Vector((direction[0], direction[1], 0)).normalized(), Vector((0, 0, 1))
+    left = Vector((front[1], -front[0], 0))  # as seen by the camera
+    for energy, angle, tint, at in LIGHTS:
+        at = front * at[0] + left * at[1] + up * at[2]
         light = bpy.data.objects.new("light", bpy.data.lights.new("light", "SUN"))
-        light.data.energy, light.data.angle = energy, .3
+        light.data.energy, light.data.angle, light.data.color = energy, angle, tint
         aim(light, at)
     camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
     camera.data.lens, camera.data.clip_end = 85, 10000
@@ -276,9 +370,37 @@ def render(path, low, high, direction, size):
     for obj in scene.objects:
         obj.select_set(obj.type == "MESH")
     scene.render.resolution_x = scene.render.resolution_y = size
-    fit(camera, low, high)
+    if stock:
+        stock_camera(camera, stock)
+    else:
+        fit(camera, low, high)
     scene.render.filepath = str(path)
     bpy.ops.render.render(write_still=True)
+
+
+# The stock icons' camera, found by fitting the game's mesh to the outlines of both (under 1 px off): a corner 45 degrees
+# round, 17 down, 22.3 degrees wide, the building filling the icon's width and centred in its height.
+STOCK_ANGLE, STOCK_WIDTH = math.radians(17), math.radians(22.3)
+CORNER = {"Port": -45, "Uploader": 135}
+
+
+def stock_camera(camera, objects):
+    """Slides the camera until the objects' outline fills the width, as the stock icons do."""
+    camera.data.angle = STOCK_WIDTH
+    turn = camera.matrix_world.to_quaternion()
+    back, half = turn.inverted(), math.tan(STOCK_WIDTH / 2)
+    points = [back @ (o.matrix_world @ v.co) for o in objects for v in o.data.vertices]
+    # Seen from (x, y, z) every point must satisfy |px - x| <= half * (z - pz): the tightest left and right give x and z.
+    right, left = max(p.x + half * p.z for p in points), max(-p.x + half * p.z for p in points)
+    x, z = (right - left) / 2, (right + left) / (2 * half)
+    low, high = -1e6, 1e6
+    for _ in range(60):
+        y = (low + high) / 2
+        top, bottom = max((p.y - y) / (z - p.z) for p in points), min((p.y - y) / (z - p.z) for p in points)
+        low, high = (y, high) if top + bottom > 0 else (low, y)
+    if max(top, -bottom) > half:
+        raise RuntimeError("Taller than it is wide: the icon would be cut off")
+    camera.location = turn @ Vector((x, y, z))
 
 
 def fit(camera, low, high):
@@ -303,11 +425,11 @@ def flat_texture(name, rgba):
 for kind, rgba in (("BC", (163, 50, 255, 255)), ("Refl", (0, 128, 255, 255)), ("AOMasks", (255, 0, 0, 255)), ("N", (128, 128, 255, 255))):
     flat_texture("T_HyperdepotLight_" + kind, rgba)
 BUILDINGS = {"Port": (port, ["CA_SplitterProgrammable/Mesh/SM_ProgSplitter_01.glb"],
-                      "CA_SplitterProgrammable/Textures/TX_SplitterProgrammable", (1, -1, .95)),
-             "Uploader": (uploader, ["CentralStorage/Mesh/SM_CentralStorage_01.glb"],
-                          "CentralStorage/Texture/TX_CentralStorage", (1, 1.25, .9))}
+                      "CA_SplitterProgrammable/Textures/TX_SplitterProgrammable"),
+             "Uploader": (uploader, ["CentralStorage/Mesh/SM_CentralStorage_01.glb", "CentralStorage/Mesh/SM_GlowFogPlane_01.glb"],
+                          "CentralStorage/Texture/TX_CentralStorage")}
 preview = Path(sys.argv[sys.argv.index("--") + 1]) if "--" in sys.argv else None
-for name, (build, meshes, textures, angle) in BUILDINGS.items():
+for name, (build, meshes, textures) in BUILDINGS.items():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     build()
     export(name, [o for o in bpy.data.objects if o.type == "MESH"])
@@ -316,20 +438,27 @@ for name, (build, meshes, textures, angle) in BUILDINGS.items():
         continue
     shade_ours()
     for mesh in meshes:
-        vanilla(mesh, textures)
+        vanilla(mesh, textures, STOCK_PAINT[name], VIOLET)
     scene = bpy.context.scene
     scene.render.engine, scene.cycles.device, scene.cycles.use_denoising = "CYCLES", "CPU", False
-    scene.cycles.samples, scene.render.film_transparent = 96, True
+    scene.cycles.samples, scene.render.film_transparent = 96 if preview else 768, True
     scene.view_settings.look = "AgX - Medium High Contrast"
     scene.world = bpy.data.worlds.new("world")
     scene.world.use_nodes = True
-    scene.world.node_tree.nodes["Background"].inputs[0].default_value = (.5, .55, .6, 1)
+    scene.world.node_tree.nodes["Background"].inputs[0].default_value = (.10, .12, .19, 1)
     bpy.context.view_layer.update()
-    corners = [o.matrix_world @ Vector(c) for o in scene.objects if o.type == "MESH" for c in o.bound_box]
+    game = [o for o in scene.objects if o.type == "MESH" and o.name.startswith("SM_")]
+    body = next(o for o in game if not o.name.startswith("SM_Glow"))
+    azimuth = math.radians(CORNER[name])
+    angle = (math.cos(azimuth), math.sin(azimuth), math.tan(STOCK_ANGLE))
+    corners = [o.matrix_world @ Vector(c) for o in [body] for c in o.bound_box]
     low, high = (Vector([f(c[i] for c in corners) for i in range(3)]) for f in (min, max))
     if preview:
         for i, direction in enumerate(((1, -1, .7), (-1, 1.2, .9), (.01, .3, 1), (1, .1, .25))):
             render(preview / ("%s_%d.png" % (name, i)), low, high, direction, 640)
+        for obj in scene.objects:  # the game's mesh alone, to hold against its icon
+            obj.hide_render = obj.type == "MESH" and obj not in game
+        render(preview / (name + "_stock.png"), low, high, angle, 512, [body])
     else:
         for size in (512, 256):
-            render(ROOT / "assets/icons" / ("T_Hyperdepot%s_%d.png" % (name, size)), low, high, angle, size)
+            render(ROOT / "assets/icons" / ("T_Hyperdepot%s_%d.png" % (name, size)), low, high, angle, size, [o for o in scene.objects if o.type == "MESH" and not o.name.startswith("SM_Glow")])

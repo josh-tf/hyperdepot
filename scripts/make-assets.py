@@ -143,8 +143,8 @@ def model(name, centre, extent):
     return save(mesh)
 
 
-port_mesh = model("Port", (0, 0, 238), (120, 120, 11))
-uploader_mesh = model("Uploader", (0, -122, 336), (113, 152, 35))  # Y flips on import, as it does for the game's mesh
+port_mesh = model("Port", (0, 0, 109), (196, 196, 139))
+uploader_mesh = model("Uploader", (0, 0, 246), (192, 285, 176))
 
 # The port draws from a list of instances: the game's splitter, recoloured, and our roof part with the same transform.
 stock = unreal.get_default_object(unreal.EditorAssetLibrary.load_blueprint_class(base + PARTS[0][1])).get_editor_property("mInstanceDataCDO")
@@ -179,7 +179,7 @@ if [i.get_editor_property("StaticMesh") for i in kept] != [stock_mesh, port_mesh
 if len(stock.get_editor_property("Instances")) != 1 or stock.get_editor_property("Instances")[0].get_editor_property("OverridenMaterials"):
     raise RuntimeError("The vanilla splitter was changed")
 
-# The uploader is made of components: recolour the inherited body and attach the drain to it.
+# The uploader is made of components: recolour the inherited body and attach our part to it.
 uploader = unreal.EditorAssetLibrary.load_asset("/Hyperdepot/Build_HyperdepotUploader")
 subobjects = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
 S = unreal.SubobjectDataBlueprintFunctionLibrary
@@ -200,16 +200,16 @@ body.set_editor_property("override_materials", [uploader_body])
 handle, reason = subobjects.add_new_subobject(unreal.AddNewSubobjectParams(
     parent_handle=body_handle, new_class=unreal.StaticMeshComponent, blueprint_context=uploader))
 if not S.is_handle_valid(handle):
-    raise RuntimeError("Could not add the uploader's drain: %s" % reason)
-subobjects.rename_subobject(handle, "HyperdepotDrain")
-drain = component(uploader, "HyperdepotDrain")[1]
-drain.set_editor_property("static_mesh", uploader_mesh)
-drain.set_editor_property("mobility", unreal.ComponentMobility.STATIC)
-drain.set_collision_profile_name("NoCollision")
+    raise RuntimeError("Could not add the uploader's parts: %s" % reason)
+subobjects.rename_subobject(handle, "HyperdepotParts")
+parts = component(uploader, "HyperdepotParts")[1]
+parts.set_editor_property("static_mesh", uploader_mesh)
+parts.set_editor_property("mobility", unreal.ComponentMobility.STATIC)
+parts.set_collision_profile_name("NoCollision")
 unreal.BlueprintEditorLibrary.compile_blueprint(uploader)
 save(uploader)
 if list(component(uploader, "MainMesh")[1].get_editor_property("override_materials")) != [uploader_body] \
-        or component(uploader, "HyperdepotDrain")[1].static_mesh != uploader_mesh:
+        or component(uploader, "HyperdepotParts")[1].static_mesh != uploader_mesh:
     raise RuntimeError("Build_HyperdepotUploader did not keep its models")
 stock_body = component(vanilla(base + PARTS[1][1]), "MainMesh")[1]
 if uploader_body in list(stock_body.get_editor_property("override_materials")):
