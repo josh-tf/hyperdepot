@@ -5,15 +5,16 @@ Belt items out of the Dimensional Depot, upload crates and vehicles, build from 
 
 **Get more out of the Dimensional Depot.**
 
-Put items from the depot onto belts, upload without ever backing up, empty crates and vehicles straight into it, and build from your storage containers. You set how much the depot holds and how fast it uploads.
+Put items from the depot onto belts, upload without ever backing up, empty crates, vehicles and containers straight into it, restock what you carry, and build from your storage containers. You set how much the depot holds and how fast it uploads.
 
 ## What you get
 
 <img alt="Depot Port" src="https://raw.githubusercontent.com/josh-tf/hyperdepot/main/docs/media/render-port.png" width="420"> <img alt="Hyper Uploader" src="https://raw.githubusercontent.com/josh-tf/hyperdepot/main/docs/media/render-uploader.png" width="420">
 
-- **Depot Port:** works like a Programmable Splitter. Set items on each output and it sends them out, taken straight from the depot. Whatever comes in on its input is uploaded at once.
+- **Depot Port:** works like a Programmable Splitter. Set items on each output and it sends them out, taken straight from the depot. Whatever comes in on its input is uploaded at once. It leaves 10% of the most the depot can hold of each item for you to build with; change that, or turn it off, in the settings.
 - **Hyper Uploader:** uploads the moment items arrive. Once the depot is full of an item, the rest goes to the AWESOME Sink for points, so the belt never backs up.
-- **Crates and vehicles:** look at a crate, truck, freight wagon or drone and press **U** (rebindable) to upload its cargo. Press it again to stop. It runs at the depot's own upload speed and carries on when you walk away.
+- **Upload key:** look at a crate, truck, freight wagon, drone or storage container and press **U** to upload what is in it. Look at none of those and it uploads your own inventory: only items the depot already holds, never equipment, and one stack of each stays on you. Press it again to stop. It runs at the depot's own upload speed and carries on when you walk away.
+- **Restock key:** press **Y** to top up what you carry from the depot.
 - **Build from storage:** the build gun, the workbench and the MAM also spend from every storage container, at any distance. Your inventory and the depot are spent first.
 
 ## Quick start
@@ -27,7 +28,7 @@ Put items from the depot onto belts, upload without ever backing up, empty crate
 | Depot Port | belts items out of the depot, and uploads what comes in | 2 Modular Frame, 2 Rotor, 20 Cable |
 | Hyper Uploader | uploads at once, and sinks what the depot has no room for | 10 Reinforced Iron Plate, 5 Rotor, 50 Cable |
 
-Uploading from crates and vehicles needs an upload slot unlocked, as for uploading by hand. Fuel and fluids stay where they are.
+The upload key needs an upload slot unlocked, as for uploading by hand. Fuel and fluids stay where they are. The game also uses U to expand ADA's messages, so pressing it for one does both; you can change both of our keys in the game's key settings.
 
 ## Settings
 
@@ -38,6 +39,10 @@ Kept in each save, and on the new game screen too. All apply straight away.
 | Dimensional Depot size multiplier | 1 to 1,000 | 1 | Multiplies the stacks of each item the depot holds, research included. Lowering it keeps what is stored, but nothing more uploads until it is back under the limit. |
 | Dimensional Depot upload time (%) | 0 to 100 | 100 | Upload time as a share of the game's, research included. 0 is instant. |
 | Build, craft and research from storage containers | on or off | on | Also spend from every storage container, at any distance. |
+| Depot Ports leave in the depot (%) | 0 to 90 | 10 | Depot Ports stop taking an item once the depot is down to this share of the most it can hold of it. 0 lets them empty it. Only ports keep to this. |
+| Upload key uploads your inventory | on or off | on | With nothing else to upload in view, **U** uploads what you carry. |
+| Stacks to keep when uploading your inventory | 0 to 10 | 1 | Stacks of each item that stay on you. |
+| Stacks to restock from the depot | 0 to 10 | 1 | **Y** tops up each item you carry to at least this many stacks. 0 turns the key off. |
 
 ## Compatibility
 

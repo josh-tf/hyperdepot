@@ -2,7 +2,7 @@
 
 ![Hyperdepot](docs/media/banner.png)
 
-An unofficial [Satisfactory](https://www.satisfactorygame.com/) mod that gets more out of the Dimensional Depot. A Depot Port that puts items from the depot onto belts, an uploader that never backs up, uploads straight from crates and vehicles, building from your storage containers, and settings for how much the depot holds and how fast it uploads.
+An unofficial [Satisfactory](https://www.satisfactorygame.com/) mod that gets more out of the Dimensional Depot. A Depot Port that puts items from the depot onto belts, an uploader that never backs up, keys to upload from crates, vehicles, containers and your inventory and to restock from the depot, building from your storage containers, and settings for how much the depot holds and how fast it uploads.
 
 Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Windows and Linux dedicated servers. In beta.
 
@@ -27,18 +27,22 @@ Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Wi
 | Depot Port | unlocks the building | 50 Modular Frame, 50 Motor, 50 SAM Fluctuator |
 | Depot Expansion (+5 stacks) | the depot holds 5 more stacks of each item | 50 Heavy Modular Frame, 50 Computer, 250 SAM Fluctuator |
 | Depot Expansion (+10 stacks) | 10 more on top | 50 Fused Modular Frame, 50 Supercomputer, 500 SAM Fluctuator |
-| Upload Upgrade: 480/min | 0.25 to 0.125 seconds an upload | 100 High-Speed Connector, 50 Computer, 250 SAM Fluctuator |
-| Upload Upgrade: 960/min | 0.125 to 0.0625 seconds an upload | 50 Turbo Motor, 50 Supercomputer, 500 SAM Fluctuator |
+| Upload Upgrade 1 | 0.25 to 0.125 seconds an upload (480 a minute) | 100 High-Speed Connector, 50 Computer, 250 SAM Fluctuator |
+| Upload Upgrade 2 | 0.125 to 0.0625 seconds an upload (960 a minute) | 50 Turbo Motor, 50 Supercomputer, 500 SAM Fluctuator |
 
 These add to the game's own depot research, which stops at 5 stacks and 0.25 seconds. Do its four upload upgrades first: each upgrade takes a fixed slice off the 4 seconds you start with, so ours are small until those are done. The size and upload time settings apply on top of all of it.
 
 The save only records which researches you bought. If you remove the mod, the depot goes back to what the game's own research gives; what is stored above that stays, but nothing more uploads until it is back under the limit.
 
-**The Depot Port** works like a Programmable Splitter. Use it (the interact key) and set items on each output: the port sends them out, taken straight from the depot. Whatever comes in on its input is uploaded at once. The orange arrow on its roof marks the input, the green ones the outputs.
+**The Depot Port** works like a Programmable Splitter. Use it (the interact key) and set items on each output: the port sends them out, taken straight from the depot. Whatever comes in on its input is uploaded at once. The orange arrow on its roof marks the input, the green ones the outputs. It leaves 10% of the most the depot can hold of each item for you to build with; change that, or turn it off, in the settings.
 
 **The Hyper Uploader** uploads the moment items arrive. Once the depot is full of an item, the rest goes to the AWESOME Sink for points, so the depot stays topped up and the belt never backs up.
 
-**Crates and vehicles.** Look at a crate, truck, freight wagon or drone and press **U** (rebindable in the game's key settings) to upload its cargo. Press it again to stop. It runs at the depot's own upload speed, one at a time per player, and carries on when you walk away. You need an upload slot unlocked, as for uploading by hand. Fuel and fluids stay where they are.
+**The upload key.** Look at a crate, truck, freight wagon, drone or storage container and press **U** to upload what is in it. Look at none of those and it uploads your own inventory instead: only items the depot already holds, never equipment, and one stack of each stays on you. Press it again to stop. It runs at the depot's own upload speed, one at a time per player, and carries on when you walk away. You need an upload slot unlocked, as for uploading by hand. Fuel and fluids stay where they are.
+
+The game also uses U to expand ADA's messages, so pressing it for one does both. You can change either key in the game's key settings, or turn the inventory upload off.
+
+**The restock key.** Press **Y** to top up what you carry from the depot, to at least one stack of each item. If you carry more than that, it fills your last stack. It never takes from storage containers, and never hands out equipment. You can change the key in the game's key settings.
 
 **Settings.** These are kept in each save, and are on the new game screen too. All apply straight away.
 
@@ -47,6 +51,10 @@ The save only records which researches you bought. If you remove the mod, the de
 | Dimensional Depot size multiplier | 1 to 1,000 | 1 | Multiplies the stacks of each item the depot holds, research included. Lowering it keeps what is stored, but nothing more uploads until it is back under the limit. |
 | Dimensional Depot upload time (%) | 0 to 100 | 100 | Upload time as a share of the game's, research included. 0 is instant. |
 | Build, craft and research from storage containers | on or off | on | The build gun, the workbench and the MAM also spend from every storage container, at any distance. Your inventory and the depot are spent first. |
+| Depot Ports leave in the depot (%) | 0 to 90 | 10 | Depot Ports stop taking an item once the depot is down to this share of the most it can hold of it. 0 lets them empty it. Only ports keep to this. |
+| Upload key uploads your inventory | on or off | on | With nothing else to upload in view, **U** uploads what you carry. |
+| Stacks to keep when uploading your inventory | 0 to 10 | 1 | Stacks of each item that stay on you. |
+| Stacks to restock from the depot | 0 to 10 | 1 | **Y** tops up each item you carry to at least this many stacks. 0 turns the key off. |
 
 [Report a problem](https://github.com/josh-tf/hyperdepot/issues)
 
