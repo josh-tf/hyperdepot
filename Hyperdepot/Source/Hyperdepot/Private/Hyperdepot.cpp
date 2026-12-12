@@ -9,6 +9,7 @@
 #include "EngineUtils.h"
 #include "EnhancedInputComponent.h"
 #include "FGCharacterPlayer.h"
+#include "FGCentralStorageSettings.h"
 #include "FGCentralStorageSubsystem.h"
 #include "FGCrate.h"
 #include "FGDroneVehicle.h"
@@ -121,7 +122,7 @@ void Refresh(UWorld *World)
 
 // --- Buildings -----------------------------------------------------------------------------------------------------
 const TCHAR *const VanillaFactory = TEXT("/Game/FactoryGame/Buildable/Factory/");
-UClass *PortClass = nullptr, *UploaderClass = nullptr, *ResearchClass = nullptr;
+UClass *PortClass = nullptr, *UploaderClass = nullptr;
 UClass *Load(const FString &Asset) { return LoadClass<UObject>(nullptr, *FString::Printf(TEXT("/Hyperdepot/%s.%s_C"), *Asset, *Asset)); }
 UClass *Vanilla(const TCHAR *Path) { return LoadClass<UObject>(nullptr, *FString::Printf(TEXT("%s%s"), VanillaFactory, Path)); }
 
@@ -148,39 +149,111 @@ TArray<FItemAmount> Items(std::initializer_list<TPair<const TCHAR *, int32>> Lis
     return Result;
 }
 
-// Names, descriptions, costs and the unlock onto the generated classes (scripts/make-assets.py).
+// The MAM researches, in the tree's order (scripts/make-assets.py). The first keeps the name it had when it was the only one,
+// so saves that bought it still have it.
+const TCHAR *const Researches[] = {TEXT("Research_Hyperdepot"),      TEXT("Research_HyperdepotPort"),   TEXT("Research_HyperdepotSize1"),
+                                   TEXT("Research_HyperdepotSpeed1"), TEXT("Research_HyperdepotSize2"), TEXT("Research_HyperdepotSpeed2")};
+struct FUpgrade
+{
+    const TCHAR *Research, *Unlock, *Property, *Amount;
+};
+// The game's own depot unlocks, so they add to what its own research gives. None of it is in the save: the game counts them
+// again from the bought researches on every load.
+const FUpgrade Upgrades[] = {
+    {Researches[2], TEXT("ItemLimit"), TEXT("mItemStackLimitIncrease"), TEXT("5")}, // stacks; the game's own research stops at 5
+    {Researches[4], TEXT("ItemLimit"), TEXT("mItemStackLimitIncrease"), TEXT("10")},
+    // Percent off the 4 s the game starts at. Its own four take 93.75, down to 0.25 s; each of these halves that again.
+    {Researches[3], TEXT("UploadSpeed"), TEXT("mUploadSpeedPercentageDecrease"), TEXT("3.125")},
+    {Researches[5], TEXT("UploadSpeed"), TEXT("mUploadSpeedPercentageDecrease"), TEXT("1.5625")},
+};
+constexpr float MostUploadDecrease = 98.4375f; // all six; the game's own cap is the 93.75 its four use up
+
+UFGUnlock *MakeUnlock(const FUpgrade &Upgrade, UObject *Outer)
+{
+    UClass *Class = LoadClass<UFGUnlock>(nullptr, *FString::Printf(TEXT("/Game/FactoryGame/Unlocks/BP_UnlockCentralStorage%s.BP_UnlockCentralStorage%s_C"),
+                                                                   Upgrade.Unlock, Upgrade.Unlock));
+    const auto *Amount = Class ? FindFProperty<FNumericProperty>(Class, Upgrade.Property) : nullptr;
+    if (!Amount)
+    {
+        UE_LOG(LogHyperdepot, Error, TEXT("The game's %s unlock has changed; %s does nothing"), Upgrade.Unlock, Upgrade.Research);
+        return nullptr;
+    }
+    auto *Unlock = NewObject<UFGUnlock>(Outer, Class);
+    Amount->SetNumericPropertyValueFromString(Amount->ContainerPtrToValuePtr<void>(Unlock), Upgrade.Amount);
+    return Unlock;
+}
+
+void SetUpResearch()
+{
+    float &Cap = GetMutableDefault<UFGCentralStorageSettings>()->mMaxTimeToUploadPercentageDecrease;
+    Cap = FMath::Max(Cap, MostUploadDecrease);
+    const FText Names[] = {
+        NSLOCTEXT("Hyperdepot", "ResearchUploader", "Hyper Uploader"),
+        NSLOCTEXT("Hyperdepot", "ResearchPort", "Depot Port"),
+        NSLOCTEXT("Hyperdepot", "ResearchSize1", "Depot Expansion (+5 stacks)"),
+        NSLOCTEXT("Hyperdepot", "ResearchSpeed1", "Upload Upgrade: 480/min"),
+        NSLOCTEXT("Hyperdepot", "ResearchSize2", "Depot Expansion (+10 stacks)"),
+        NSLOCTEXT("Hyperdepot", "ResearchSpeed2", "Upload Upgrade: 960/min"),
+    };
+    const FText Descriptions[] = {
+        NSLOCTEXT("Hyperdepot", "ResearchUploaderInfo", "Unlocks the Hyper Uploader, which uploads at once and sinks what the Dimensional Depot has no room for."),
+        NSLOCTEXT("Hyperdepot", "ResearchPortInfo", "Unlocks the Depot Port, which sends items out of the Dimensional Depot onto belts."),
+        NSLOCTEXT("Hyperdepot", "ResearchSize1Info", "The Dimensional Depot holds 5 more stacks of each item."),
+        NSLOCTEXT("Hyperdepot", "ResearchSpeed1Info",
+                  "Takes the last 0.25 seconds of upload time down to 0.125. Best after all four of the game's own upload upgrades: without "
+                  "them, this alone takes only 0.125 seconds off."),
+        NSLOCTEXT("Hyperdepot", "ResearchSize2Info", "The Dimensional Depot holds 10 more stacks of each item."),
+        NSLOCTEXT("Hyperdepot", "ResearchSpeed2Info", "Halves the upload time again, from 0.125 to 0.0625 seconds, once every upload upgrade before it is done."),
+    };
+    // ponytail: costs are a first pass, a step up the game's stages each row; balance once it has been played.
+    const TArray<FItemAmount> Costs[] = {
+        Items({{TEXT("IronPlateReinforced"), 50}, {TEXT("Rotor"), 50}, {TEXT("Cable"), 200}, {TEXT("ModularFrame"), 10}}),
+        Items({{TEXT("ModularFrame"), 50}, {TEXT("Motor"), 50}, {TEXT("SAMFluctuator"), 50}}),
+        Items({{TEXT("ModularFrameHeavy"), 50}, {TEXT("Computer"), 50}, {TEXT("SAMFluctuator"), 250}}),
+        Items({{TEXT("HighSpeedConnector"), 100}, {TEXT("Computer"), 50}, {TEXT("SAMFluctuator"), 250}}),
+        Items({{TEXT("ModularFrameFused"), 50}, {TEXT("ComputerSuper"), 50}, {TEXT("SAMFluctuator"), 500}}),
+        Items({{TEXT("MotorLightweight"), 50}, {TEXT("ComputerSuper"), 50}, {TEXT("SAMFluctuator"), 500}}),
+    };
+    const TCHAR *const Size = TEXT("/Game/FactoryGame/Buildable/Factory/Mam/UI/TXUI_C_Storage_Inventory.TXUI_C_Storage_Inventory");
+    const TCHAR *const Speed = TEXT("/Game/FactoryGame/Buildable/Factory/Mam/UI/TXUI_C_Storage_Speed.TXUI_C_Storage_Speed");
+    const TCHAR *const Icons[] = {TEXT("/Hyperdepot/Icons/T_HyperdepotUploader_512.T_HyperdepotUploader_512"),
+                                  TEXT("/Hyperdepot/Icons/T_HyperdepotPort_512.T_HyperdepotPort_512"), Size, Speed, Size, Speed};
+    for (int32 Index = 0; Index < UE_ARRAY_COUNT(Researches); ++Index)
+    {
+        UClass *Research = Load(Researches[Index]);
+        if (!Research)
+        {
+            UE_LOG(LogHyperdepot, Error, TEXT("Could not load %s; what it unlocks stays locked"), Researches[Index]);
+            continue;
+        }
+        Research->AddToRoot();
+        auto *Defaults = Research->GetDefaultObject<UHyperdepotSchematic>();
+        Defaults->Setup(Names[Index], Descriptions[Index], Costs[Index], LoadObject<UTexture2D>(nullptr, Icons[Index], nullptr, LOAD_NoWarn));
+        for (const FUpgrade &Upgrade : Upgrades)
+            if (UFGUnlock *Unlock = Upgrade.Research == Researches[Index] ? MakeUnlock(Upgrade, Defaults) : nullptr)
+                Defaults->SetUnlock(Unlock);
+    }
+}
+
+// Names, descriptions, costs and the unlocks onto the generated classes (scripts/make-assets.py).
 void SetUp()
 {
-    UClass *DepotDescriptor = Vanilla(TEXT("CentralStorage/Desc_CentralStorage.Desc_CentralStorage_C"));
-    ResearchClass = Load(TEXT("Research_Hyperdepot"));
-    if (!ResearchClass)
-    {
-        UE_LOG(LogHyperdepot, Error, TEXT("Could not load Research_Hyperdepot; nothing can be unlocked"));
-        return;
-    }
-    ResearchClass->AddToRoot();
-    auto *Unlock = Cast<UHyperdepotUnlock>(UFGSchematic::GetUnlocks(ResearchClass)[0]);
-    // ponytail: costs are a first pass at the depot's own stage of the game; balance once it has been played.
-    ResearchClass->GetDefaultObject<UHyperdepotSchematic>()->Setup(
-        NSLOCTEXT("Hyperdepot", "ResearchName", "Hyperdepot"),
-        NSLOCTEXT("Hyperdepot", "ResearchInfo", "Unlocks the Depot Port, which sends items out of the Dimensional Depot onto belts, and the "
-                                                "Hyper Uploader, which uploads at once and sinks what the depot has no room for."),
-        Items({{TEXT("IronPlateReinforced"), 50}, {TEXT("Rotor"), 50}, {TEXT("Cable"), 200}, {TEXT("ModularFrame"), 10}}),
-        DepotDescriptor ? UFGItemDescriptor::GetBigIcon(DepotDescriptor) : nullptr);
+    SetUpResearch();
     struct FPart
     {
-        const TCHAR *Asset, *VanillaDescriptor;
+        const TCHAR *Asset, *Research, *VanillaDescriptor;
         FText Name, Description;
         TArray<FItemAmount> Cost;
         UClass **Class;
     };
     const FPart Parts[] = {
-        {TEXT("HyperdepotPort"), TEXT("CA_SplitterProgrammable/Desc_ConveyorAttachmentSplitterProgrammable.Desc_ConveyorAttachmentSplitterProgrammable_C"),
+        {TEXT("HyperdepotPort"), Researches[1],
+         TEXT("CA_SplitterProgrammable/Desc_ConveyorAttachmentSplitterProgrammable.Desc_ConveyorAttachmentSplitterProgrammable_C"),
          NSLOCTEXT("Hyperdepot", "PortName", "Depot Port"),
          NSLOCTEXT("Hyperdepot", "PortInfo", "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out "
                                              "the items you set for it, as on a Programmable Splitter, taken straight from the depot."),
          Items({{TEXT("ModularFrame"), 2}, {TEXT("Rotor"), 2}, {TEXT("Cable"), 20}}), &PortClass},
-        {TEXT("HyperdepotUploader"), TEXT("CentralStorage/Desc_CentralStorage.Desc_CentralStorage_C"),
+        {TEXT("HyperdepotUploader"), Researches[0], TEXT("CentralStorage/Desc_CentralStorage.Desc_CentralStorage_C"),
          NSLOCTEXT("Hyperdepot", "UploaderName", "Hyper Uploader"),
          NSLOCTEXT("Hyperdepot", "UploaderInfo", "Uploads to the Dimensional Depot the moment items arrive. Once the depot is full of an "
                                                  "item, the rest goes to the AWESOME Sink for points, so the depot stays topped up and the "
@@ -190,7 +263,8 @@ void SetUp()
     for (const FPart &Part : Parts)
     {
         UClass *Buildable = Load(FString(TEXT("Build_")) + Part.Asset), *Descriptor = Load(FString(TEXT("Desc_")) + Part.Asset),
-               *Recipe = Load(FString(TEXT("Recipe_")) + Part.Asset);
+               *Recipe = Load(FString(TEXT("Recipe_")) + Part.Asset), *Research = Load(Part.Research);
+        auto *Unlock = Research ? Cast<UHyperdepotUnlock>(UFGSchematic::GetUnlocks(Research)[0]) : nullptr;
         if (!Buildable || !Descriptor || !Recipe || !Unlock)
         {
             UE_LOG(LogHyperdepot, Error, TEXT("Could not load %s; it will not be buildable"), Part.Asset);
@@ -678,8 +752,9 @@ void UHyperdepotWorldModule::DispatchLifecycleEvent(ELifecyclePhase Phase)
         }
         else
             UE_LOG(LogHyperdepot, Error, TEXT("Could not load the Hyperdepot research tree; nothing can be unlocked"));
-        if (UClass *Research = Load(TEXT("Research_Hyperdepot")))
-            mSchematics.AddUnique(Research);
+        for (const TCHAR *Asset : Researches)
+            if (UClass *Research = Load(Asset))
+                mSchematics.AddUnique(Research);
     }
     Super::DispatchLifecycleEvent(Phase);
 }

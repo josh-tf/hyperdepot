@@ -53,7 +53,7 @@ class HYPERDEPOT_API UHyperdepotUnlock : public UFGUnlockRecipe
     void Add(TSubclassOf<UFGRecipe> Recipe) { mRecipes.AddUnique(Recipe); } // the game's AddRecipe is editor only
 };
 
-/** The one MAM research (ResearchTree_Hyperdepot, scripts/make-assets.py). */
+/** A MAM research; Blueprint children are the nodes of ResearchTree_Hyperdepot (scripts/make-assets.py). */
 UCLASS(Blueprintable)
 class HYPERDEPOT_API UHyperdepotSchematic : public UFGSchematic
 {
@@ -61,6 +61,8 @@ class HYPERDEPOT_API UHyperdepotSchematic : public UFGSchematic
   public:
     UHyperdepotSchematic();
     void Setup(const FText &Name, const FText &Description, const TArray<FItemAmount> &Cost, UTexture2D *Icon);
+    /** Instead of the recipes it starts with. */
+    void SetUnlock(UFGUnlock *Unlock) { mUnlocks = {Unlock}; }
 };
 
 UCLASS()

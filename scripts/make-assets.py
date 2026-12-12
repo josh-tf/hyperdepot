@@ -32,7 +32,15 @@ for name, parent in PARTS:
     blueprint("Build_" + name, unreal.EditorAssetLibrary.load_blueprint_class(base + parent))
     blueprint("Desc_" + name, unreal.load_class(None, "/Script/Hyperdepot.HyperdepotDescriptor"))
     blueprint("Recipe_" + name, unreal.load_class(None, "/Script/Hyperdepot.HyperdepotRecipe"))
-blueprint("Research_Hyperdepot", unreal.load_class(None, "/Script/Hyperdepot.HyperdepotSchematic"))
+# The MAM researches: where each sits in the tree, and which one it leads on from. Researches in Hyperdepot.cpp has the same names.
+RESEARCHES = {"Research_Hyperdepot": ((3, 0), None),
+              "Research_HyperdepotPort": ((3, 1), "Research_Hyperdepot"),
+              "Research_HyperdepotSize1": ((2, 2), "Research_HyperdepotPort"),
+              "Research_HyperdepotSpeed1": ((4, 2), "Research_HyperdepotPort"),
+              "Research_HyperdepotSize2": ((2, 3), "Research_HyperdepotSize1"),
+              "Research_HyperdepotSpeed2": ((4, 3), "Research_HyperdepotSpeed1")}
+for name in RESEARCHES:
+    blueprint(name, unreal.load_class(None, "/Script/Hyperdepot.HyperdepotSchematic"))
 
 # The splitter swaps itself for the vanilla lift splitter when aimed at a conveyor lift; the port must stay a port.
 port = unreal.EditorAssetLibrary.load_asset("/Hyperdepot/Build_HyperdepotPort")
@@ -236,30 +244,52 @@ for name, _ in PARTS:
     if unreal.get_default_object(descriptor.generated_class()).get_editor_property("mSmallIcon") is None:
         raise RuntimeError("Desc_%s did not keep its icon" % name)
 
-# The MAM research tree: one node. The node data is a Blueprint struct, so it is filled in from text with the game's
-# own field names (as Hyperpipes' make-assets.py).
+# The MAM research tree. The node data is a Blueprint struct, so it is filled in from text with the game's own field names
+# (as Hyperpipes' make-assets.py).
 X, Y = "X_2_3FF107F84D30EB52DD50898C7D2CAD67", "Y_4_F18C5B824136D7759146338CAA496F0A"
+
+
+def coordinate(at):
+    return "(%s=%d,%s=%d)" % (X, at[0], Y, at[1])
+
+
+def road(start, end):
+    """Straight lines: across to the child's column, then down to it."""
+    corner = [(end[0], start[1])] if end[0] != start[0] else []
+    return "(%s, (Points_10_9533B9104470D8E053E7ACA5C4C9F865=(%s)))" % (coordinate(end), ",".join(map(coordinate, corner + [end])))
+
+
 tree = blueprint("ResearchTree_Hyperdepot", unreal.FGResearchTree)
 tree_class = tree.generated_class()
 tree_defaults = unreal.get_default_object(tree_class)
 node_class = unreal.EditorAssetLibrary.load_blueprint_class("/Game/FactoryGame/Schematics/Research/BPD_ResearchTreeNode")
-node = unreal.new_object(node_class, outer=tree_defaults, name="HyperdepotNode")
-struct = node.get_editor_property("mNodeDataStruct")
-struct.import_text("(Schematic_27_3663A42446FDB4387D0C81AFC23E225B=\"/Script/Engine.BlueprintGeneratedClass'/Hyperdepot/Research_Hyperdepot.Research_Hyperdepot_C'\","
-                   "Coordinates_23_5A3DE6C040C7026EDEA49E9CE8612292=(%s=3,%s=0))" % (X, Y))
-node.set_editor_property("mNodeDataStruct", struct)
-if "Research_Hyperdepot" not in node.get_editor_property("mNodeDataStruct").export_text():
-    raise RuntimeError("The research node did not take its data")
-unreal.FGResearchTree.set_nodes(tree_class, [node])
+nodes = []
+for name, (at, parent) in RESEARCHES.items():
+    roads = [road(at, child) for child, leads_from in RESEARCHES.values() if leads_from == name]
+    data = ["Schematic_27_3663A42446FDB4387D0C81AFC23E225B=\"/Script/Engine.BlueprintGeneratedClass'/Hyperdepot/%s.%s_C'\"" % (name, name),
+            "Coordinates_23_5A3DE6C040C7026EDEA49E9CE8612292=" + coordinate(at)]
+    if parent:
+        data.append("Parents_20_7A099B96409362536B743BA1CC77C234=(%s)" % coordinate(RESEARCHES[parent][0]))
+    if roads:
+        data.append("ChildrenAndRoads_34_758C9E0D4F09DAF4BBAD309358952A0A=(%s)" % ",".join(roads))
+    node = unreal.new_object(node_class, outer=tree_defaults, name="HyperdepotNode" + name)
+    struct = node.get_editor_property("mNodeDataStruct")
+    struct.import_text("(" + ",".join(data) + ")")
+    node.set_editor_property("mNodeDataStruct", struct)
+    kept = node.get_editor_property("mNodeDataStruct").export_text()
+    if name + "_C" not in kept or kept.count("Points_10_") != len(roads) or ("Parents_20_7A099B96409362536B743BA1CC77C234=((" in kept) != bool(parent):
+        raise RuntimeError("%s's node did not take its data: %s" % (name, kept))
+    nodes.append(node)
+unreal.FGResearchTree.set_nodes(tree_class, nodes)
 for name, text in (("mDisplayName", "Hyperdepot"), ("mPreUnlockDisplayName", "Hyperdepot"),
                    ("mPreUnlockDescription", "More out of the Dimensional Depot."),
-                   ("mPostUnlockDescription", "Belts in and out of the Dimensional Depot, and an uploader that never backs up.")):
+                   ("mPostUnlockDescription", "Belts in and out of the Dimensional Depot, an uploader that never backs up, and more room and speed.")):
     tree_defaults.set_editor_property(name, text)
 unreal.BlueprintEditorLibrary.compile_blueprint(tree)
 if not unreal.EditorAssetLibrary.save_loaded_asset(tree):
     raise RuntimeError("Could not save the research tree")
-if len(unreal.FGResearchTree.get_nodes(tree.generated_class())) != 1:
-    raise RuntimeError("The research tree lost its node")
+if len(unreal.FGResearchTree.get_nodes(tree.generated_class())) != len(RESEARCHES):
+    raise RuntimeError("The research tree lost its nodes")
 
 # The upload and restock keys: an action each, and a child of the game's player keys that maps them. Child contexts are switched
 # on and off with their parent and listed in the game's own key settings, which is what makes them rebindable.

@@ -8,17 +8,31 @@ Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Wi
 
 ## Get started
 
-1. Research **Hyperdepot** in the MAM. It unlocks both buildings.
+1. Research the **Hyper Uploader** and then the **Depot Port** in the MAM's **Hyperdepot** tree.
 2. Build the **Depot Port** and the **Hyper Uploader** from the build menu, next to the Programmable Splitter and the Dimensional Depot Uploader they are based on.
 3. To change how much the depot holds or how fast it uploads, open pause menu > **Session Settings** > **Hyperdepot**.
 
 | | What it does | Cost |
 | --- | --- | --- |
-| Hyperdepot research (MAM) | unlocks both buildings | 50 Reinforced Iron Plate, 50 Rotor, 200 Cable, 10 Modular Frame |
 | Depot Port | belts items out of the depot, and uploads what comes in | 2 Modular Frame, 2 Rotor, 20 Cable |
 | Hyper Uploader | uploads at once, and sinks what the depot has no room for | 10 Reinforced Iron Plate, 5 Rotor, 50 Cable |
 
 <img alt="Depot Port" src="docs/media/render-port.png" width="400"> <img alt="Hyper Uploader" src="docs/media/render-uploader.png" width="400">
+
+**Research.** The Hyperdepot tree in the MAM, from the top:
+
+| Research | What it does | Cost |
+| --- | --- | --- |
+| Hyper Uploader | unlocks the building | 50 Reinforced Iron Plate, 50 Rotor, 200 Cable, 10 Modular Frame |
+| Depot Port | unlocks the building | 50 Modular Frame, 50 Motor, 50 SAM Fluctuator |
+| Depot Expansion (+5 stacks) | the depot holds 5 more stacks of each item | 50 Heavy Modular Frame, 50 Computer, 250 SAM Fluctuator |
+| Depot Expansion (+10 stacks) | 10 more on top | 50 Fused Modular Frame, 50 Supercomputer, 500 SAM Fluctuator |
+| Upload Upgrade: 480/min | 0.25 to 0.125 seconds an upload | 100 High-Speed Connector, 50 Computer, 250 SAM Fluctuator |
+| Upload Upgrade: 960/min | 0.125 to 0.0625 seconds an upload | 50 Turbo Motor, 50 Supercomputer, 500 SAM Fluctuator |
+
+These add to the game's own depot research, which stops at 5 stacks and 0.25 seconds. Do its four upload upgrades first: each upgrade takes a fixed slice off the 4 seconds you start with, so ours are small until those are done. The size and upload time settings apply on top of all of it.
+
+The save only records which researches you bought. If you remove the mod, the depot goes back to what the game's own research gives; what is stored above that stays, but nothing more uploads until it is back under the limit.
 
 **The Depot Port** works like a Programmable Splitter. Use it (the interact key) and set items on each output: the port sends them out, taken straight from the depot. Whatever comes in on its input is uploaded at once. The orange arrow on its roof marks the input, the green ones the outputs.
 
