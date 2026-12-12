@@ -813,14 +813,35 @@ void AHyperdepotSubsystem::ReturnAll(AFGCentralStorageSubsystem *Depot)
         Pending.Reset();
     }
     for (const auto &[Item, Count] : Back)
-        if (const int32 Lost = Count - AddToDepot(Depot, Item, Count))
-            UE_LOG(LogHyperdepot, Warning, TEXT("The depot had no room for %d %s; they are gone"), Lost, *GetNameSafe(Item));
+        GiveBack(Depot, Item, Count);
+}
+
+// Into the depot; what it has no room for waits in Pending, as a port's own uploads do.
+void AHyperdepotSubsystem::GiveBack(AFGCentralStorageSubsystem *Depot, TSubclassOf<UFGItemDescriptor> Item, int32 Count)
+{
+    if (const int32 Left = Count - AddToDepot(Depot, Item, Count))
+    {
+        FScopeLock Locked(&Lock);
+        Pending.FindOrAdd(Item) += Left;
+    }
 }
 
 void AHyperdepotSubsystem::PreSaveGame_Implementation(int32 SaveVersion, int32 GameVersion)
 {
     if (AFGCentralStorageSubsystem *Depot = HasAuthority() && Scratch ? AFGCentralStorageSubsystem::Get(GetWorld()) : nullptr)
         ReturnAll(Depot);
+    FScopeLock Locked(&Lock);
+    Waiting.Reset();
+    for (const auto &[Item, Count] : Pending)
+        Waiting.Add(FItemAmount(Item, Count));
+}
+
+void AHyperdepotSubsystem::PostLoadGame_Implementation(int32 SaveVersion, int32 GameVersion)
+{
+    FScopeLock Locked(&Lock);
+    for (const FItemAmount &Part : Waiting)
+        if (Part.ItemClass && Part.Amount > 0) // not an item from a mod that is gone
+            Pending.FindOrAdd(Part.ItemClass) += Part.Amount;
 }
 
 void AHyperdepotSubsystem::OnUploadKey()
@@ -917,8 +938,8 @@ void AHyperdepotSubsystem::Tick(float DeltaSeconds)
             Remote->TickUpload(Depot, DeltaSeconds);
 
     // Port inputs into the depot; what does not fit waits for room.
-    // ponytail: an item the depot never takes (it refuses a few) waits in Pending until the next load. Ports stop
-    // taking it after the first game tick, so that is a handful of items.
+    // ponytail: an item the depot never takes (it refuses a few) waits in Pending for good. Ports stop taking it after
+    // the first game tick, so that is a handful of items.
     TMap<FItem, int32> ToUpload;
     TSet<FItem> Check;
     {
@@ -928,11 +949,7 @@ void AHyperdepotSubsystem::Tick(float DeltaSeconds)
         Check = Seen;
     }
     for (const auto &[Item, Count] : ToUpload)
-        if (const int32 Left = Count - AddToDepot(Depot, Item, Count))
-        {
-            FScopeLock Locked(&Lock);
-            Pending.FindOrAdd(Item) += Left;
-        }
+        GiveBack(Depot, Item, Count);
     TSet<FItem> NowRefused;
     for (const FItem &Item : Check)
         if (!Depot->CanUploadInventoryItemToCentralStorage(FInventoryItem(Item)))
@@ -1006,7 +1023,7 @@ void AHyperdepotSubsystem::Tick(float DeltaSeconds)
             }
     }
     for (const auto &[Item, Count] : Back)
-        AddToDepot(Depot, Item, Count);
+        GiveBack(Depot, Item, Count);
 
     // Hyper Uploaders: upload everything at once; what the depot has no room for goes to the AWESOME Sink.
     AFGResourceSinkSubsystem *Sink = AFGResourceSinkSubsystem::Get(this);

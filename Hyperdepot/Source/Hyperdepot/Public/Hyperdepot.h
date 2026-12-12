@@ -120,8 +120,9 @@ class HYPERDEPOT_API AHyperdepotSubsystem : public AModSubsystem, public IFGSave
     virtual void Tick(float DeltaSeconds) override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     virtual bool ShouldSave_Implementation() const override { return true; }
-    /** Puts what the ports hold back into the depot, so a save never loses it. */
+    /** Puts what the ports hold back into the depot, and what does not fit into Waiting, so a save never loses it. */
     virtual void PreSaveGame_Implementation(int32 SaveVersion, int32 GameVersion) override;
+    virtual void PostLoadGame_Implementation(int32 SaveVersion, int32 GameVersion) override;
 
   private:
     /** The local player's upload key and the hint under the crosshair. */
@@ -134,7 +135,11 @@ class HYPERDEPOT_API AHyperdepotSubsystem : public AModSubsystem, public IFGSave
     TSharedPtr<class STextBlock> HintText;
     /** Uploads Count of Item through Scratch; returns how many the depot took. */
     int32 AddToDepot(class AFGCentralStorageSubsystem *Depot, TSubclassOf<class UFGItemDescriptor> Item, int32 Count);
+    void GiveBack(class AFGCentralStorageSubsystem *Depot, TSubclassOf<class UFGItemDescriptor> Item, int32 Count);
     void ReturnAll(class AFGCentralStorageSubsystem *Depot);
+    /** In the save: what ports took in or gave back while the depot was full. */
+    UPROPERTY(SaveGame)
+    TArray<FItemAmount> Waiting;
     UPROPERTY(Transient)
     TObjectPtr<class UFGInventoryComponent> Scratch;
     void OnSetting(FString Id, FVariant Value);
