@@ -24,4 +24,4 @@ cp -a "$dest/Binaries" "$root/out/$p/"
 # Packaged mods carry BuildId "SML"; the game refuses the raw build id.
 sed -i -E 's/"BuildId": "[^"]*"/"BuildId": "SML"/' "$root/out/$p/Binaries/Linux/"*.modules
 content=$T/sml-project/Saved/ArchivedPlugins/$p/$p-LinuxServer.zip
-unzip -qo "$content" 'Content/*' -d "$root/out/$p" || echo "No content from a full build in $content: the checks need it" >&2
+unzip -qo "$content" 'Content/*' -d "$root/out/$p" || { echo "No content from a full build in $content: the checks need it" >&2; exit 1; }

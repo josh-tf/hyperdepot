@@ -1,5 +1,6 @@
 // In-game checks of the real code paths, on a dedicated server with nobody on it. Test builds only: scripts/self-test.sh.
-// It ends in the middle of an upload with the depot full. Save and load then, and the next run checks nothing was lost.
+// It ends in the middle of an upload with the depot full. Save and load then, and the next run checks nothing was lost. To
+// start over in a new game instead, delete Saved/HyperdepotSelfTest.txt first, or it fails for what that game does not hold.
 #include "Equipment/FGEquipment.h"
 #include "FGBuildableSubsystem.h"
 #include "FGRecipeManager.h"
@@ -15,6 +16,7 @@ struct FHyperdepotSelfTest
     AFGUnlockSubsystem *Unlocks = AFGUnlockSubsystem::Get(World);
     UClass *Plate = Part(TEXT("IronPlate")), *Rod = Part(TEXT("IronRod"));
     UClass *Saw = LoadClass<UFGItemDescriptor>(nullptr, TEXT("/Game/FactoryGame/Equipment/Chainsaw/Desc_Chainsaw.Desc_Chainsaw_C"));
+    UClass *Inhaler = LoadClass<UFGItemDescriptor>(nullptr, TEXT("/Game/FactoryGame/Resource/Equipment/Medkit/Desc_Medkit.Desc_Medkit_C"));
     UClass *StorageClass = Vanilla(TEXT("StorageContainerMk1/Build_StorageContainerMk1.Build_StorageContainerMk1_C"));
     AFGPlayerController *Controller = nullptr;
     AFGCharacterPlayer *Player = nullptr;
@@ -87,10 +89,7 @@ struct FHyperdepotSelfTest
     static FString StateFile() { return FPaths::ProjectSavedDir() / TEXT("HyperdepotSelfTest.txt"); }
     FString State() const
     {
-        FString Text = FString::Printf(TEXT("%d plates, %d rods"), Everywhere(Plate), Everywhere(Rod));
-        if (HasResearch(Upgrades[0].Research)) // else only the unlocks were tried, and no save keeps those
-            Text += FString::Printf(TEXT(", %d stacks, %.4f s"), Depot->GetCentralStorageItemStackLimit(), Depot->GetCentralStorageTimeToUpload());
-        return Text;
+        return FString::Printf(TEXT("%d plates, %d rods, %d stacks, %.4f s"), Everywhere(Plate), Everywhere(Rod), Depot->GetCentralStorageItemStackLimit(), Depot->GetCentralStorageTimeToUpload());
     }
 
     void Settings()
@@ -209,9 +208,17 @@ struct FHyperdepotSelfTest
         Remote->Server_ToggleUpload_Implementation(BoxActor);
         Mod->Tick(100.f);
         Check(!Remote->Uploading && Own(Plate) == 3, TEXT("the key again stops it"));
+        Remote->Server_ToggleUpload_Implementation(BoxActor);
+        Remote->Server_ToggleUpload_Implementation(Player); // what the key asks for when not looking at it
+        Check(!Remote->Uploading, TEXT("the key stops it from anywhere, and does not start on the inventory"));
         Set(UploadPercent, 0.f);
+        Set(FromContainers, 1.f);
+        ServerPoolFrame = MAX_uint64;
+        const int32 Counted = Depot->GetNumItemsFromCentralStorage(Plate);
         Remote->Server_ToggleUpload_Implementation(BoxActor);
         Upload();
+        Check(Counted == Limit + 50 && Depot->GetNumItemsFromCentralStorage(Plate) == Counted,
+              FString::Printf(TEXT("counted to spend in the same frame: %d before the upload, %d after"), Counted, Depot->GetNumItemsFromCentralStorage(Plate)));
         Check(Own(Plate) == Limit && Box->GetNumItems(Plate) == 50 && !Remote->Uploading && Everywhere(Plate) == Before,
               FString::Printf(TEXT("container into a depot with room for %d: %d in it, %d left"), Limit, Own(Plate), Box->GetNumItems(Plate)));
 
@@ -306,12 +313,38 @@ struct FHyperdepotSelfTest
         RestockOnce(3, 190, 1000, 200);
         Set(RestockStacks, DefaultSettings[RestockStacks]);
         Bag->Empty();
+        Put(Inhaler, 10);
+        Bag->AddStack(FInventoryStack(3, Inhaler), true);
+        Remote->Server_Restock_Implementation();
+        Check(Bag->GetNumItems(Inhaler) == 13 && Own(Inhaler) == 0, FString::Printf(TEXT("restocking inhalers: %d carried, %d in the depot"), Bag->GetNumItems(Inhaler), Own(Inhaler)));
+        Bag->Empty();
         Check(Box->GetNumItems(Plate) == 400, TEXT("restocking left the container alone"));
     }
 
     void Give(UClass *Research)
     {
         AFGSchematicManager::Get(World)->GiveAccessToSchematic(Research, nullptr, ESchematicUnlockFlags::Force | ESchematicUnlockFlags::SuppressNarrativeMessages | ESchematicUnlockFlags::BlockTelemetry);
+    }
+    // The generated content: a build without it would leave everything locked and both keys dead.
+    void Content()
+    {
+        Check(UploadAction && RestockAction, TEXT("both keys are there"));
+        UClass *Tree = Load(TEXT("ResearchTree_Hyperdepot"));
+        TArray<TSubclassOf<UFGResearchTree>> Trees;
+        AFGResearchManager::Get(World)->GetAllResearchTrees(Trees);
+        TArray<UClass *> InTree;
+        if (Tree)
+            for (const UFGResearchTreeNode *Node : UFGResearchTree::GetNodes(Tree))
+                InTree.Add(Node->GetNodeSchematic());
+        Check(Tree && Trees.Contains(Tree) && InTree.Num() == UE_ARRAY_COUNT(Researches), FString::Printf(TEXT("the MAM has our tree, with %d researches"), InTree.Num()));
+        for (int32 Index = 0; Index < UE_ARRAY_COUNT(Researches); ++Index)
+        {
+            UClass *Node = Load(Researches[Index]);
+            const TArray<UFGUnlock *> Unlock = Node ? UFGSchematic::GetUnlocks(Node) : TArray<UFGUnlock *>();
+            const int32 Costs = Node ? UFGSchematic::GetCost(Node).Num() : 0;
+            Check(Node && InTree.Contains(Node) && Unlock.Num() == 1 && Unlock[0] && Costs == (Index == 0 ? 4 : 3),
+                  FString::Printf(TEXT("%s: in the tree, %d kinds of item to pay, unlocks %s"), Researches[Index], Costs, *GetNameSafe(Unlock.Num() > 0 ? Unlock[0] : nullptr)));
+        }
     }
     void Research()
     {
@@ -324,26 +357,23 @@ struct FHyperdepotSelfTest
         Check(Depot->GetCentralStorageTimeToUpload() == 0.25f, FString::Printf(TEXT("the game's own upload research: %.4f s"), Depot->GetCentralStorageTimeToUpload()));
         const TCHAR *const Recipes[] = {TEXT("Recipe_HyperdepotUploader"), TEXT("Recipe_HyperdepotPort")};
         for (int32 Index = 0; Index < 2; ++Index)
-            if (UClass *Node = Load(Researches[Index]), *Recipe = Load(Recipes[Index]); Node && Recipe && !HasResearch(Researches[Index]))
-            {
-                const bool bLocked = !AFGRecipeManager::Get(World)->IsRecipeAvailable(Recipe);
+        {
+            UClass *Recipe = Load(Recipes[Index]);
+            const bool bLocked = Recipe && !AFGRecipeManager::Get(World)->IsRecipeAvailable(Recipe);
+            if (UClass *Node = Load(Researches[Index]))
                 Give(Node);
-                Check(bLocked && AFGRecipeManager::Get(World)->IsRecipeAvailable(Recipe), FString::Printf(TEXT("%s unlocks %s"), Researches[Index], Recipes[Index]));
-            }
+            Check(bLocked && AFGRecipeManager::Get(World)->IsRecipeAvailable(Recipe), FString::Printf(TEXT("%s unlocks %s"), Researches[Index], Recipes[Index]));
+        }
         int32 Stacks = Depot->GetCentralStorageItemStackLimit();
         float Seconds = 0.25f;
         for (const FUpgrade &Upgrade : Upgrades)
         {
-            UClass *Node = Load(Upgrade.Research);
-            if (Node)
+            if (UClass *Node = Load(Upgrade.Research))
                 Give(Node);
-            else if (UFGUnlock *Unlock = MakeUnlock(Upgrade, Mod)) // no content from a full build yet: only what the research would do
-                Unlock->Apply(Unlocks);
             const bool bSpeed = FCString::Strcmp(Upgrade.Unlock, TEXT("UploadSpeed")) == 0;
             (bSpeed ? Seconds = Seconds / 2.f : Stacks += FCString::Atoi(Upgrade.Amount));
             Check(Depot->GetCentralStorageItemStackLimit() == Stacks && Depot->GetCentralStorageTimeToUpload() == Seconds,
-                  FString::Printf(TEXT("%s (%s): %d stacks, %.4f s"), Upgrade.Research, Node ? TEXT("researched") : TEXT("its unlock alone"), Depot->GetCentralStorageItemStackLimit(),
-                                  Depot->GetCentralStorageTimeToUpload()));
+                  FString::Printf(TEXT("%s: %d stacks, %.4f s"), Upgrade.Research, Depot->GetCentralStorageItemStackLimit(), Depot->GetCentralStorageTimeToUpload()));
         }
         Set(SizeMultiplier, 3.f);
         Set(UploadPercent, 50.f);
@@ -402,8 +432,9 @@ struct FHyperdepotSelfTest
         for (float Value : CurrentSettings)
             Start += FString::Printf(TEXT(" %.0f"), Value);
         UE_LOG(LogHyperdepot, Display, TEXT("SELFTEST start, settings:%s"), *Start);
-        if (FString Left; Everywhere(Plate) > 0 && FFileHelper::LoadFileToString(Left, *StateFile()))
+        if (FString Left; FFileHelper::LoadFileToString(Left, *StateFile()))
         {
+            IFileManager::Get().Delete(*StateFile());
             for (int32 Index = 0; Index < SettingCount; ++Index)
                 Set(ESetting(Index), DefaultSettings[Index]);
             Check(State() == Left, FString::Printf(TEXT("loaded a save from the middle of an upload: %s (%d and %d in the depot, which has room for %d stacks); saved %s"), *State(),
@@ -422,13 +453,13 @@ struct FHyperdepotSelfTest
         Mod->Tick(0.01f);
         Put(Plate, 0);
 
-        Check(Saw && StorageClass && PortClass && UploaderClass, TEXT("found the chainsaw, the container and both buildings"));
+        Check(Saw && Inhaler && StorageClass && PortClass && UploaderClass, TEXT("found the chainsaw, the inhaler, the container and both buildings"));
         FActorSpawnParameters Always;
         Always.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
         UClass *PlayerClass = LoadClass<AFGCharacterPlayer>(nullptr, TEXT("/Game/FactoryGame/Character/Player/Char_Player.Char_Player_C"));
         Player = World->SpawnActor<AFGCharacterPlayer>(PlayerClass, FTransform(FVector(0., 0., 50000.)), Always);
         Controller = World->SpawnActor<AFGPlayerController>(World->GetAuthGameMode()->PlayerControllerClass, Always);
-        if (!Controller || !Player || !Saw || !StorageClass || !PortClass || !UploaderClass)
+        if (!Controller || !Player || !Saw || !Inhaler || !StorageClass || !PortClass || !UploaderClass)
             return Check(false, TEXT("cannot go on"));
         Controller->Possess(Player);
         Remote = Controller->GetRemoteCallObjectOfClass<UHyperdepotRemoteCallObject>();
@@ -446,6 +477,8 @@ struct FHyperdepotSelfTest
         {
             Remote->Server_ToggleUpload_Implementation(BoxActor);
             Check(!Remote->Uploading, TEXT("no upload without an upload slot"));
+            RestockOnce(1, 10, 100, 110); // that needs none
+            Bag->Empty();
             Unlocks->UnlockCentralStorageUploadSlots(5);
         }
         Check(MayUpload(Player), TEXT("the player has an upload slot"));
@@ -459,6 +492,7 @@ struct FHyperdepotSelfTest
         ContainerUpload();
         InventoryUpload();
         Restock();
+        Content();
         Research();
         Leave();
     }
