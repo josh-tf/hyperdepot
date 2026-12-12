@@ -38,7 +38,7 @@ The save only records which researches you bought. If you remove the mod, the de
 
 **The Hyper Uploader** uploads the moment items arrive. Once the depot is full of an item, the rest goes to the AWESOME Sink for points, so the depot stays topped up and the belt never backs up.
 
-**The upload key.** Look at a crate, truck, freight wagon, drone or storage container and press **U** to upload what is in it. Look at none of those and it uploads your own inventory instead: only items the depot already holds, never equipment, and one stack of each stays on you. Press it again to stop. It runs at the depot's own upload speed, one at a time per player, and carries on when you walk away. You need an upload slot unlocked, as for uploading by hand. Fuel and fluids stay where they are.
+**The upload key.** Look at a crate, truck, freight wagon, drone or storage container and press **U** to upload what is in it. Look at none of those and it uploads your own inventory instead: only items the depot already holds, never equipment, and one stack of each stays on you. Press it again to stop. A small panel under the crosshair shows the item going up and how many have gone, and the total when it ends. It runs at the depot's own upload speed, one at a time per player, and carries on when you walk away. You need an upload slot unlocked, as for uploading by hand. Fuel and fluids stay where they are.
 
 The game also uses U to expand ADA's messages, so pressing it for one does both. You can change either key in the game's key settings, or turn the inventory upload off.
 

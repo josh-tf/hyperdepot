@@ -147,20 +147,28 @@ class HYPERDEPOT_API UHyperdepotRemoteCallObject : public UFGRemoteCallObject
     /** Top up the items the player carries from the depot. */
     UFUNCTION(Server, Reliable)
     void Server_Restock();
-    /** Shown for a moment where the upload hint goes. */
+    /** Shown on the panel for a moment. */
     UFUNCTION(Client, Reliable)
     void Client_Note(const FText &Text);
     /** Server: uploads as many items as the depot's upload time allows for DeltaSeconds. */
     void TickUpload(class AFGCentralStorageSubsystem *Depot, float DeltaSeconds);
     UPROPERTY(Replicated)
     TObjectPtr<AActor> Uploading;
-    /** Client: the last note, shown until then (real time). */
+    /** For the panel: the item going up now, none when nothing is (a client may not know Uploading once it is far away), and
+     *  how many have gone. Properties, so however fast it goes the client gets the latest and no message per item. */
+    UPROPERTY(Replicated)
+    TSubclassOf<UFGItemDescriptor> UploadingItem;
+    UPROPERTY(Replicated)
+    int32 Uploaded = 0;
+    /** The last note; the client shows it until then (real time). */
     FText Note;
     double NoteUntil = 0.;
 
   private:
     float Progress = 0.f; // seconds towards the next item
-    int32 Uploaded = 0;
+    void Say(const FText &Text);
+    /** Ends the upload and says how many went up, or why none did. */
+    void Finish(const FText &IfNone);
 };
 
 /** Follows this save's settings on the server and sends them to clients (whose depot UI shows the upload time). On the
@@ -182,15 +190,14 @@ class HYPERDEPOT_API AHyperdepotSubsystem : public AModSubsystem, public IFGSave
 
   private:
     friend struct FHyperdepotSelfTest; // Private/SelfTest.inl, in test builds only
-    /** The local player's upload and restock keys, and the hint under the crosshair. */
+    /** The local player's upload and restock keys, and the panel under the crosshair. */
     void TickLocalPlayer();
     void TickPortWindow();
     void OnUploadKey();
     void OnRestockKey();
     UPROPERTY(Transient)
     TObjectPtr<class UInputComponent> BoundInput;
-    TSharedPtr<class SWidget> Hint;
-    TSharedPtr<class STextBlock> HintText;
+    TSharedPtr<class SHyperdepotPanel> Panel;
     /** Uploads Count of Item through Scratch; returns how many the depot took. */
     int32 AddToDepot(class AFGCentralStorageSubsystem *Depot, TSubclassOf<class UFGItemDescriptor> Item, int32 Count);
     void GiveBack(class AFGCentralStorageSubsystem *Depot, TSubclassOf<class UFGItemDescriptor> Item, int32 Count);

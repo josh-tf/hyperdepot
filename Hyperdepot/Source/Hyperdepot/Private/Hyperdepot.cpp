@@ -1,5 +1,7 @@
 #include "Hyperdepot.h"
+#include "Brushes/SlateColorBrush.h"
 #include "Brushes/SlateImageBrush.h"
+#include "Brushes/SlateRoundedBoxBrush.h"
 #include "Buildables/FGBuildableSplitterSmart.h"
 #include "Buildables/FGBuildableStorage.h"
 #include "Buildables/FGCentralStorageContainer.h"
@@ -9,6 +11,7 @@
 #include "Configuration/Properties/WidgetExtension/CP_Section.h"
 #include "Engine/AssetManager.h"
 #include "Engine/Engine.h"
+#include "Engine/Font.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/Texture2D.h"
 #include "EngineUtils.h"
@@ -20,6 +23,7 @@
 #include "FGDroneVehicle.h"
 #include "FGFactoryConnectionComponent.h"
 #include "FGFreightWagon.h"
+#include "FGGameUserSettings.h"
 #include "FGInputLibrary.h"
 #include "FGInventoryComponent.h"
 #include "FGInventoryLibrary.h"
@@ -49,13 +53,21 @@
 #include "Settings/FGUserSettingApplyType.h"
 #include "Styling/CoreStyle.h"
 #include "UObject/ConstructorHelpers.h"
+#include "UObject/StrongObjectPtr.h"
 #include "UObject/UObjectIterator.h"
 #include "Blueprint/UserWidget.h"
 #include "Blueprint/WidgetBlueprintLibrary.h"
+#include "UI/FGGameUI.h"
 #include "UI/FGInteractWidget.h"
 #include "TimerManager.h"
 #include "WheeledVehicles/FGWheeledVehicle.h"
-#include "Widgets/SOverlay.h"
+#include "Widgets/Images/SImage.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SDPIScaler.h"
+#include "Widgets/Notifications/SProgressBar.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/SCompoundWidget.h"
 #include "Widgets/Text/STextBlock.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogHyperdepot, Log, All);
@@ -495,11 +507,16 @@ bool IsPlain(const FInventoryItem &Item)
            UFGItemDescriptor::GetForm(Item.GetItemClass()) == EResourceForm::RF_SOLID;
 }
 
-// The local player's character while our keys and hints apply to it: on foot, no window open.
+// The local player's character while our keys and panel apply to it: on foot, no window open.
 AFGCharacterPlayer *KeyUser(const UWorld *World)
 {
     const auto *Player = Cast<AFGPlayerController>(GEngine->GetFirstLocalPlayerController(World));
-    return Player && !Player->bShowMouseCursor ? Cast<AFGCharacterPlayer>(Player->GetPawn()) : nullptr;
+    if (!Player || Player->bShowMouseCursor)
+        return nullptr;
+    // With a gamepad a window need not show the cursor.
+    if (UFGGameUI *UI = Player->GetGameUI(); UI && (UI->IsPauseMenuOpen() || UI->GetInteractWidgetStack().ContainsByPredicate([](const UFGInteractWidget *Window) { return Window && Window->mUseMouse; })))
+        return nullptr;
+    return Cast<AFGCharacterPlayer>(Player->GetPawn());
 }
 
 UHyperdepotRemoteCallObject *RemoteOf(const AFGCharacterPlayer *Character)
@@ -866,10 +883,124 @@ void UHyperdepotWorldModule::DispatchLifecycleEvent(ELifecyclePhase Phase)
     Super::DispatchLifecycleEvent(Phase);
 }
 
+// --- The panel under the crosshair -----------------------------------------------------------------------------------
+// What the upload and restock keys would do, are doing and did. The look follows Hyperbelt's and Hyperpipes' windows.
+namespace
+{
+FLinearColor Hex(const TCHAR *Value) { return FLinearColor(FColor::FromHex(Value)); }
+const FLinearColor TextPrimary = Hex(TEXT("E8E8E8")), FicsitOrange = Hex(TEXT("E8963C"));
+FSlateFontInfo Font(float Size, bool bBold = false)
+{
+    Size *= .9f;
+    // The game's composite font, so its weights and language fallbacks resolve.
+    static TStrongObjectPtr<UFont> Family(LoadObject<UFont>(nullptr, TEXT("/Game/FactoryGame/Interface/Font/DescriptionText.DescriptionText")));
+    return Family.IsValid() ? FSlateFontInfo(Family.Get(), Size, bBold ? TEXT("Bold") : TEXT("Regular"))
+                            : FCoreStyle::GetDefaultFontStyle(bBold ? TEXT("Bold") : TEXT("Regular"), Size);
+}
+// How full the bar is, Since seconds into an item that takes Seconds. Filling over and over would flicker when items go up
+// faster than about two a second, so then it stays full.
+float BarFill(double Since, float Seconds) { return Seconds < .4f ? 1.f : float(FMath::Clamp(Since / Seconds, 0., 1.)); }
+// The game's HUD scale option, which moves its own prompt away from the middle too.
+float HudScale()
+{
+    const auto *Options = UFGGameUserSettings::GetFGGameUserSettings();
+    return Options ? FMath::Clamp(SettingValue(Options->GetOptionValue(TEXT("FG.HUDScaling"), FVariant(1.f)), 1.f), .2f, 2.f) : 1.f; // its slider's range
+}
+} // namespace
+
+class SHyperdepotPanel : public SCompoundWidget
+{
+  public:
+    SLATE_BEGIN_ARGS(SHyperdepotPanel) {}
+    SLATE_END_ARGS()
+
+    void Construct(const FArguments &)
+    {
+        static const FProgressBarStyle BarStyle = FProgressBarStyle().SetBackgroundImage(FSlateColorBrush(Hex(TEXT("505050")))).SetFillImage(FSlateColorBrush(FicsitOrange));
+        static const FSlateRoundedBoxBrush KeyCap(TextPrimary, 4.f);
+        const FSlateBrush *White = FCoreStyle::Get().GetBrush(TEXT("GenericWhiteBox"));
+        SetVisibility(EVisibility::Collapsed);
+        const auto Row =
+            SNew(SHorizontalBox) +
+            SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SAssignNew(Icon, SImage).Image(&IconBrush).DesiredSizeOverride(FVector2D(28., 28.))] +
+            SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SAssignNew(Note, STextBlock).Font(Font(15)).ColorAndOpacity(TextPrimary).WrapTextAt(Width - 30.f)] +
+            // A long name gives way to the rest.
+            SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(8.f, 0.f)[SAssignNew(Name, STextBlock).Font(Font(15)).ColorAndOpacity(TextPrimary).OverflowPolicy(ETextOverflowPolicy::Ellipsis)] +
+            SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 14.f, 0.f)[SAssignNew(Count, STextBlock).Font(Font(15, true)).ColorAndOpacity(FicsitOrange)] +
+            SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[SAssignNew(KeyBox, SBox).MaxDesiredWidth(110.f)
+                [SNew(SBorder).BorderImage(&KeyCap).Padding(FMargin(8.f, 1.f)).HAlign(HAlign_Center)
+                     [SAssignNew(Key, STextBlock).Font(Font(14, true)).ColorAndOpacity(Hex(TEXT("202021"))).OverflowPolicy(ETextOverflowPolicy::Ellipsis)]]] +
+            SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SAssignNew(Action, STextBlock).Font(Font(15)).ColorAndOpacity(TextPrimary)];
+        // Its top stays put 120 below the middle of the screen and it grows down from there: the game's own prompt is one line,
+        // 45 below the middle. The offset is inside the lower half, as a slot's own padding would come off both halves.
+        ChildSlot
+            [SNew(SDPIScaler).DPIScale_Static(&HudScale)[SNew(SVerticalBox) + SVerticalBox::Slot().FillHeight(1.f) +
+             SVerticalBox::Slot().FillHeight(1.f)[SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(FMargin(0.f, 120.f, 0.f, 0.f))
+                 [SAssignNew(Plate, SBox).MaxDesiredWidth(Width)
+                      [SNew(SBorder).BorderImage(White).BorderBackgroundColor(Hex(TEXT("202021")).CopyWithNewOpacity(.94f)).Padding(0.f)
+                           [SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight().Padding(14.f, 7.f)[Row] +
+                            SVerticalBox::Slot().AutoHeight()[SAssignNew(Bar, SBox).HeightOverride(4.f)[SAssignNew(Progress, SProgressBar).Style(&BarStyle).BorderPadding(FVector2D::ZeroVector)]]]]]]]];
+    }
+    void ShowKey(const FText &InKey, const FText &InAction) { Show({}, InKey, InAction, nullptr); }
+    void ShowNote(const FText &Text) { Show(Text, {}, {}, nullptr); }
+    // Now and Seconds (an item's upload time) are in game time, so the bar waits while the game is paused.
+    void ShowUpload(UClass *Item, int32 Uploaded, double Now, float Seconds, const FText &InKey, const FText &InAction)
+    {
+        if (!Shown || Uploaded != Counted)
+            CountedAt = Now;
+        Counted = Uploaded;
+        // A mixed load at a high rate would flash through its icons.
+        const bool bNew = Item != Shown && (!Shown || Now - ShownAt > .3);
+        if (bNew)
+        {
+            ShownAt = Now;
+            Name->SetText(UFGItemDescriptor::GetItemName(Item));
+            UTexture2D *Texture = UFGItemDescriptor::GetSmallIcon(Item);
+            Texture = Texture ? Texture : UFGItemDescriptor::GetBigIcon(Item);
+            IconTexture.Reset(Texture); // a brush does not keep it loaded
+            IconBrush.SetResourceObject(Texture);
+            Icon->InvalidateImage();
+        }
+        Count->SetText(FText::Format(NSLOCTEXT("Hyperdepot", "PanelCount", "{0} sent"), Uploaded));
+        Progress->SetPercent(BarFill(Now - CountedAt, Seconds));
+        Show({}, InKey, InAction, bNew ? Item : Shown);
+    }
+
+  private:
+    static constexpr float Width = 480.f;
+    void Show(const FText &InNote, const FText &InKey, const FText &InAction, UClass *Item)
+    {
+        const auto When = [](bool bShow) { return bShow ? EVisibility::HitTestInvisible : EVisibility::Collapsed; };
+        Shown = Item;
+        Note->SetText(InNote);
+        Key->SetText(InKey);
+        Action->SetText(InAction);
+        Note->SetVisibility(When(!InNote.IsEmpty()));
+        KeyBox->SetVisibility(When(!InKey.IsEmpty()));
+        Action->SetVisibility(When(!InAction.IsEmpty()));
+        Icon->SetVisibility(When(Item && IconTexture.IsValid()));
+        for (const TSharedPtr<SWidget> &Part : {TSharedPtr<SWidget>(Name), TSharedPtr<SWidget>(Count), TSharedPtr<SWidget>(Bar)})
+            Part->SetVisibility(When(Item != nullptr));
+        Plate->SetWidthOverride(Item ? FOptionalSize(Width) : FOptionalSize()); // steady while the count and name change
+        SetVisibility(EVisibility::HitTestInvisible);
+    }
+    TSharedPtr<SBox> Plate, KeyBox, Bar;
+    TSharedPtr<SImage> Icon;
+    TSharedPtr<STextBlock> Note, Name, Count, Key, Action;
+    TSharedPtr<SProgressBar> Progress;
+    TStrongObjectPtr<UTexture2D> IconTexture;
+    FSlateBrush IconBrush;
+    UClass *Shown = nullptr; // only compared
+    int32 Counted = 0;
+    double CountedAt = 0., ShownAt = 0.;
+};
+
 void UHyperdepotRemoteCallObject::GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(UHyperdepotRemoteCallObject, Uploading);
+    DOREPLIFETIME(UHyperdepotRemoteCallObject, UploadingItem);
+    DOREPLIFETIME(UHyperdepotRemoteCallObject, Uploaded);
 }
 
 void UHyperdepotRemoteCallObject::Server_ToggleUpload_Implementation(AActor *Target)
@@ -878,9 +1009,7 @@ void UHyperdepotRemoteCallObject::Server_ToggleUpload_Implementation(AActor *Tar
     // Their own character stops whatever is uploading: a client stops seeing what is being emptied once it is far away.
     if (Uploading && (Target == Uploading || Target == Character))
     {
-        if (Target == Character)
-            Client_Note(NSLOCTEXT("Hyperdepot", "HintStopped", "Stopped uploading"));
-        Uploading = nullptr;
+        Finish(NSLOCTEXT("Hyperdepot", "NoteStopped", "Stopped, nothing uploaded"));
         return;
     }
     if (!MayUpload(Character) || !Cargo(Target, Character) ||
@@ -889,6 +1018,19 @@ void UHyperdepotRemoteCallObject::Server_ToggleUpload_Implementation(AActor *Tar
     Uploading = Target;
     Progress = 0.f;
     Uploaded = 0;
+}
+
+void UHyperdepotRemoteCallObject::Finish(const FText &IfNone)
+{
+    Uploading = nullptr;
+    UploadingItem = nullptr;
+    Say(Uploaded > 0 ? FText::Format(NSLOCTEXT("Hyperdepot", "NoteUploaded", "Uploaded {0} {0}|plural(one=item,other=items)"), Uploaded) : IfNone);
+}
+
+void UHyperdepotRemoteCallObject::Say(const FText &Text)
+{
+    Note = Text;
+    Client_Note(Text);
 }
 
 void UHyperdepotRemoteCallObject::Client_Note_Implementation(const FText &Text)
@@ -904,7 +1046,7 @@ void UHyperdepotRemoteCallObject::Server_Restock_Implementation()
     if (Least <= 0 || !Character || !Character->IsAliveAndWell())
         return;
     if (Uploading == Character)
-        Uploading = nullptr; // it would take them straight back
+        Uploading = nullptr, UploadingItem = nullptr; // it would take them straight back
     UFGInventoryComponent *Inventory = Character->GetInventory();
     TArray<FInventoryStack> Stacks;
     Inventory->GetInventoryStacks(Stacks);
@@ -921,13 +1063,13 @@ void UHyperdepotRemoteCallObject::Server_Restock_Implementation()
         if (const int32 Short = FMath::Max(Least, FMath::DivideAndRoundUp(Has, StackSize)) * StackSize - Has; Short > 0)
             Moved += UFGInventoryLibrary::MoveItemFromCentralStorage(FItemAmount(Item, Short), Inventory);
     }
-    Client_Note(Moved > 0 ? FText::Format(NSLOCTEXT("Hyperdepot", "HintRestocked", "Restocked {0} {0}|plural(one=item,other=items) from the Dimensional Depot"), Moved)
-                          : NSLOCTEXT("Hyperdepot", "HintNoRestock", "Nothing to restock: you are topped up, out of room, or the Dimensional Depot has none"));
+    Say(Moved > 0 ? FText::Format(NSLOCTEXT("Hyperdepot", "NoteRestocked", "Restocked {0} {0}|plural(one=item,other=items)"), Moved)
+                  : NSLOCTEXT("Hyperdepot", "NoteNoRestock", "Nothing to restock: topped up, full or none left"));
 }
 
 void UHyperdepotRemoteCallObject::TickUpload(AFGCentralStorageSubsystem *Depot, float DeltaSeconds)
 {
-    if (!Uploading)
+    if (!Uploading && !UploadingItem) // only the item left: what was being emptied is gone
         return;
     // One item per upload time, as one of the player's own upload slots.
     const float Seconds = FMath::Max(Depot->GetCentralStorageTimeToUpload(), MinUploadSeconds);
@@ -955,6 +1097,7 @@ void UHyperdepotRemoteCallObject::TickUpload(AFGCentralStorageSubsystem *Depot, 
             if (Items <= 0)
             {
                 bLeft = true;
+                UploadingItem = Stack.Item.GetItemClass();
                 break;
             }
             if (!Depot->UploadItemFromInventoryToCentralStorage(Inventory, Slot))
@@ -967,12 +1110,8 @@ void UHyperdepotRemoteCallObject::TickUpload(AFGCentralStorageSubsystem *Depot, 
         if (bLeft)
             return;
     }
-    Uploading = nullptr;
-    if (bOwn && Uploaded > 0)
-        Client_Note(FText::Format(NSLOCTEXT("Hyperdepot", "HintUploaded", "Uploaded {0} {0}|plural(one=item,other=items) from your inventory to the Dimensional Depot"), Uploaded));
-    else if (Uploaded == 0)
-        Client_Note(bOwn ? NSLOCTEXT("Hyperdepot", "HintNothingOwn", "Nothing spare on you that the Dimensional Depot already holds and has room for")
-                         : NSLOCTEXT("Hyperdepot", "HintNothing", "Nothing here the Dimensional Depot has room for"));
+    Finish(bOwn ? NSLOCTEXT("Hyperdepot", "NoteNothingOwn", "Nothing spare the depot holds and has room for")
+                : NSLOCTEXT("Hyperdepot", "NoteNothing", "Nothing here the depot has room for"));
 }
 
 #if HYPERDEPOT_SELFTEST
@@ -1051,10 +1190,9 @@ void AHyperdepotSubsystem::EndPlay(const EEndPlayReason::Type Reason)
     ClientPool.Reset();
     ServerPool.Reset();
     ServerPoolFrame = MAX_uint64;
-    if (Hint && GEngine && GEngine->GameViewport)
-        GEngine->GameViewport->RemoveViewportWidgetContent(Hint.ToSharedRef());
-    Hint.Reset();
-    HintText.Reset();
+    if (Panel && GEngine && GEngine->GameViewport)
+        GEngine->GameViewport->RemoveViewportWidgetContent(Panel.ToSharedRef());
+    Panel.Reset();
     Seen.Reset();
     Refused.Reset();
     Super::EndPlay(Reason);
@@ -1187,36 +1325,24 @@ void AHyperdepotSubsystem::TickLocalPlayer()
         else
             UE_LOG(LogHyperdepot, Error, TEXT("Could not bind the upload and restock keys to %s"), *GetNameSafe(Player->InputComponent));
     }
-    if (!Hint)
-    {
-        // Our own line of text: crates and wagons write their prompts in Blueprint, with nowhere to add to.
-        SAssignNew(Hint, SOverlay).Visibility(EVisibility::HitTestInvisible) +
-            SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(0.f, 260.f, 0.f, 0.f)[
-                SAssignNew(HintText, STextBlock)
-                    .Font(FCoreStyle::GetDefaultFontStyle("Bold", 14))
-                    .ShadowOffset(FVector2D(1.f, 1.f))
-                    .ShadowColorAndOpacity(FLinearColor(0.f, 0.f, 0.f, 0.8f))];
-        GEngine->GameViewport->AddViewportWidgetContent(Hint.ToSharedRef());
-    }
+    if (!Panel) // our own: crates and wagons write their prompts in Blueprint, with nowhere to add to
+        GEngine->GameViewport->AddViewportWidgetContent(SAssignNew(Panel, SHyperdepotPanel));
     const AFGCharacterPlayer *Character = KeyUser(GetWorld());
     const auto *Remote = RemoteOf(Character);
     AActor *Target = Remote && MayUpload(Character) ? Character->GetBestUsableActor() : nullptr;
-    const bool bTarget = Cargo(Target, Character) != nullptr, bOwn = Remote && Remote->Uploading == Character;
-    const bool bNote = Remote && FPlatformTime::Seconds() < Remote->NoteUntil;
-    HintText->SetVisibility(bTarget || bOwn || bNote ? EVisibility::HitTestInvisible : EVisibility::Collapsed);
-    if (!bTarget && !bOwn && !bNote)
-        return;
+    const bool bTarget = Cargo(Target, Character) != nullptr;
     FText Key = UFGInputLibrary::GetInputActionNameAsText(Player, UploadKeyName);
     if (Key.IsEmpty())
         Key = FText::FromString(TEXT("U"));
-    if (bNote)
-        HintText->SetText(Remote->Note);
-    else if (bTarget && Remote->Uploading == Target)
-        HintText->SetText(FText::Format(NSLOCTEXT("Hyperdepot", "HintStop", "Uploading to the Dimensional Depot...  [{0}] Stop"), Key));
-    else if (!bTarget)
-        HintText->SetText(FText::Format(NSLOCTEXT("Hyperdepot", "HintStopOwn", "Uploading your inventory to the Dimensional Depot...  [{0}] Stop"), Key));
+    if (Remote && FPlatformTime::Seconds() < Remote->NoteUntil)
+        Panel->ShowNote(Remote->Note);
+    else if (const auto *Depot = AFGCentralStorageSubsystem::Get(GetWorld()); Remote && Remote->UploadingItem && Depot)
+        Panel->ShowUpload(Remote->UploadingItem, Remote->Uploaded, GetWorld()->GetTimeSeconds(), Depot->GetCentralStorageTimeToUpload(), Key,
+                          bTarget && Target != Remote->Uploading ? NSLOCTEXT("Hyperdepot", "PanelSwitch", "Upload this") : NSLOCTEXT("Hyperdepot", "PanelStop", "Stop"));
+    else if (bTarget)
+        Panel->ShowKey(Key, NSLOCTEXT("Hyperdepot", "PanelStart", "Upload to depot"));
     else
-        HintText->SetText(FText::Format(NSLOCTEXT("Hyperdepot", "HintStart", "[{0}] Upload to the Dimensional Depot"), Key));
+        Panel->SetVisibility(EVisibility::Collapsed);
 }
 
 void AHyperdepotSubsystem::Tick(float DeltaSeconds)

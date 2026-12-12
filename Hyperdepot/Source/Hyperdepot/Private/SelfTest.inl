@@ -83,6 +83,14 @@ struct FHyperdepotSelfTest
         for (int32 Tick = 0; Tick < 5000 && Remote->Uploading; ++Tick)
             Mod->Tick(0.05f);
     }
+    static FString Uploaded(int32 Count) { return FText::Format(INVTEXT("Uploaded {0} {1}"), Count, Count == 1 ? INVTEXT("item") : INVTEXT("items")).ToString(); }
+    // What the player's panel has to go on once an upload is over.
+    void Says(const TCHAR *When, int32 Count, const FString &Note, const UHyperdepotRemoteCallObject *Whose = nullptr)
+    {
+        Whose = Whose ? Whose : Remote;
+        Check(!Whose->Uploading && !Whose->UploadingItem && Whose->Uploaded == Count && Whose->Note.ToString() == Note,
+              FString::Printf(TEXT("%s: counted %d, \"%s\""), When, Whose->Uploaded, *Whose->Note.ToString()));
+    }
     AFGCharacterPlayer *Join(AFGPlayerController *&OutController, float X)
     {
         FActorSpawnParameters Always;
@@ -233,13 +241,16 @@ struct FHyperdepotSelfTest
         Remote->Server_ToggleUpload_Implementation(BoxActor);
         Check(Remote->Uploading == BoxActor, TEXT("a container starts uploading"));
         Mod->Tick(Depot->GetCentralStorageTimeToUpload() * 3.5f);
-        Check(Own(Plate) == 3 && Everywhere(Plate) == Before, FString::Printf(TEXT("three and a half upload times: %d uploaded"), Own(Plate)));
+        Check(Own(Plate) == 3 && Everywhere(Plate) == Before && Remote->Uploaded == 3 && Remote->UploadingItem == Plate,
+              FString::Printf(TEXT("three and a half upload times: %d uploaded, counted %d, now %s"), Own(Plate), Remote->Uploaded, *GetNameSafe(Remote->UploadingItem)));
         Remote->Server_ToggleUpload_Implementation(BoxActor);
+        Says(TEXT("stopped"), 3, Uploaded(3));
         Mod->Tick(100.f);
         Check(!Remote->Uploading && Own(Plate) == 3, TEXT("the key again stops it"));
         Remote->Server_ToggleUpload_Implementation(BoxActor);
         Remote->Server_ToggleUpload_Implementation(Player); // what the key asks for when not looking at it
         Check(!Remote->Uploading, TEXT("the key stops it from anywhere, and does not start on the inventory"));
+        Says(TEXT("stopped at once"), 0, TEXT("Stopped, nothing uploaded"));
         Set(UploadPercent, 0.f);
         Set(FromContainers, 1.f);
         ServerPoolFrame = MAX_uint64;
@@ -250,6 +261,10 @@ struct FHyperdepotSelfTest
               FString::Printf(TEXT("counted to spend in the same frame: %d before the upload, %d after"), Counted, Depot->GetNumItemsFromCentralStorage(Plate)));
         Check(Own(Plate) == Limit && Box->GetNumItems(Plate) == 50 && !Remote->Uploading && Everywhere(Plate) == Before,
               FString::Printf(TEXT("container into a depot with room for %d: %d in it, %d left"), Limit, Own(Plate), Box->GetNumItems(Plate)));
+        Says(TEXT("container"), Limit - 3, Uploaded(Limit - 3));
+        Remote->Server_ToggleUpload_Implementation(BoxActor);
+        Upload();
+        Says(TEXT("container into a full depot"), 0, TEXT("Nothing here the depot has room for"));
 
         auto *Far = Build<AFGBuildableStorage>(StorageClass, 10000.f);
         Remote->Server_ToggleUpload_Implementation(Far);
@@ -287,10 +302,18 @@ struct FHyperdepotSelfTest
             Upload();
             Check(Bag->GetNumItems(Plate) == Left && Own(Plate) == Before - Left && Everywhere(Plate) == Before,
                   FString::Printf(TEXT("inventory upload keeping %d stacks: %d plates kept, %d in the depot"), Keep, Bag->GetNumItems(Plate), Own(Plate)));
+            Says(TEXT("inventory"), Before - Left - 10, Uploaded(Before - Left - 10));
             Check(Bag->GetNumItems(Rod) == 100 && Own(Rod) == 0 && Bag->GetNumItems(Saw) == 1,
                   FString::Printf(TEXT("rods the depot has none of stay, and the chainsaw (%s the depot)"), bSaws ? TEXT("one is in") : TEXT("not allowed in")));
         }
+        Remote->Server_ToggleUpload_Implementation(Player);
+        Upload();
+        Says(TEXT("inventory with nothing spare"), 0, TEXT("Nothing spare the depot holds and has room for"));
         Bag->Empty();
+        Bag->AddStack(FInventoryStack(1, Plate), true);
+        Remote->Server_ToggleUpload_Implementation(Player);
+        Upload();
+        Says(TEXT("inventory of one"), 1, TEXT("Uploaded 1 item"));
         Bag->AddStack(FInventoryStack(100, Plate), true);
         const int32 Before = Everywhere(Plate);
         Set(UploadPercent, 100.f);
@@ -332,6 +355,14 @@ struct FHyperdepotSelfTest
         Mod->Tick(0.05f);
         Mod->Tick(0.05f);
         Check(!Remote->Uploading && Own(Plate) == 250 + MaxUploadsPerTick, FString::Printf(TEXT("dismantling a container stops its upload: %d in the depot"), Own(Plate)));
+        Says(TEXT("dismantled"), MaxUploadsPerTick, Uploaded(MaxUploadsPerTick));
+        Box->AddStack(FInventoryStack(100, Plate), true);
+        Remote->Server_ToggleUpload_Implementation(BoxActor);
+        Mod->Tick(0.05f);
+        Remote->Uploading = nullptr; // as garbage collection leaves it
+        Mod->Tick(0.05f);
+        Says(TEXT("collected"), MaxUploadsPerTick, Uploaded(MaxUploadsPerTick));
+        Box->Empty();
 
         AFGPlayerController *Second = nullptr;
         AFGCharacterPlayer *Other = Join(Second, -300.f);
@@ -353,17 +384,18 @@ struct FHyperdepotSelfTest
         Mod->Tick(0.05f);
         Check(Two == 2 * MaxUploadsPerTick && Box->IsEmpty() && Everywhere(Plate) == Before && !Remote->Uploading && !Theirs->Uploading,
               FString::Printf(TEXT("two players emptying one container: %d in the first tick, then all of it"), Two));
+        Check(Remote->Uploaded + Theirs->Uploaded == 1000, FString::Printf(TEXT("each counts their own: %d and %d"), Remote->Uploaded, Theirs->Uploaded));
 
         Theirs->Server_ToggleUpload_Implementation(Other);
         Mod->Tick(0.05f);
-        const int32 Uploaded = Own(Plate) - Before;
+        const int32 Gone = Own(Plate) - Before;
         UGameplayStatics::ApplyDamage(Other, 1.e6f, nullptr, nullptr, UDamageType::StaticClass());
         Mod->Tick(0.05f);
         Mod->Tick(0.05f);
         int32 Left = Other->GetInventory()->GetNumItems(Plate);
         for (TActorIterator<AFGCrate> It(World); It; ++It)
             Left += It->GetInventory()->GetNumItems(Plate);
-        Check(!Other->IsAliveAndWell() && !Theirs->Uploading && Uploaded == MaxUploadsPerTick && Own(Plate) - Before + Left == 1000,
+        Check(!Other->IsAliveAndWell() && !Theirs->Uploading && Gone == MaxUploadsPerTick && Own(Plate) - Before + Left == 1000,
               FString::Printf(TEXT("dying stops the upload (%s): %d uploaded, %d left"), Other->IsAliveAndWell() ? TEXT("alive") : TEXT("dead"), Own(Plate) - Before, Left));
         Second->Destroy();
         Other->Destroy();
@@ -378,6 +410,8 @@ struct FHyperdepotSelfTest
         Put(Plate, Stored);
         const int32 Before = Everywhere(Plate);
         Remote->Server_Restock_Implementation();
+        const FString Note = Wanted == Carried ? TEXT("Nothing to restock: topped up, full or none left") : Uploaded(Wanted - Carried).Replace(TEXT("Uploaded"), TEXT("Restocked"));
+        Check(Stacks == 0 || Remote->Note.ToString() == Note, TEXT("restock says ") + Remote->Note.ToString());
         Check(Bag->GetNumItems(Plate) == Wanted && Own(Plate) == Stored - (Wanted - Carried) && Everywhere(Plate) == Before,
               FString::Printf(TEXT("restock to %d stacks, carrying %d with %d in the depot: now %d and %d"), Stacks, Carried, Stored, Bag->GetNumItems(Plate), Own(Plate)));
     }
@@ -591,6 +625,8 @@ struct FHyperdepotSelfTest
             Unlocks->UnlockCentralStorageUploadSlots(5);
         }
         Check(MayUpload(Player), TEXT("the player has an upload slot"));
+        Check(!Mod->Panel, TEXT("no panel on a dedicated server"));
+        Check(BarFill(0., 4.f) == 0.f && BarFill(1., 4.f) == .25f && BarFill(9., 4.f) == 1.f && BarFill(0., .25f) == 1.f, TEXT("the bar fills for each item, and stays full at high rates"));
 
         Menu();
         Settings();
