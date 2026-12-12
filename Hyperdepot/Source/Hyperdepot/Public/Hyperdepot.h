@@ -93,6 +93,9 @@ class HYPERDEPOT_API UHyperdepotRemoteCallObject : public UFGRemoteCallObject
      *  emptied already, or if there is no Target. */
     UFUNCTION(Server, Reliable)
     void Server_ToggleUpload(AActor *Target);
+    /** Top up the items the player carries from the depot. */
+    UFUNCTION(Server, Reliable)
+    void Server_Restock();
     /** Shown for a moment where the upload hint goes. */
     UFUNCTION(Client, Reliable)
     void Client_Note(const FText &Text);
@@ -127,10 +130,11 @@ class HYPERDEPOT_API AHyperdepotSubsystem : public AModSubsystem, public IFGSave
     virtual void PostLoadGame_Implementation(int32 SaveVersion, int32 GameVersion) override;
 
   private:
-    /** The local player's upload key and the hint under the crosshair. */
+    /** The local player's upload and restock keys, and the hint under the crosshair. */
     void TickLocalPlayer();
     void TickPortWindow();
     void OnUploadKey();
+    void OnRestockKey();
     UPROPERTY(Transient)
     TObjectPtr<class UInputComponent> BoundInput;
     TSharedPtr<class SWidget> Hint;

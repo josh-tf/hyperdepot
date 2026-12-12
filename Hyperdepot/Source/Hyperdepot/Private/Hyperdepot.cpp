@@ -16,6 +16,7 @@
 #include "FGFreightWagon.h"
 #include "FGInputLibrary.h"
 #include "FGInventoryComponent.h"
+#include "FGInventoryLibrary.h"
 #include "FGPlayerController.h"
 #include "FGResearchManager.h"
 #include "FGResearchTree.h"
@@ -63,18 +64,20 @@ enum ESetting : int32
     PortKeepPercent, // ports leave this share of an item's limit in the depot
     UploadInventory, // 1: with nothing else to upload, the upload key uploads the player's own inventory
     KeepStacks,      // stacks of each item that leaves on them
+    RestockStacks,   // the restock key tops carried items up to at least this many stacks; 0 turns it off
     SettingCount
 };
-constexpr float DefaultSettings[SettingCount] = {1.f, 100.f, 1.f, 10.f, 1.f, 1.f};
-constexpr float SettingMin[SettingCount] = {1.f, 0.f, 0.f, 0.f, 0.f, 0.f};
-constexpr float SettingMax[SettingCount] = {1000.f, 100.f, 1.f, 90.f, 1.f, 10.f}; // 1: a checkbox
+constexpr float DefaultSettings[SettingCount] = {1.f, 100.f, 1.f, 10.f, 1.f, 1.f, 1.f};
+constexpr float SettingMin[SettingCount] = {1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f};
+constexpr float SettingMax[SettingCount] = {1000.f, 100.f, 1.f, 90.f, 1.f, 10.f, 10.f}; // 1: a checkbox
 const TCHAR *const SettingKeys[SettingCount] = {TEXT("Hyperdepot.SizeMultiplier"), TEXT("Hyperdepot.UploadPercent"), TEXT("Hyperdepot.FromContainers"),
-                                                TEXT("Hyperdepot.PortKeepPercent"), TEXT("Hyperdepot.UploadInventory"), TEXT("Hyperdepot.KeepStacks")};
+                                                TEXT("Hyperdepot.PortKeepPercent"), TEXT("Hyperdepot.UploadInventory"), TEXT("Hyperdepot.KeepStacks"),
+                                                TEXT("Hyperdepot.RestockStacks")};
 // The game keeps each item's limit as stacks x stack size in an int32: 1,000,000 stacks of 2,000 still fits.
 constexpr int64 MaxStacks = 1000000;
 // A zero upload time would leave the depot's upload timer with nothing to count; this is instant to the eye.
 constexpr float MinUploadSeconds = 0.01f;
-float CurrentSettings[SettingCount] = {1.f, 100.f, 1.f, 10.f, 1.f, 1.f};
+float CurrentSettings[SettingCount] = {1.f, 100.f, 1.f, 10.f, 1.f, 1.f, 1.f};
 
 float SettingValue(const FVariant &Value, float Default)
 {
@@ -353,7 +356,7 @@ constexpr float UploadReach = 1000.f; // cm from its bounds; the server's check 
 // The game tells every client about each item with a reliable message; a truckload in one tick would overflow the channel and
 // drop them. 32 a tick empties it at about 1,000 items a second.
 constexpr int32 MaxUploadsPerTick = 32;
-UInputAction *UploadAction = nullptr;
+UInputAction *UploadAction = nullptr, *RestockAction = nullptr;
 
 // What Player can empty into the depot: crates (death, dismantle), trucks, freight wagons and drones, never their fuel;
 // storage containers; and themselves, while alive. Not other players.
@@ -401,15 +404,18 @@ UHyperdepotRemoteCallObject *RemoteOf(const AFGCharacterPlayer *Character)
     return Player ? Player->GetRemoteCallObjectOfClass<UHyperdepotRemoteCallObject>() : nullptr;
 }
 
-void LoadUploadKey()
+void LoadKeys()
 {
     UploadAction = LoadObject<UInputAction>(nullptr, TEXT("/Hyperdepot/Inputs/IA_HyperdepotUpload.IA_HyperdepotUpload"));
-    if (!UploadAction)
+    RestockAction = LoadObject<UInputAction>(nullptr, TEXT("/Hyperdepot/Inputs/IA_HyperdepotRestock.IA_HyperdepotRestock"));
+    if (!UploadAction || !RestockAction)
     {
-        UE_LOG(LogHyperdepot, Error, TEXT("Could not load the upload key; it will do nothing"));
+        UE_LOG(LogHyperdepot, Error, TEXT("Could not load the upload and restock keys; they will do nothing"));
+        UploadAction = nullptr;
         return;
     }
     UploadAction->AddToRoot();
+    RestockAction->AddToRoot();
     // The game looks child key contexts up once, through the asset manager, and skips any whose parent is not loaded at that
     // moment: keep the parent loaded, and add our folder to where the asset manager looks.
     if (UObject *Parent = LoadObject<UFGInputMappingContext>(nullptr, TEXT("/Game/FactoryGame/Inputs/Player/MC_PlayerActions.MC_PlayerActions")))
@@ -423,11 +429,11 @@ void LoadUploadKey()
         {
             TArray<UFGInputMappingContext *> Rebindable;
             UFGInputLibrary::GetPlayerRebindableMappingContexts(Rebindable);
-            UE_LOG(LogHyperdepot, Display, TEXT("Upload key added to %s; %s the key settings"), *Parent.ToString(),
+            UE_LOG(LogHyperdepot, Display, TEXT("Upload and restock keys added to %s; %s the key settings"), *Parent.ToString(),
                    Rebindable.Contains(Child.LoadSynchronous()) ? TEXT("in") : TEXT("missing from"));
             return;
         }
-    UE_LOG(LogHyperdepot, Error, TEXT("The game does not see the upload key; it will do nothing"));
+    UE_LOG(LogHyperdepot, Error, TEXT("The game does not see the upload and restock keys; they will do nothing"));
 }
 } // namespace
 
@@ -532,6 +538,7 @@ void UHyperdepotGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phase
             NSLOCTEXT("Hyperdepot", "PortKeepName", "Depot Ports leave in the depot (%)"),
             NSLOCTEXT("Hyperdepot", "InventoryName", "Upload key uploads your inventory"),
             NSLOCTEXT("Hyperdepot", "KeepName", "Stacks to keep when uploading your inventory"),
+            NSLOCTEXT("Hyperdepot", "RestockName", "Stacks to restock from the depot"),
         };
         const FText Tips[SettingCount] = {
             NSLOCTEXT("Hyperdepot", "SizeTip",
@@ -554,6 +561,10 @@ void UHyperdepotGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phase
                       "Press it again to stop."),
             NSLOCTEXT("Hyperdepot", "KeepTip",
                       "How many stacks of each item stay on you when you upload your inventory. 0 uploads them all."),
+            NSLOCTEXT("Hyperdepot", "RestockTip",
+                      "The restock key (Y unless you changed it) tops up the items you carry from the Dimensional Depot, to at "
+                      "least this many stacks of each. If you carry more than that, it fills your last stack. Never equipment. "
+                      "0 turns the key off."),
         };
         for (int32 Index = 0; Index < SettingCount; ++Index)
         {
@@ -593,7 +604,7 @@ void UHyperdepotGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phase
     });
     SetUp();
     RemoteCallObjects.Add(UHyperdepotRemoteCallObject::StaticClass());
-    LoadUploadKey();
+    LoadKeys();
 #if !WITH_EDITOR
     FHyperdepotHooks::Install();
     InstallPoolHooks();
@@ -701,6 +712,34 @@ void UHyperdepotRemoteCallObject::Client_Note_Implementation(const FText &Text)
 {
     Note = Text;
     NoteUntil = FPlatformTime::Seconds() + 3.;
+}
+
+void UHyperdepotRemoteCallObject::Server_Restock_Implementation()
+{
+    const AFGCharacterPlayer *Character = GetOwnerPlayerCharacter();
+    const int32 Least = int32(CurrentSettings[RestockStacks]);
+    if (Least <= 0 || !MayUpload(Character) || !Character->IsAliveAndWell())
+        return;
+    if (Uploading == Character)
+        Uploading = nullptr; // it would take them straight back
+    UFGInventoryComponent *Inventory = Character->GetInventory();
+    TArray<FInventoryStack> Stacks;
+    Inventory->GetInventoryStacks(Stacks);
+    TMap<FItem, int32> Carried;
+    for (const FInventoryStack &Stack : Stacks)
+        if (IsPlain(Stack.Item))
+            Carried.FindOrAdd(Stack.Item.GetItemClass()) += Stack.NumItems;
+    FPoolBypass Bypass; // from the depot only
+    int32 Moved = 0;
+    for (const auto &[Item, Has] : Carried)
+    {
+        const int32 StackSize = FMath::Max(1, UFGItemDescriptor::GetStackSize(Item));
+        // The game's own way from the depot into an inventory: as many as both allow.
+        if (const int32 Short = FMath::Max(Least, FMath::DivideAndRoundUp(Has, StackSize)) * StackSize - Has; Short > 0)
+            Moved += UFGInventoryLibrary::MoveItemFromCentralStorage(FItemAmount(Item, Short), Inventory);
+    }
+    Client_Note(Moved > 0 ? FText::Format(NSLOCTEXT("Hyperdepot", "HintRestocked", "Restocked {0} {0}|plural(one=item,other=items) from the Dimensional Depot"), Moved)
+                          : NSLOCTEXT("Hyperdepot", "HintNoRestock", "Nothing to restock: you are topped up, out of room, or the Dimensional Depot has none"));
 }
 
 void UHyperdepotRemoteCallObject::TickUpload(AFGCentralStorageSubsystem *Depot, float DeltaSeconds)
@@ -930,6 +969,12 @@ void AHyperdepotSubsystem::TickPortWindow()
         HideWildcards(Widget, Done);
 }
 
+void AHyperdepotSubsystem::OnRestockKey()
+{
+    if (auto *Remote = CurrentSettings[RestockStacks] > 0.f ? RemoteOf(KeyUser(GetWorld())) : nullptr)
+        Remote->Server_Restock();
+}
+
 void AHyperdepotSubsystem::TickLocalPlayer()
 {
     auto *Player = UploadAction && GEngine->GameViewport ? Cast<AFGPlayerController>(GEngine->GetFirstLocalPlayerController(GetWorld())) : nullptr;
@@ -941,9 +986,12 @@ void AHyperdepotSubsystem::TickLocalPlayer()
     {
         BoundInput = Player->InputComponent;
         if (auto *Input = Cast<UEnhancedInputComponent>(Player->InputComponent))
+        {
             Input->BindAction(UploadAction, ETriggerEvent::Started, this, &AHyperdepotSubsystem::OnUploadKey);
+            Input->BindAction(RestockAction, ETriggerEvent::Started, this, &AHyperdepotSubsystem::OnRestockKey);
+        }
         else
-            UE_LOG(LogHyperdepot, Error, TEXT("Could not bind the upload key to %s"), *GetNameSafe(Player->InputComponent));
+            UE_LOG(LogHyperdepot, Error, TEXT("Could not bind the upload and restock keys to %s"), *GetNameSafe(Player->InputComponent));
     }
     if (!Hint)
     {

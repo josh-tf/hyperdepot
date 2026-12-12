@@ -1,4 +1,4 @@
-"""Run inside the CSS Unreal Editor: creates Hyperdepot's Blueprint classes, models, research tree and upload key.
+"""Run inside the CSS Unreal Editor: creates Hyperdepot's Blueprint classes, models, research tree and keys.
 
 Each building is a child of its vanilla one (so it keeps the hologram, model, UI and behaviour) with its lights turned
 violet and a part of ours bolted on (scripts/make-models.py), plus a build menu descriptor and a recipe. Names, costs and the unlock are set at runtime (Hyperdepot.cpp), which also gives the
@@ -261,8 +261,8 @@ if not unreal.EditorAssetLibrary.save_loaded_asset(tree):
 if len(unreal.FGResearchTree.get_nodes(tree.generated_class())) != 1:
     raise RuntimeError("The research tree lost its node")
 
-# The upload key (U): an action, and a child of the game's player keys that maps it. Child contexts are switched on and off
-# with their parent and listed in the game's own key settings, which is what makes it rebindable.
+# The upload and restock keys: an action each, and a child of the game's player keys that maps them. Child contexts are switched
+# on and off with their parent and listed in the game's own key settings, which is what makes them rebindable.
 def data_asset(name, cls):
     asset = tools.create_asset(name, "/Hyperdepot/Inputs", cls, None)
     if asset is None:
@@ -270,23 +270,26 @@ def data_asset(name, cls):
     return asset
 
 
-action = data_asset("IA_HyperdepotUpload", unreal.InputAction)
-key_settings = unreal.new_object(unreal.load_class(None, "/Script/EnhancedInput.PlayerMappableKeySettings"), outer=action)
-key_settings.set_editor_property("Name", "Hyperdepot_Upload")
-key_settings.set_editor_property("DisplayName", "Upload to the Dimensional Depot")
-action.set_editor_property("PlayerMappableKeySettings", key_settings)
 keys = data_asset("MC_Hyperdepot", unreal.FGChildInputMappingContext)
 keys.set_editor_property("mDisplayName", "Hyperdepot")
 keys.set_editor_property("mParentContext", unreal.load_asset("/Game/FactoryGame/Inputs/Player/MC_PlayerActions"))
-key = unreal.Key()
-key.import_text("U")
-keys.map_key(action, key)
-for asset in (action, keys):
-    if not unreal.EditorAssetLibrary.save_loaded_asset(asset, False):
-        raise RuntimeError("Could not save " + asset.get_name())
-mappings = keys.get_editor_property("mappings")
-if "Hyperdepot_Upload" != str(action.get_editor_property("PlayerMappableKeySettings").get_editor_property("Name")):
-    raise RuntimeError("The upload key lost its name")
-if not keys.get_editor_property("mParentContext") or "U" not in [str(m.get_editor_property("key").export_text()) for m in mappings]:
-    raise RuntimeError("The upload key lost its parent or mapping")
-unreal.log("Hyperdepot: classes, research tree and upload key created")
+KEYS = (("Upload", "U", "Upload to the Dimensional Depot"), ("Restock", "Y", "Restock from the Dimensional Depot"))
+for name, letter, text in KEYS:
+    action = data_asset("IA_Hyperdepot" + name, unreal.InputAction)
+    key_settings = unreal.new_object(unreal.load_class(None, "/Script/EnhancedInput.PlayerMappableKeySettings"), outer=action)
+    key_settings.set_editor_property("Name", "Hyperdepot_" + name)
+    key_settings.set_editor_property("DisplayName", text)
+    action.set_editor_property("PlayerMappableKeySettings", key_settings)
+    key = unreal.Key()
+    key.import_text(letter)
+    keys.map_key(action, key)
+    if not unreal.EditorAssetLibrary.save_loaded_asset(action, False):
+        raise RuntimeError("Could not save " + action.get_name())
+    if "Hyperdepot_" + name != str(action.get_editor_property("PlayerMappableKeySettings").get_editor_property("Name")):
+        raise RuntimeError("The %s key lost its name" % name)
+if not unreal.EditorAssetLibrary.save_loaded_asset(keys, False):
+    raise RuntimeError("Could not save MC_Hyperdepot")
+mapped = [str(m.get_editor_property("key").export_text()) for m in keys.get_editor_property("mappings")]
+if not keys.get_editor_property("mParentContext") or mapped != [letter for _, letter, _ in KEYS]:
+    raise RuntimeError("The keys lost their parent or mapping: %s" % mapped)
+unreal.log("Hyperdepot: classes, research tree and keys created")
