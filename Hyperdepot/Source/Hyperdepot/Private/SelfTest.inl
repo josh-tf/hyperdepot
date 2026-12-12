@@ -477,26 +477,40 @@ struct FHyperdepotSelfTest
         Set(UploadPercent, 100.f);
     }
 
+    // Leaves the option the other way round each run, so a run after a restart shows whether it was kept and applied.
     void Menu()
     {
+        const FString LeftFile = FPaths::ProjectSavedDir() / TEXT("HyperdepotSelfTestTab.txt");
+        const auto Name = [](bool bOn) { return bOn ? TEXT("on") : TEXT("off"); };
         UConfigPropertyBool *Setting = HyperTabSetting(World->GetGameInstance());
-        Check(Setting && !Setting->Value, TEXT("the Hyper tab option is there, and off"));
+        if (!Setting)
+            return Check(false, TEXT("no Hyper tab option"));
+        const bool bWas = Setting->Value;
+        FString Left;
+        const bool bEarlier = FFileHelper::LoadFileToString(Left, *LeftFile);
+        if (!bEarlier)
+            Left = Name(Setting->DefaultValue);
+        Check(!Setting->DefaultValue && Left == Name(bWas), FString::Printf(TEXT("the Hyper tab option is %s; %s %s"), Name(bWas), bEarlier ? TEXT("the last run left it") : TEXT("its default is"), *Left));
         for (const TCHAR *Asset : {TEXT("Desc_HyperdepotPort"), TEXT("Desc_HyperdepotUploader")})
-            if (UClass *Descriptor = Setting ? Load(Asset) : nullptr)
+            if (UClass *Descriptor = Load(Asset))
             {
                 const auto Place = [&] {
                     TArray<TSubclassOf<UFGCategory>> Sections;
                     UFGItemDescriptor::GetSubCategories(Descriptor, Sections);
                     return GetNameSafe(UFGItemDescriptor::GetCategory(Descriptor)) + TEXT(" > ") + (Sections.Num() == 1 ? GetNameSafe(Sections[0]) : FString::FromInt(Sections.Num()));
                 };
-                const FString Inline = Place();
-                Setting->Value = true;
-                Setting->MarkDirty(); // what the Mods page does
-                const FString Tab = Place();
-                Setting->Value = false;
-                Setting->MarkDirty();
-                Check(Tab == GetNameSafe(HyperTab()) + TEXT(" > HyperdepotSubCategory") && Inline != Tab && Place() == Inline, FString::Printf(TEXT("%s: %s, on %s, off again %s"), Asset, *Inline, *Tab, *Place()));
+                const auto Turn = [&](bool bOn) {
+                    Setting->Value = bOn;
+                    Setting->MarkDirty(); // what the Mods page does
+                    return Place();
+                };
+                const FString Found = Place(), Tab = Turn(true), Inline = Turn(false);
+                Check(Tab == GetNameSafe(HyperTab()) + TEXT(" > HyperdepotSubCategory") && Inline != Tab && Found == (bWas ? Tab : Inline) && Turn(bWas) == Found,
+                      FString::Printf(TEXT("%s: found in %s; on %s, off %s"), Asset, *Found, *Tab, *Inline));
             }
+        Setting->Value = !bWas;
+        Setting->MarkDirty();
+        FFileHelper::SaveStringToFile(FString(Name(!bWas)), *LeftFile);
     }
 
     // Mid-upload, with the depot full and a port holding some on top.
