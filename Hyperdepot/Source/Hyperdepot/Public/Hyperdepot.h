@@ -140,8 +140,8 @@ class HYPERDEPOT_API UHyperdepotRemoteCallObject : public UFGRemoteCallObject
     GENERATED_BODY()
   public:
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const override;
-    /** Start emptying Target (the player's own character for their inventory) into the depot. Stops if that is what is being
-     *  emptied already, or if there is no Target. */
+    /** Start emptying Target into the depot, or stop if that is what is being emptied already. The player's own character stands
+     *  for nothing in particular: it stops whatever is being emptied, or starts on their inventory if nothing is. */
     UFUNCTION(Server, Reliable)
     void Server_ToggleUpload(AActor *Target);
     /** Top up the items the player carries from the depot. */
@@ -160,7 +160,7 @@ class HYPERDEPOT_API UHyperdepotRemoteCallObject : public UFGRemoteCallObject
 
   private:
     float Progress = 0.f; // seconds towards the next item
-    bool bUploadedAny = false;
+    int32 Uploaded = 0;
 };
 
 /** Follows this save's settings on the server and sends them to clients (whose depot UI shows the upload time). On the

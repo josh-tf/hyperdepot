@@ -38,6 +38,7 @@
 #include "Net/UnrealNetwork.h"
 #include "Patching/NativeHookManager.h"
 #include "Resources/FGAnyUndefinedDescriptor.h"
+#include "Resources/FGConsumableDescriptor.h"
 #include "Resources/FGEquipmentDescriptor.h"
 #include "Resources/FGNoneDescriptor.h"
 #include "Resources/FGOverflowDescriptor.h"
@@ -198,9 +199,9 @@ void SetUpResearch()
         NSLOCTEXT("Hyperdepot", "ResearchUploader", "Hyper Uploader"),
         NSLOCTEXT("Hyperdepot", "ResearchPort", "Depot Port"),
         NSLOCTEXT("Hyperdepot", "ResearchSize1", "Depot Expansion (+5 stacks)"),
-        NSLOCTEXT("Hyperdepot", "ResearchSpeed1", "Upload Upgrade: 480/min"),
+        NSLOCTEXT("Hyperdepot", "ResearchSpeed1", "Upload Upgrade 1"),
         NSLOCTEXT("Hyperdepot", "ResearchSize2", "Depot Expansion (+10 stacks)"),
-        NSLOCTEXT("Hyperdepot", "ResearchSpeed2", "Upload Upgrade: 960/min"),
+        NSLOCTEXT("Hyperdepot", "ResearchSpeed2", "Upload Upgrade 2"),
     };
     const FText Descriptions[] = {
         NSLOCTEXT("Hyperdepot", "ResearchUploaderInfo", "Unlocks the Hyper Uploader, which uploads at once and sinks what the Dimensional Depot has no room for."),
@@ -485,18 +486,19 @@ bool MayUpload(const AFGCharacterPlayer *Character)
 }
 
 // Nothing that would lose something in the depot: no equipment, and no item with a state of its own (ammo loaded, fuel left).
+// Inhalers, berries and such are equipment to the game's classes, but stack like any part, so they are fine.
 bool IsPlain(const FInventoryItem &Item)
 {
     const UClass *Class = Item.GetItemClass();
-    return Class && !Item.HasState() && !Class->IsChildOf<UFGEquipmentDescriptor>() && UFGItemDescriptor::GetForm(Item.GetItemClass()) == EResourceForm::RF_SOLID;
+    return Class && !Item.HasState() && (!Class->IsChildOf<UFGEquipmentDescriptor>() || Class->IsChildOf<UFGConsumableDescriptor>()) &&
+           UFGItemDescriptor::GetForm(Item.GetItemClass()) == EResourceForm::RF_SOLID;
 }
 
-// The local player's character while our keys and hints apply to it: on foot, no window open, with an upload slot.
+// The local player's character while our keys and hints apply to it: on foot, no window open.
 AFGCharacterPlayer *KeyUser(const UWorld *World)
 {
     const auto *Player = Cast<AFGPlayerController>(GEngine->GetFirstLocalPlayerController(World));
-    auto *Character = Player && !Player->bShowMouseCursor ? Cast<AFGCharacterPlayer>(Player->GetPawn()) : nullptr;
-    return MayUpload(Character) ? Character : nullptr;
+    return Player && !Player->bShowMouseCursor ? Cast<AFGCharacterPlayer>(Player->GetPawn()) : nullptr;
 }
 
 UHyperdepotRemoteCallObject *RemoteOf(const AFGCharacterPlayer *Character)
@@ -684,7 +686,7 @@ void UHyperdepotGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phase
             NSLOCTEXT("Hyperdepot", "InventoryTip",
                       "When you are not looking at a crate, vehicle or storage container, the upload key (U unless you changed "
                       "it) uploads your own inventory: only items the Dimensional Depot already holds, and never equipment. "
-                      "Press it again to stop."),
+                      "Press it again to stop. You need an upload slot unlocked, as for uploading by hand."),
             NSLOCTEXT("Hyperdepot", "KeepTip",
                       "How many stacks of each item stay on you when you upload your inventory. 0 uploads them all."),
             NSLOCTEXT("Hyperdepot", "RestockTip",
@@ -870,9 +872,10 @@ void UHyperdepotRemoteCallObject::GetLifetimeReplicatedProps(TArray<FLifetimePro
 void UHyperdepotRemoteCallObject::Server_ToggleUpload_Implementation(AActor *Target)
 {
     const AFGCharacterPlayer *Character = GetOwnerPlayerCharacter();
-    if (!Target || Uploading == Target)
+    // Their own character stops whatever is uploading: a client stops seeing what is being emptied once it is far away.
+    if (Uploading && (Target == Uploading || Target == Character))
     {
-        if (Uploading && !Target)
+        if (Target == Character)
             Client_Note(NSLOCTEXT("Hyperdepot", "HintStopped", "Stopped uploading"));
         Uploading = nullptr;
         return;
@@ -882,7 +885,7 @@ void UHyperdepotRemoteCallObject::Server_ToggleUpload_Implementation(AActor *Tar
         return;
     Uploading = Target;
     Progress = 0.f;
-    bUploadedAny = false;
+    Uploaded = 0;
 }
 
 void UHyperdepotRemoteCallObject::Client_Note_Implementation(const FText &Text)
@@ -895,7 +898,7 @@ void UHyperdepotRemoteCallObject::Server_Restock_Implementation()
 {
     const AFGCharacterPlayer *Character = GetOwnerPlayerCharacter();
     const int32 Least = int32(CurrentSettings[RestockStacks]);
-    if (Least <= 0 || !MayUpload(Character) || !Character->IsAliveAndWell())
+    if (Least <= 0 || !Character || !Character->IsAliveAndWell())
         return;
     if (Uploading == Character)
         Uploading = nullptr; // it would take them straight back
@@ -955,13 +958,16 @@ void UHyperdepotRemoteCallObject::TickUpload(AFGCentralStorageSubsystem *Depot, 
                 break;
             --Items;
             Progress = FMath::Max(0.f, Progress - Seconds);
-            bUploadedAny = true;
+            ++Uploaded;
+            ServerPoolFrame = MAX_uint64; // it may have come out of a container
         }
         if (bLeft)
             return;
     }
     Uploading = nullptr;
-    if (!bUploadedAny)
+    if (bOwn && Uploaded > 0)
+        Client_Note(FText::Format(NSLOCTEXT("Hyperdepot", "HintUploaded", "Uploaded {0} {0}|plural(one=item,other=items) from your inventory to the Dimensional Depot"), Uploaded));
+    else if (Uploaded == 0)
         Client_Note(bOwn ? NSLOCTEXT("Hyperdepot", "HintNothingOwn", "Nothing spare on you that the Dimensional Depot already holds and has room for")
                          : NSLOCTEXT("Hyperdepot", "HintNothing", "Nothing here the Dimensional Depot has room for"));
 }
@@ -1126,14 +1132,11 @@ void AHyperdepotSubsystem::OnUploadKey()
 {
     AFGCharacterPlayer *Character = KeyUser(GetWorld());
     auto *Remote = RemoteOf(Character);
-    if (!Remote)
+    if (!Remote || !MayUpload(Character))
         return;
-    if (AActor *Target = Character->GetBestUsableActor(); Cargo(Target, Character))
-        Remote->Server_ToggleUpload(Target);
-    else if (Remote->Uploading) // the inventory, or something they have walked away from
-        Remote->Server_ToggleUpload(nullptr);
-    else if (Cargo(Character, Character))
-        Remote->Server_ToggleUpload(Character);
+    Remote->NoteUntil = 0.; // the last key's; this one may bring its own
+    AActor *Target = Character->GetBestUsableActor();
+    Remote->Server_ToggleUpload(Cargo(Target, Character) ? Target : Character);
 }
 
 void AHyperdepotSubsystem::TickPortWindow()
@@ -1157,7 +1160,10 @@ void AHyperdepotSubsystem::TickPortWindow()
 void AHyperdepotSubsystem::OnRestockKey()
 {
     if (auto *Remote = CurrentSettings[RestockStacks] > 0.f ? RemoteOf(KeyUser(GetWorld())) : nullptr)
+    {
+        Remote->NoteUntil = 0.;
         Remote->Server_Restock();
+    }
 }
 
 void AHyperdepotSubsystem::TickLocalPlayer()
@@ -1191,7 +1197,7 @@ void AHyperdepotSubsystem::TickLocalPlayer()
     }
     const AFGCharacterPlayer *Character = KeyUser(GetWorld());
     const auto *Remote = RemoteOf(Character);
-    AActor *Target = Remote ? Character->GetBestUsableActor() : nullptr;
+    AActor *Target = Remote && MayUpload(Character) ? Character->GetBestUsableActor() : nullptr;
     const bool bTarget = Cargo(Target, Character) != nullptr, bOwn = Remote && Remote->Uploading == Character;
     const bool bNote = Remote && FPlatformTime::Seconds() < Remote->NoteUntil;
     HintText->SetVisibility(bTarget || bOwn || bNote ? EVisibility::HitTestInvisible : EVisibility::Collapsed);
