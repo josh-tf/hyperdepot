@@ -12,6 +12,7 @@ exec 9>>"$T/sml-project/.build.lock"
 flock -n 9 || { echo "Waiting for the other build in sml-project..." >&2; flock 9; }
 rm -rf "$dest"
 cp -a "$root/$p" "$dest"
+touch "$dest/Source/$p/$p.Build.cs" # or the build tool may reuse what it read last time, without HYPERDEPOT_SELFTEST
 # Only a failed build is taken out again: adding or removing a mod's AccessTransformers recompiles the whole game.
 trap 'rm -rf "$dest"' ERR
 systemd-run --user --scope -q -p MemoryHigh=14G -p MemoryMax=16G -p MemorySwapMax=2G -p CPUWeight=20 \

@@ -13,6 +13,7 @@ export WINEDEBUG=-all UE_WINE_MSVC="$T/msvc"
 dest="$T/sml-project/Mods/$plugin"
 rm -rf "$dest"
 cp -a "$root/$plugin" "$dest"
+touch "$dest/Source/$plugin/$plugin.Build.cs" # or the build tool may reuse a self-test build's
 bash "$engine/Engine/Build/BatchFiles/Linux/Build.sh" FactoryEditor Linux Development "-Project=$project" -WaitMutex -MaxParallelActions=8
 # Generated content: start empty every build so nothing stale is cooked.
 rm -rf "$dest/Content"
