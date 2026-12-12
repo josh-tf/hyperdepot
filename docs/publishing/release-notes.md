@@ -4,7 +4,7 @@ First public release. Beta: keep a backup of your saves.
 
 - **Depot Port:** set items on each output, as on a Programmable Splitter, and it belts them straight out of the Dimensional Depot. Whatever comes in on its input is uploaded at once. By default it leaves 10% of the most the depot can hold of each item for you to build with.
 - **Hyper Uploader:** uploads the moment items arrive, and sends what the depot has no room for to the AWESOME Sink for points.
-- **Upload key:** look at a crate, truck, freight wagon, drone or storage container and press **U** to upload what is in it. Look at none of those and it uploads your own inventory: only items the depot already holds, never equipment, and one stack of each stays on you. Press it again to stop. You need an upload slot unlocked.
+- **Upload key:** look at a crate, truck, freight wagon, drone or storage container and press **U** to upload what is in it. Look at none of those and it uploads your own inventory: only items the depot already holds, and one stack of each stays on you. It never uploads equipment. Press it again to stop. You need an upload slot unlocked.
 - **Restock key:** press **Y** to top up what you carry from the depot, to at least one stack of each item.
 - **Build from storage:** the build gun, the workbench and the MAM also spend from every storage container, at any distance.
 - **Research:** a Hyperdepot tree in the MAM. It starts with the Hyper Uploader, then the Depot Port, then two depot sizes (+5 and +10 stacks) and two upload speeds (480 and 960 a minute) on top of the game's own.

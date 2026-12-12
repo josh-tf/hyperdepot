@@ -13,7 +13,7 @@ Put items from the depot onto belts, and sink what it has no room for. Empty cra
 
 - **Depot Port:** works like a Programmable Splitter. Set items on each output and it sends them out, taken straight from the depot. Whatever comes in on its input is uploaded at once. By default it leaves 10% of the most the depot can hold of each item for you to build with. You can change that, or turn it off, in the settings.
 - **Hyper Uploader:** uploads the moment items arrive. Once the depot is full of an item, the rest goes to the AWESOME Sink for points, so the belt keeps moving. You don't need a sink of your own.
-- **Upload key:** look at a crate, truck, freight wagon, drone or storage container and press **U** to upload what is in it. Look at none of those and it uploads your own inventory: only items the depot already holds, never equipment, and one stack of each stays on you. Press the key again to stop. A small panel under the crosshair shows the item going up and how many have gone. It runs at the depot's own upload speed and carries on when you walk away.
+- **Upload key:** look at a crate, truck, freight wagon, drone or storage container and press **U** to upload what is in it. Look at none of those and it uploads your own inventory: only items the depot already holds, and one stack of each stays on you. It never uploads equipment. Press the key again to stop. A small panel under the crosshair shows the item going up and how many have gone. It runs at the depot's own upload speed and carries on when you walk away.
 - **Restock key:** press **Y** to top up what you carry from the depot, to at least one stack of each item. If you carry more than that, it fills your last stack.
 - **Research:** two more depot sizes and two more upload speeds, on top of the game's own.
 - **Build from storage:** the build gun, the workbench and the MAM also spend from every storage container, at any distance. Your inventory and the depot are spent first.
@@ -29,7 +29,7 @@ Put items from the depot onto belts, and sink what it has no room for. Empty cra
 | Depot Port | belts items out of the depot, and uploads what comes in | 2 Modular Frame, 2 Rotor, 20 Cable |
 | Hyper Uploader | uploads at once, and sinks what the depot has no room for | 10 Reinforced Iron Plate, 5 Rotor, 50 Cable |
 
-The upload key needs an upload slot unlocked, as for uploading by hand. Fuel and fluids stay where they are. The game also uses U to expand ADA's messages, so pressing it for one can do both. You can change both of our keys in the game's key settings. Inhalers and berries count as items for both keys, not as equipment.
+The upload key needs an upload slot unlocked, as for uploading by hand. Tools, weapons, fuel and fluids stay where they are. The game also uses U to expand ADA's messages, so pressing it for one can do both. You can change both of our keys in the game's key settings. Inhalers and berries count as items for both keys, not as equipment.
 
 ## Research
 

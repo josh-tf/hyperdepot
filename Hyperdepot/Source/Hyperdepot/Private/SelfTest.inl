@@ -264,7 +264,33 @@ struct FHyperdepotSelfTest
         Says(TEXT("container"), Limit - 3, Uploaded(Limit - 3));
         Remote->Server_ToggleUpload_Implementation(BoxActor);
         Upload();
-        Says(TEXT("container into a full depot"), 0, TEXT("Nothing here the depot has room for"));
+        Says(TEXT("container into a full depot"), 0, TEXT("Nothing to upload: depot full, or only equipment"));
+
+        // What would lose something in the depot stays: equipment, and an item with a state of its own, as a half-empty magazine has.
+        FInventoryItem Used(Plate);
+        Used.SetItemState(FFGDynamicStruct(FItemAmount(Rod, 1)));
+        const int32 Saws = Own(Saw);
+        Box->Empty();
+        Put(Plate, 0);
+        Box->AddStack(FInventoryStack(1, Saw), true);
+        Box->AddStack(FInventoryStack(Used), true);
+        Box->AddStack(FInventoryStack(20, Plate), true);
+        Remote->Server_ToggleUpload_Implementation(BoxActor);
+        Upload();
+        Says(TEXT("container with equipment"), 20, Uploaded(20));
+        Check(Box->GetNumItems(Saw) == 1 && Own(Saw) == Saws && Box->GetNumItems(Plate) == 1 && Own(Plate) == 20,
+              FString::Printf(TEXT("the chainsaw and the used item stay in a container: %d and %d"), Box->GetNumItems(Saw), Box->GetNumItems(Plate)));
+        Remote->Server_ToggleUpload_Implementation(BoxActor);
+        Upload();
+        Says(TEXT("container of only equipment"), 0, TEXT("Nothing to upload: depot full, or only equipment"));
+        Box->Empty();
+        AFGCrate *Crate = AFGItemPickup_Spawnable::SpawnInventoryCrate(World, {FInventoryStack(1, Saw), FInventoryStack(20, Plate)}, Player->GetActorLocation());
+        Remote->Server_ToggleUpload_Implementation(Crate);
+        Upload();
+        Says(TEXT("crate with equipment"), 20, Uploaded(20));
+        Check(IsValid(Crate) && Crate->GetInventory()->GetNumItems(Saw) == 1 && Own(Saw) == Saws, TEXT("the chainsaw stays in the crate, and the crate stays"));
+        if (IsValid(Crate))
+            Crate->Destroy();
 
         auto *Far = Build<AFGBuildableStorage>(StorageClass, 10000.f);
         Remote->Server_ToggleUpload_Implementation(Far);

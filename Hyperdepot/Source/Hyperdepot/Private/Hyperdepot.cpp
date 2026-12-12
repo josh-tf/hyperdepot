@@ -278,7 +278,7 @@ void SetUp()
          NSLOCTEXT("Hyperdepot", "UploaderName", "Hyper Uploader"),
          NSLOCTEXT("Hyperdepot", "UploaderInfo", "Uploads to the Dimensional Depot the moment items arrive. Once the depot is full of an "
                                                  "item, the rest goes to the AWESOME Sink for points, so the depot stays topped up and the "
-                                                 "belt never backs up."),
+                                                 "belt keeps moving."),
          Items({{TEXT("IronPlateReinforced"), 10}, {TEXT("Rotor"), 5}, {TEXT("Cable"), 50}}), &UploaderClass},
     };
     for (const FPart &Part : Parts)
@@ -1083,7 +1083,7 @@ void UHyperdepotRemoteCallObject::TickUpload(AFGCentralStorageSubsystem *Depot, 
     // From the player only what the depot itself already holds, and not the stacks they keep.
     const auto Spare = [&](const FInventoryItem &Item) {
         const FItem Class = Item.GetItemClass();
-        return IsPlain(Item) && Depot->GetNumItemsFromCentralStorage(Class) > 0 &&
+        return Depot->GetNumItemsFromCentralStorage(Class) > 0 &&
                Inventory->GetNumItems(Class) > int32(CurrentSettings[KeepStacks]) * UFGItemDescriptor::GetStackSize(Class);
     };
     // Last slot first, so the stacks a player keeps are the first, full ones.
@@ -1091,7 +1091,7 @@ void UHyperdepotRemoteCallObject::TickUpload(AFGCentralStorageSubsystem *Depot, 
     {
         FInventoryStack Stack;
         while (IsValid(Uploading) && IsValid(Inventory) && Inventory->GetStackFromIndex(Slot, Stack) && Stack.HasItems() &&
-               UFGItemDescriptor::GetForm(Stack.Item.GetItemClass()) == EResourceForm::RF_SOLID && Depot->CanUploadInventoryItemToCentralStorage(Stack.Item) &&
+               IsPlain(Stack.Item) && Depot->CanUploadInventoryItemToCentralStorage(Stack.Item) &&
                (!bOwn || Spare(Stack.Item)))
         {
             if (Items <= 0)
@@ -1111,7 +1111,7 @@ void UHyperdepotRemoteCallObject::TickUpload(AFGCentralStorageSubsystem *Depot, 
             return;
     }
     Finish(bOwn ? NSLOCTEXT("Hyperdepot", "NoteNothingOwn", "Nothing spare the depot holds and has room for")
-                : NSLOCTEXT("Hyperdepot", "NoteNothing", "Nothing here the depot has room for"));
+                : NSLOCTEXT("Hyperdepot", "NoteNothing", "Nothing to upload: depot full, or only equipment"));
 }
 
 #if HYPERDEPOT_SELFTEST

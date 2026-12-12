@@ -288,7 +288,7 @@ for name, (at, parent) in RESEARCHES.items():
 unreal.FGResearchTree.set_nodes(tree_class, nodes)
 for name, text in (("mDisplayName", "Hyperdepot"), ("mPreUnlockDisplayName", "Hyperdepot"),
                    ("mPreUnlockDescription", "More out of the Dimensional Depot."),
-                   ("mPostUnlockDescription", "Belts in and out of the Dimensional Depot, an uploader that never backs up, and more room and speed.")):
+                   ("mPostUnlockDescription", "Belts in and out of the Dimensional Depot, an uploader that sinks what does not fit, and more room and speed.")):
     tree_defaults.set_editor_property(name, text)
 unreal.BlueprintEditorLibrary.compile_blueprint(tree)
 if not unreal.EditorAssetLibrary.save_loaded_asset(tree):
