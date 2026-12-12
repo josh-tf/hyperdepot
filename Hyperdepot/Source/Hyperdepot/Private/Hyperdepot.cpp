@@ -271,8 +271,7 @@ void SetUp()
     {
         UClass *Buildable = Load(FString(TEXT("Build_")) + Part.Asset), *Descriptor = Load(FString(TEXT("Desc_")) + Part.Asset),
                *Recipe = Load(FString(TEXT("Recipe_")) + Part.Asset), *Research = Load(Part.Research);
-        auto *Unlock = Research ? Cast<UHyperdepotUnlock>(UFGSchematic::GetUnlocks(Research)[0]) : nullptr;
-        if (!Buildable || !Descriptor || !Recipe || !Unlock)
+        if (!Buildable || !Descriptor || !Recipe)
         {
             UE_LOG(LogHyperdepot, Error, TEXT("Could not load %s; it will not be buildable"), Part.Asset);
             continue;
@@ -285,7 +284,8 @@ void SetUp()
         SetText(Buildable->GetDefaultObject(), TEXT("mDescription"), Part.Description);
         Descriptor->GetDefaultObject<UHyperdepotDescriptor>()->Setup(Buildable, Vanilla(Part.VanillaDescriptor), Part.Name, Part.Description);
         Recipe->GetDefaultObject<UHyperdepotRecipe>()->Setup(Descriptor, Part.Cost);
-        Unlock->Add(Recipe);
+        if (auto *Unlock = Research ? Cast<UHyperdepotUnlock>(UFGSchematic::GetUnlocks(Research)[0]) : nullptr)
+            Unlock->Add(Recipe);
     }
 }
 
