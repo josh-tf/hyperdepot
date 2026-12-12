@@ -10,13 +10,16 @@ const [PORT, UPLOADER] = await Promise.all(['port', 'uploader'].map(async n => `
 const css = `@font-face{font-family:Plate;src:url(data:font/ttf;base64,${await b64(FONT)});font-weight:700}
 *{box-sizing:border-box}body{margin:0;overflow:hidden;font-family:Arial,sans-serif;
 background:#1a2733;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px}
-img{filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}.t{font:700 66px/1 Plate;color:#f2f4f6;text-shadow:0 4px 10px #0009}`;
+img{filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}.t{font:700 66px/1 Plate;color:#f2f4f6;text-shadow:0 4px 10px #0009}
+.k{display:inline-block;width:38px;height:38px;border-radius:6px;background:#e8e8e8;color:#202021;font:700 24px/38px Plate;text-align:center}`;
+const key = (letter, does) => `<span style="display:flex;align-items:center;gap:12px"><span class=k>${letter}</span>${does}</span>`;
 const pages = {
   'banner.png': [1600, 400, `<div style="display:flex;align-items:center;justify-content:space-between;height:100%;padding:0 50px 0 90px">
     <div><div style="font:700 14px Plate;letter-spacing:.3em;color:#7f97aa;margin-bottom:18px">SCHEMATIC // LOGISTICS</div>
       <div style="font:700 88px/1 Plate;letter-spacing:.055em;color:#f2f4f6">HYPERDEPOT</div>
       <div style="white-space:nowrap;font-size:26px;color:#c9d6e0;margin-top:20px">A bigger, faster Dimensional Depot, on your belts.</div>
-      <div style="height:6px;width:340px;margin-top:22px;border-radius:3px;background:linear-gradient(90deg,#a332ff,#ff8e23)"></div></div>
+      <div style="height:6px;width:340px;margin-top:22px;border-radius:3px;background:linear-gradient(90deg,#a332ff,#ff8e23)"></div>
+      <div style="display:flex;gap:40px;margin-top:26px;font-size:24px;color:#c9d6e0">${key('U', 'Upload')}${key('Y', 'Restock')}</div></div>
     <div style="display:flex;align-items:center;gap:26px"><img src="${PORT}" style="width:340px"><img src="${UPLOADER}" style="width:370px"></div></div>`],
   'logo.png': [512, 512, `<div style="position:relative;height:100%;text-align:center">
     <div class=t style="position:absolute;top:26px;width:100%">HYPERDEPOT</div>
