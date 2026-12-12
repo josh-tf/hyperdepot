@@ -2,7 +2,7 @@
 // renders. Run: node scripts/make-banner.mjs   (needs Playwright's Chromium; OpenSans Bold from FONT)
 import {readFile} from 'node:fs/promises';
 const env = process.env;
-const {chromium} = await import(env.PLAYWRIGHT ?? '/home/dev/.claude/skills/playwright-skill/node_modules/playwright/index.mjs');
+const {chromium} = await import(env.PLAYWRIGHT ?? 'playwright');
 const FONT = env.FONT ?? new URL('../../teleportlogistics/assets/vendor/OpenSans/OpenSans-Bold.ttf', import.meta.url).pathname;
 const media = new URL('../docs/media/', import.meta.url).pathname;
 const b64 = async p => (await readFile(p)).toString('base64');
