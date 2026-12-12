@@ -4,7 +4,7 @@
   "VersionName": "0.1.0",
   "SemVersion": "0.1.0",
   "FriendlyName": "Hyperdepot",
-  "Description": "Bigger, faster Dimensional Depot: per-save size and upload settings, a Depot Port that belts items out of it, and an uploader that sinks what will not fit.",
+  "Description": "More out of the Dimensional Depot: a Depot Port that belts items out of it, an uploader that sinks what will not fit, keys to upload and restock, building from storage containers, and settings for how much it holds and how fast it uploads.",
   "CreatedBy": "josh-tf",
   "CreatedByURL": "https://github.com/josh-tf",
   "DocsURL": "https://github.com/josh-tf/hyperdepot",
