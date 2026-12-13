@@ -9,27 +9,35 @@ Put items from the depot onto belts, and sink what it has no room for. Empty cra
 
 ## What you get
 
-<img alt="Depot Port" src="https://raw.githubusercontent.com/josh-tf/hyperdepot/main/docs/media/render-port.png" width="420"> <img alt="Hyper Uploader" src="https://raw.githubusercontent.com/josh-tf/hyperdepot/main/docs/media/render-uploader.png" width="420">
+<img alt="Depot Port" src="https://raw.githubusercontent.com/josh-tf/hyperdepot/main/docs/media/render-port.png" width="340"> <img alt="Hyper Uploader" src="https://raw.githubusercontent.com/josh-tf/hyperdepot/main/docs/media/render-uploader.png" width="340">
 
-- **Depot Port:** works like a Programmable Splitter. Set items on each output and it sends them out, taken straight from the depot. Whatever comes in on its input is uploaded at once. By default it leaves 10% of the most the depot can hold of each item for you to build with. You can change that, or turn it off, in the settings.
-- **Hyper Uploader:** uploads the moment items arrive. Once the depot is full of an item, the rest goes to the AWESOME Sink for points, so the belt keeps moving. You don't need a sink of your own.
-- **Upload key:** look at a crate, truck, freight wagon, drone or storage container and press **U** to upload what is in it. Look at none of those and it uploads your own inventory: only items the depot already holds, and one stack of each stays on you. It never uploads equipment. Press the key again to stop. A small panel under the crosshair shows the item going up and how many have gone. It runs at the depot's own upload speed and carries on when you walk away.
-- **Restock key:** press **Y** to top up what you carry from the depot, to at least one stack of each item. If you carry more than that, it fills your last stack.
+- **Depot Port:** works like a Programmable Splitter. Set items on each output and it belts them straight out of the depot. Whatever comes in on its input is uploaded at once.
+- **Hyper Uploader:** uploads the moment items arrive. Once the depot is full of an item, the rest goes to the AWESOME Sink for points, so the belt keeps moving.
+- **Upload key (U):** empties the crate, truck, freight wagon, drone or storage container you look at into the depot. Look at none of those and it uploads your own inventory.
+- **Restock key (Y):** tops up what you carry from the depot, to at least one stack of each item.
+- **Build from storage:** the build gun, the workbench and the MAM also spend from every storage container, at any distance.
 - **Research:** two more depot sizes and two more upload speeds, on top of the game's own.
-- **Build from storage:** the build gun, the workbench and the MAM also spend from every storage container, at any distance. Your inventory and the depot are spent first.
 
 ## Quick start
 
 1. Research the **Hyper Uploader** and then the **Depot Port** in the MAM's **Hyperdepot** tree.
-2. Build the **Depot Port** and the **Hyper Uploader** from the build menu, next to the Programmable Splitter and the Dimensional Depot Uploader. Prefer them in one place? Pause menu > **Mods** > **Hyperdepot** > **Show in the Hyper build menu tab** moves them to their own **Hyper** tab, shared with Hyperbelt, Hyperpipes and Hyperspawner when installed.
-3. To change the depot's size or upload speed, open pause menu > **Session Settings** > **Hyperdepot**.
+2. Build them from the build menu, next to the Programmable Splitter and the Dimensional Depot Uploader.
+3. Change the depot's size or upload speed in pause menu > **Session Settings** > **Hyperdepot**.
+
+Prefer one place for them all? Turn on **Show in the Hyper build menu tab** in pause menu > **Mods** > **Hyperdepot**. It's shared with Hyperbelt, Hyperpipes and Hyperspawner.
 
 | | What it does | Cost |
 | --- | --- | --- |
 | Depot Port | belts items out of the depot, and uploads what comes in | 2 Modular Frame, 2 Rotor, 20 Cable |
 | Hyper Uploader | uploads at once, and sinks what the depot has no room for | 10 Reinforced Iron Plate, 5 Rotor, 50 Cable |
 
-The upload key needs an upload slot unlocked, as for uploading by hand. Tools, weapons, fuel and fluids stay where they are. The game also uses U to expand ADA's messages, so pressing it for one can do both. You can change both of our keys in the game's key settings. Inhalers and berries count as items for both keys, not as equipment.
+## The two keys
+
+- **You need an upload slot unlocked** to use the upload key, as for uploading by hand.
+- **Your own inventory:** it uploads only items the depot already holds, and one stack of each stays on you.
+- **Equipment, fuel and fluids stay where they are.** Inhalers and berries count as items.
+- **Press U again to stop.** It runs at the depot's own upload speed, and carries on when you walk away.
+- **Both keys can be changed** in the game's key settings. The game also uses U to expand ADA's messages, so one press can do both.
 
 ## Research
 
@@ -52,15 +60,23 @@ Kept in each save, and on the new game screen too. All apply straight away.
 
 | Setting | Range | Default | What it does |
 | --- | --- | --- | --- |
-| Dimensional Depot size multiplier | 1 to 1,000 | 1 | Multiplies the stacks of each item the depot holds, research included. Lowering it keeps what is stored, but nothing more uploads until it is back under the limit. |
-| Dimensional Depot upload time (%) | 0 to 100 | 100 | Upload time as a share of the game's, research included, for you and for Dimensional Depot Uploaders. 0 is instant. |
-| Build, craft and research from storage containers | on or off | on | Also spend from every storage container, at any distance. |
-| Depot Ports leave in the depot (%) | 0 to 90 | 10 | Depot Ports stop taking an item once the depot is down to this share of the most it can hold of it, size multiplier included. 0 lets them empty it. Only ports keep to this. |
-| Upload key uploads your inventory | on or off | on | With nothing else to upload in view, **U** uploads what you carry. |
+| Dimensional Depot size multiplier | 1 to 1,000 | 1 | Multiplies the stacks of each item the depot holds, research included. |
+| Dimensional Depot upload time (%) | 0 to 100 | 100 | For you and for Dimensional Depot Uploaders. 0 is instant. |
+| Build, craft and research from storage containers | on or off | on | Your inventory and the depot are spent first. |
+| Depot Ports leave in the depot (%) | 0 to 90 | 10 | Ports leave this share of the most the depot can hold, for you to build with. 0 lets them empty it. |
+| Upload key uploads your inventory | on or off | on | When nothing else to upload is in view. |
 | Stacks to keep when uploading your inventory | 0 to 10 | 1 | Stacks of each item that stay on you. |
-| Stacks to restock from the depot | 0 to 10 | 1 | **Y** tops up each item you carry to at least this many stacks. 0 turns the key off. |
+| Stacks to restock from the depot | 0 to 10 | 1 | 0 turns the restock key off. |
 
-**Before you uninstall,** dismantle your Depot Ports and Hyper Uploaders, as they go with the mod. If the depot is full of something your ports send or take in, make room for a stack of it first, then save: the few items a port holds have nowhere else to go. After that the depot is back to the size and speed of the game's own research. Anything stored above that stays, but nothing more uploads until it is back under the limit.
+Nothing stored is lost when you make the depot smaller, but nothing more uploads until it is back under the limit.
+
+## Before you uninstall
+
+1. If the depot is full of something your ports send or take in, make room for a stack of it. The few items a port holds have nowhere else to go.
+2. Dismantle your Depot Ports and Hyper Uploaders, as they go with the mod.
+3. Save.
+
+The depot then goes back to the size and speed of the game's own research. Anything stored above that stays.
 
 ## Compatibility
 
