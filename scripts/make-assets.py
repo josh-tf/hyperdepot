@@ -8,6 +8,15 @@ from pathlib import Path
 
 import unreal
 
+
+def table_text(key):
+    """Translatable text from the string table Hyperdepot.cpp registers; a plain Python string would stay English."""
+    text = unreal.TextLibrary.text_from_string_table("Hyperdepot", key)
+    if not text.is_from_string_table() or "MISSING" in str(text):
+        raise RuntimeError("No string table entry " + key)
+    return text
+
+
 tools = unreal.AssetToolsHelpers.get_asset_tools()
 base = "/Game/FactoryGame/Buildable/Factory/"
 
@@ -286,10 +295,9 @@ for name, (at, parent) in RESEARCHES.items():
         raise RuntimeError("%s's node did not take its data: %s" % (name, kept))
     nodes.append(node)
 unreal.FGResearchTree.set_nodes(tree_class, nodes)
-for name, text in (("mDisplayName", "Hyperdepot"), ("mPreUnlockDisplayName", "Hyperdepot"),
-                   ("mPreUnlockDescription", "More out of the Dimensional Depot."),
-                   ("mPostUnlockDescription", "Belts in and out of the Dimensional Depot, an uploader that sinks what does not fit, and more room and speed.")):
-    tree_defaults.set_editor_property(name, text)
+for name, key in (("mDisplayName", "ResearchTree"), ("mPreUnlockDisplayName", "ResearchTree"),
+                  ("mPreUnlockDescription", "ResearchTreeBefore"), ("mPostUnlockDescription", "ResearchTreeAfter")):
+    tree_defaults.set_editor_property(name, table_text(key))
 unreal.BlueprintEditorLibrary.compile_blueprint(tree)
 if not unreal.EditorAssetLibrary.save_loaded_asset(tree):
     raise RuntimeError("Could not save the research tree")
@@ -306,14 +314,14 @@ def data_asset(name, cls):
 
 
 keys = data_asset("MC_Hyperdepot", unreal.FGChildInputMappingContext)
-keys.set_editor_property("mDisplayName", "Hyperdepot")
+keys.set_editor_property("mDisplayName", table_text("ResearchTree"))
 keys.set_editor_property("mParentContext", unreal.load_asset("/Game/FactoryGame/Inputs/Player/MC_PlayerActions"))
-KEYS = (("Upload", "U", "Upload to the Dimensional Depot"), ("Restock", "Y", "Restock from the Dimensional Depot"))
-for name, letter, text in KEYS:
+KEYS = (("Upload", "U"), ("Restock", "Y"))
+for name, letter in KEYS:
     action = data_asset("IA_Hyperdepot" + name, unreal.InputAction)
     key_settings = unreal.new_object(unreal.load_class(None, "/Script/EnhancedInput.PlayerMappableKeySettings"), outer=action)
     key_settings.set_editor_property("Name", "Hyperdepot_" + name)
-    key_settings.set_editor_property("DisplayName", text)
+    key_settings.set_editor_property("DisplayName", table_text("Key" + name))
     action.set_editor_property("PlayerMappableKeySettings", key_settings)
     key = unreal.Key()
     key.import_text(letter)
@@ -325,6 +333,6 @@ for name, letter, text in KEYS:
 if not unreal.EditorAssetLibrary.save_loaded_asset(keys, False):
     raise RuntimeError("Could not save MC_Hyperdepot")
 mapped = [str(m.get_editor_property("key").export_text()) for m in keys.get_editor_property("mappings")]
-if not keys.get_editor_property("mParentContext") or mapped != [letter for _, letter, _ in KEYS]:
+if not keys.get_editor_property("mParentContext") or mapped != [letter for _, letter in KEYS]:
     raise RuntimeError("The keys lost their parent or mapping: %s" % mapped)
 unreal.log("Hyperdepot: classes, research tree and keys created")

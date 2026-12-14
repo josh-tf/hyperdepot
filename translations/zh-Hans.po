@@ -1,0 +1,272 @@
+# Hyperdepot Chinese (Simplified) translation.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: Hyperdepot\n"
+"Language-Team: \n"
+"Language: zh-Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteStopped"
+msgid "Stopped, nothing uploaded"
+msgstr "已停止，未上传任何物品"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteUploaded"
+msgid "Uploaded {0} {0}|plural(one=item,other=items)"
+msgstr "已上传{0}个物品"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteRestocked"
+msgid "Restocked {0} {0}|plural(one=item,other=items)"
+msgstr "已补充{0}个物品"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteNoRestock"
+msgid "Nothing to restock: topped up, full or none left"
+msgstr "无需补充：已补足、物品栏已满或存储站无库存"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteNothingOwn"
+msgid "Nothing spare the depot holds and has room for"
+msgstr "没有可上传的多余物品：存储站中没有同类物品，或已存满"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteNothing"
+msgid "Nothing to upload: depot full, or only equipment"
+msgstr "没有可上传的物品：存储站已满，或只有装备"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PanelStop"
+msgid "Stop"
+msgstr "停止"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PanelSwitch"
+msgid "Upload this"
+msgstr "上传此处物品"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PanelStart"
+msgid "Upload to depot"
+msgstr "上传至存储站"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchUploader"
+msgid "Hyper Uploader"
+msgstr "Hyper上传器"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchPort"
+msgid "Depot Port"
+msgstr "存储站接口"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSize1"
+msgid "Depot Expansion (+5 stacks)"
+msgstr "存储站扩容（+5组）"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSpeed1"
+msgid "Upload Upgrade 1"
+msgstr "上传速率升级1"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSize2"
+msgid "Depot Expansion (+10 stacks)"
+msgstr "存储站扩容（+10组）"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSpeed2"
+msgid "Upload Upgrade 2"
+msgstr "上传速率升级2"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchUploaderInfo"
+msgid "Unlocks the Hyper Uploader, which uploads at once and sinks what the Dimensional Depot has no room for."
+msgstr "解锁Hyper上传器，可瞬间上传物品，并回收位面存储站放不下的部分。"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchPortInfo"
+msgid "Unlocks the Depot Port, which sends items out of the Dimensional Depot onto belts."
+msgstr "解锁存储站接口，可将位面存储站中的物品输出到传送带上。"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSize1Info"
+msgid "The Dimensional Depot holds 5 more stacks of each item."
+msgstr "位面存储站中每种物品的存储上限增加5组。"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSpeed1Info"
+msgid "Takes the last 0.25 seconds of upload time down to 0.125. Best after all four of the game's own upload upgrades: without them, this alone takes only 0.125 seconds off."
+msgstr "将最后0.25秒的上传时间缩短至0.125秒。建议在完成游戏自带的全部四项上传速率升级后再研究：否则仅能缩短0.125秒。"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSize2Info"
+msgid "The Dimensional Depot holds 10 more stacks of each item."
+msgstr "位面存储站中每种物品的存储上限增加10组。"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSpeed2Info"
+msgid "Halves the upload time again, from 0.125 to 0.0625 seconds, once every upload upgrade before it is done."
+msgstr "完成之前所有上传速率升级后，上传时间再次减半，从0.125秒缩短至0.0625秒。"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PortName"
+msgid "Depot Port"
+msgstr "存储站接口"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PortInfo"
+msgid "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out the items you set for it, as on a Programmable Splitter, taken straight from the depot. It leaves a share of each item in the depot for you; Session Settings sets how much."
+msgstr "进入输入口的所有物品都会上传至位面存储站。与可编程分离器一样，每个输出口会输出你为其设定的物品，并直接从存储站中取用。每种物品都会在存储站中为你保留一部分，保留比例可在“会话设置”（Session Settings）中调整。"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,UploaderName"
+msgid "Hyper Uploader"
+msgstr "Hyper上传器"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,UploaderInfo"
+msgid "Uploads to the Dimensional Depot the moment items arrive. Once the depot is full of an item, the rest goes to the AWESOME Sink for points, so the depot stays topped up and the belt keeps moving."
+msgstr "物品送达的瞬间即上传至位面存储站。某种物品存满后，多余部分会送入AWESOME回收器换取点数，让存储站始终充足，传送带畅通无阻。"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,SizeName"
+msgid "Dimensional Depot size multiplier"
+msgstr "位面存储站容量倍率"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,UploadName"
+msgid "Dimensional Depot upload time (%)"
+msgstr "位面存储站上传时间（%）"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ContainersName"
+msgid "Build, craft and research from storage containers"
+msgstr "使用存储集装箱中的物品建造、制作和研究"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PortKeepName"
+msgid "Depot Ports leave in the depot (%)"
+msgstr "存储站接口保留比例（%）"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,InventoryName"
+msgid "Upload key uploads your inventory"
+msgstr "上传键可上传你的物品栏"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,KeepName"
+msgid "Stacks to keep when uploading your inventory"
+msgstr "上传物品栏时保留的组数"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,RestockName"
+msgid "Stacks to restock from the depot"
+msgstr "从存储站补充的组数"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,SizeTip"
+msgid "Multiplies how many stacks of each item the depot holds, research included. 1 is the game's own limit. Lowering it keeps what is stored, but nothing more uploads until it is back under the limit."
+msgstr "将存储站中每种物品可存放的组数乘以此倍率，包括研究带来的加成。1为游戏自身上限。调低后已存放的物品会保留，但在数量回落到上限以下之前无法继续上传。"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,UploadTip"
+msgid "How long an upload takes, research included, as a percentage of the game's time. 100 is the game's own speed, 0 is instant. Applies to you and to Dimensional Depot Uploaders."
+msgstr "上传所需时间占游戏自身时间的百分比，包括研究带来的加成。100为游戏自身速度，0为瞬间完成。对你和位面存储站上传器均生效。"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ContainersTip"
+msgid "The build gun, the workbench and the MAM also spend from every storage container, at any distance. Your inventory and the Dimensional Depot are spent first; containers cover what is missing. Cost panels count what the containers hold."
+msgstr "建造枪、制作台和分子分析机也会取用任意距离内所有存储集装箱中的物品。优先消耗你的物品栏和位面存储站，不足部分由集装箱补足。费用面板会计入集装箱中的物品。"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PortKeepTip"
+msgid "Depot Ports stop taking an item once the depot is down to this share of the most it can hold of that item, size multiplier included. 0 lets them empty it. Only ports keep to this: you, building and crafting can still spend everything."
+msgstr "当存储站中某种物品降至其存储上限（包括容量倍率）的这一比例时，存储站接口将停止取用该物品。0则允许取空。此限制仅对接口生效：你自己、建造和制作仍可用尽所有物品。"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,InventoryTip"
+msgid "When you are not looking at a crate, vehicle or storage container, the upload key (U unless you changed it) uploads your own inventory: only items the Dimensional Depot already holds, and never equipment. Press it again to stop. You need an upload slot unlocked, as for uploading by hand."
+msgstr "未看向箱子、载具或存储集装箱时，按上传键（默认为U）会上传你自己的物品栏：仅上传位面存储站中已有的物品，且绝不上传装备。再次按下即可停止。与手动上传一样，需要先解锁上传栏位。"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,KeepTip"
+msgid "How many stacks of each item stay on you when you upload your inventory. 0 uploads them all."
+msgstr "上传物品栏时，每种物品在身上保留的组数。0表示全部上传。"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,RestockTip"
+msgid "The restock key (Y unless you changed it) tops up the items you carry from the Dimensional Depot, to at least this many stacks of each. If you carry more than that, it fills your last stack. Never equipment. 0 turns the key off."
+msgstr "按补充键（默认为Y）会从位面存储站补充你携带的物品，每种至少补足到此组数。如果携带量已超过此数，则补满最后一组。不会补充装备。0表示禁用此键。"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,HyperTab"
+msgid "Hyper"
+msgstr "Hyper"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchTree"
+msgid "Hyperdepot"
+msgstr "Hyperdepot"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ConfigName"
+msgid "Hyperdepot"
+msgstr "Hyperdepot"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ConfigDescription"
+msgid "Your own game's preferences; they change nothing for other players."
+msgstr "仅限你自己游戏的偏好设置，不会影响其他玩家。"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchTreeBefore"
+msgid "More out of the Dimensional Depot."
+msgstr "让位面存储站发挥更大作用。"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,HyperTabName"
+msgid "Show in the Hyper build menu tab"
+msgstr "显示在建造菜单的Hyper标签页中"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchTreeAfter"
+msgid "Belts in and out of the Dimensional Depot, an uploader that sinks what does not fit, and more room and speed."
+msgstr "用传送带存取位面存储站，用上传器回收放不下的物品，并提升容量和速度。"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,HyperTabTip"
+msgid "Off: the Depot Port and Hyper Uploader sit just after the vanilla buildings they are based on.\n\nOn: they move to their own Hyper tab, which Hyperbelt, Hyperpipes and Hyperspawner share when installed."
+msgstr "关闭：存储站接口和Hyper上传器分别排在各自对应的原版建筑之后。\n\n开启：它们会移至单独的Hyper标签页；如已安装Hyperbelt、Hyperpipes和Hyperspawner，则共用该标签页。"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,KeyUpload"
+msgid "Upload to the Dimensional Depot"
+msgstr "上传至位面存储站"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,KeyRestock"
+msgid "Restock from the Dimensional Depot"
+msgstr "从位面存储站补充"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PanelCount"
+msgid "{0} sent"
+msgstr "已上传{0}"
+
+#: Hyperdepot.h
+msgctxt "Hyperdepot,SettingsCategory"
+msgid "Hyperdepot"
+msgstr "Hyperdepot"
+
+#: Hyperdepot.h
+msgctxt "Hyperdepot,Section"
+msgid "Hyperdepot"
+msgstr "Hyperdepot"
+

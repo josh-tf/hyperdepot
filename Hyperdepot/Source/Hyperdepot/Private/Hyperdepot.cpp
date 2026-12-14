@@ -38,6 +38,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Algo/AllOf.h"
 #include "Misc/ScopeLock.h"
+#include "Internationalization/StringTableRegistry.h"
 #include "Modules/ModuleManager.h"
 #include "Net/UnrealNetwork.h"
 #include "Patching/NativeHookManager.h"
@@ -71,7 +72,22 @@
 #include "Widgets/Text/STextBlock.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogHyperdepot, Log, All);
-IMPLEMENT_MODULE(FDefaultGameModuleImpl, Hyperdepot)
+// Text that make-assets.py puts in assets. Python can only give an asset fixed English or a string table entry,
+// so it names these, and they are translated with the rest.
+class FHyperdepotModule : public FDefaultGameModuleImpl
+{
+    virtual void StartupModule() override
+    {
+        LOCTABLE_NEW("Hyperdepot", "Hyperdepot");
+        LOCTABLE_SETSTRING("Hyperdepot", "ResearchTree", "Hyperdepot");
+        LOCTABLE_SETSTRING("Hyperdepot", "ResearchTreeBefore", "More out of the Dimensional Depot.");
+        LOCTABLE_SETSTRING("Hyperdepot", "ResearchTreeAfter", "Belts in and out of the Dimensional Depot, an uploader that sinks what does not fit, and more room and speed.");
+        LOCTABLE_SETSTRING("Hyperdepot", "KeyUpload", "Upload to the Dimensional Depot");
+        LOCTABLE_SETSTRING("Hyperdepot", "KeyRestock", "Restock from the Dimensional Depot");
+    }
+    virtual void ShutdownModule() override { FStringTableRegistry::Get().UnregisterStringTable("Hyperdepot"); }
+};
+IMPLEMENT_MODULE(FHyperdepotModule, Hyperdepot)
 
 namespace
 {

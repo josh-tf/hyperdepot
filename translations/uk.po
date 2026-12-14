@@ -1,0 +1,272 @@
+# Hyperdepot Ukrainian translation.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: Hyperdepot\n"
+"Language-Team: \n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteStopped"
+msgid "Stopped, nothing uploaded"
+msgstr "Зупинено, нічого не вивантажено"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteUploaded"
+msgid "Uploaded {0} {0}|plural(one=item,other=items)"
+msgstr "Вивантажено: {0} {0}|plural(one=предмет,few=предмети,many=предметів,other=предмета)"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteRestocked"
+msgid "Restocked {0} {0}|plural(one=item,other=items)"
+msgstr "Поповнено: {0} {0}|plural(one=предмет,few=предмети,many=предметів,other=предмета)"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteNoRestock"
+msgid "Nothing to restock: topped up, full or none left"
+msgstr "Поповнювати нічого: запас повний, немає місця або у сховищі нічого не лишилося"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteNothingOwn"
+msgid "Nothing spare the depot holds and has room for"
+msgstr "Немає зайвих предметів, які є у сховищі й для яких там є місце"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteNothing"
+msgid "Nothing to upload: depot full, or only equipment"
+msgstr "Вивантажувати нічого: сховище заповнене або тут лише спорядження"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PanelStop"
+msgid "Stop"
+msgstr "Зупинити"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PanelSwitch"
+msgid "Upload this"
+msgstr "Вивантажити це"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PanelStart"
+msgid "Upload to depot"
+msgstr "Вивантажити до сховища"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchUploader"
+msgid "Hyper Uploader"
+msgstr "Вивантажувач Hyper"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchPort"
+msgid "Depot Port"
+msgstr "Порт сховища"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSize1"
+msgid "Depot Expansion (+5 stacks)"
+msgstr "Розширення сховища (+5 стеків)"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSpeed1"
+msgid "Upload Upgrade 1"
+msgstr "Поліпшення вивантаження 1"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSize2"
+msgid "Depot Expansion (+10 stacks)"
+msgstr "Розширення сховища (+10 стеків)"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSpeed2"
+msgid "Upload Upgrade 2"
+msgstr "Поліпшення вивантаження 2"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchUploaderInfo"
+msgid "Unlocks the Hyper Uploader, which uploads at once and sinks what the Dimensional Depot has no room for."
+msgstr "Розблоковує вивантажувач Hyper: він вивантажує миттєво й утилізує все, чому бракує місця в міжвимірному сховищі."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchPortInfo"
+msgid "Unlocks the Depot Port, which sends items out of the Dimensional Depot onto belts."
+msgstr "Розблоковує порт сховища, який подає предмети з міжвимірного сховища на конвеєрні стрічки."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSize1Info"
+msgid "The Dimensional Depot holds 5 more stacks of each item."
+msgstr "Міжвимірне сховище вміщує на 5 стеків кожного предмета більше."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSpeed1Info"
+msgid "Takes the last 0.25 seconds of upload time down to 0.125. Best after all four of the game's own upload upgrades: without them, this alone takes only 0.125 seconds off."
+msgstr "Скорочує останні 0,25 секунди вивантаження до 0,125. Найкраще після всіх чотирьох поліпшень вивантаження із самої гри: без них це поліпшення забирає лише 0,125 секунди."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSize2Info"
+msgid "The Dimensional Depot holds 10 more stacks of each item."
+msgstr "Міжвимірне сховище вміщує на 10 стеків кожного предмета більше."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSpeed2Info"
+msgid "Halves the upload time again, from 0.125 to 0.0625 seconds, once every upload upgrade before it is done."
+msgstr "Ще вдвічі скорочує час вивантаження, із 0,125 до 0,0625 секунди, коли досліджено всі попередні поліпшення вивантаження."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PortName"
+msgid "Depot Port"
+msgstr "Порт сховища"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PortInfo"
+msgid "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out the items you set for it, as on a Programmable Splitter, taken straight from the depot. It leaves a share of each item in the depot for you; Session Settings sets how much."
+msgstr "Усе, що надходить на вхід, вивантажується до міжвимірного сховища. Кожен вихід подає вибрані для нього предмети просто зі сховища, як у програмованого розгалужувача. Частина кожного предмета лишається у сховищі для вас; її розмір задається в налаштуваннях сесії (Session Settings)."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,UploaderName"
+msgid "Hyper Uploader"
+msgstr "Вивантажувач Hyper"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,UploaderInfo"
+msgid "Uploads to the Dimensional Depot the moment items arrive. Once the depot is full of an item, the rest goes to the AWESOME Sink for points, so the depot stays topped up and the belt keeps moving."
+msgstr "Вивантажує предмети до міжвимірного сховища, щойно вони надходять. Коли місце для предмета закінчується, решта йде до ДИВО-передавача за бали, тож сховище завжди заповнене, а стрічка не зупиняється."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,SizeName"
+msgid "Dimensional Depot size multiplier"
+msgstr "Множник місткості міжвимірного сховища"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,UploadName"
+msgid "Dimensional Depot upload time (%)"
+msgstr "Час вивантаження до міжвимірного сховища (%)"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ContainersName"
+msgid "Build, craft and research from storage containers"
+msgstr "Будувати, виготовляти й досліджувати з контейнерів"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PortKeepName"
+msgid "Depot Ports leave in the depot (%)"
+msgstr "Порти лишають у сховищі (%)"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,InventoryName"
+msgid "Upload key uploads your inventory"
+msgstr "Клавіша вивантаження вивантажує ваш інвентар"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,KeepName"
+msgid "Stacks to keep when uploading your inventory"
+msgstr "Скільки стеків лишати під час вивантаження інвентарю"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,RestockName"
+msgid "Stacks to restock from the depot"
+msgstr "Скільки стеків поповнювати зі сховища"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,SizeTip"
+msgid "Multiplies how many stacks of each item the depot holds, research included. 1 is the game's own limit. Lowering it keeps what is stored, but nothing more uploads until it is back under the limit."
+msgstr "Множить кількість стеків кожного предмета, яку вміщує сховище, з урахуванням досліджень. 1 — стандартна межа гри. Після зменшення все накопичене зберігається, але нове не вивантажується, доки запас перевищує межу."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,UploadTip"
+msgid "How long an upload takes, research included, as a percentage of the game's time. 100 is the game's own speed, 0 is instant. Applies to you and to Dimensional Depot Uploaders."
+msgstr "Скільки триває вивантаження, з урахуванням досліджень, у відсотках від стандартного часу. 100 — стандартна швидкість, 0 — миттєво. Діє на вас і на вивантажувачі до міжвимірного сховища."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ContainersTip"
+msgid "The build gun, the workbench and the MAM also spend from every storage container, at any distance. Your inventory and the Dimensional Depot are spent first; containers cover what is missing. Cost panels count what the containers hold."
+msgstr "Будівельний пістолет, верстак і ММА також витрачають предмети з усіх контейнерів на будь-якій відстані. Спершу витрачаються інвентар і міжвимірне сховище, контейнери покривають нестачу. На панелях вартості враховується вміст контейнерів."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PortKeepTip"
+msgid "Depot Ports stop taking an item once the depot is down to this share of the most it can hold of that item, size multiplier included. 0 lets them empty it. Only ports keep to this: you, building and crafting can still spend everything."
+msgstr "Порти сховища перестають брати предмет, коли його лишається вказана частка від максимуму, з урахуванням множника місткості. 0 — можуть забрати все. Обмеження стосується лише портів: ви, будівництво й виготовлення й надалі можете витратити все."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,InventoryTip"
+msgid "When you are not looking at a crate, vehicle or storage container, the upload key (U unless you changed it) uploads your own inventory: only items the Dimensional Depot already holds, and never equipment. Press it again to stop. You need an upload slot unlocked, as for uploading by hand."
+msgstr "Якщо ви не дивитеся на ящик, транспорт або контейнер, клавіша вивантаження (U, якщо ви її не змінювали) вивантажує ваш інвентар: лише предмети, які вже є в міжвимірному сховищі, і ніколи — спорядження. Натисніть ще раз, щоб зупинити. Як і для звичайного вивантаження, потрібна розблокована комірка вивантаження."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,KeepTip"
+msgid "How many stacks of each item stay on you when you upload your inventory. 0 uploads them all."
+msgstr "Скільки стеків кожного предмета лишається у вас під час вивантаження інвентарю. 0 — вивантажувати все."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,RestockTip"
+msgid "The restock key (Y unless you changed it) tops up the items you carry from the Dimensional Depot, to at least this many stacks of each. If you carry more than that, it fills your last stack. Never equipment. 0 turns the key off."
+msgstr "Клавіша поповнення (Y, якщо ви її не змінювали) поповнює з міжвимірного сховища предмети, які ви маєте із собою, щонайменше до вказаної кількості стеків кожного. Якщо їх більше, доповнюється останній стек. Спорядження не поповнюється. 0 — клавішу вимкнено."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,HyperTab"
+msgid "Hyper"
+msgstr "Hyper"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchTree"
+msgid "Hyperdepot"
+msgstr "Hyperdepot"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ConfigName"
+msgid "Hyperdepot"
+msgstr "Hyperdepot"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ConfigDescription"
+msgid "Your own game's preferences; they change nothing for other players."
+msgstr "Налаштування лише для вашої гри; на інших гравців вони не впливають."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchTreeBefore"
+msgid "More out of the Dimensional Depot."
+msgstr "Більше користі від міжвимірного сховища."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,HyperTabName"
+msgid "Show in the Hyper build menu tab"
+msgstr "Показувати на вкладці Hyper у меню будівництва"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchTreeAfter"
+msgid "Belts in and out of the Dimensional Depot, an uploader that sinks what does not fit, and more room and speed."
+msgstr "Стрічки до міжвимірного сховища і з нього, вивантажувач з утилізацією надлишків, більше місця та швидкості."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,HyperTabTip"
+msgid "Off: the Depot Port and Hyper Uploader sit just after the vanilla buildings they are based on.\n\nOn: they move to their own Hyper tab, which Hyperbelt, Hyperpipes and Hyperspawner share when installed."
+msgstr "Вимк.: порт сховища й вивантажувач Hyper розташовані одразу після стандартних споруд, на яких вони засновані.\n\nУвімк.: вони переходять на окрему вкладку Hyper, спільну з Hyperbelt, Hyperpipes і Hyperspawner, якщо їх установлено."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,KeyUpload"
+msgid "Upload to the Dimensional Depot"
+msgstr "Вивантажити до міжвимірного сховища"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,KeyRestock"
+msgid "Restock from the Dimensional Depot"
+msgstr "Поповнити з міжвимірного сховища"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PanelCount"
+msgid "{0} sent"
+msgstr "Надіслано: {0}"
+
+#: Hyperdepot.h
+msgctxt "Hyperdepot,SettingsCategory"
+msgid "Hyperdepot"
+msgstr "Hyperdepot"
+
+#: Hyperdepot.h
+msgctxt "Hyperdepot,Section"
+msgid "Hyperdepot"
+msgstr "Hyperdepot"
+

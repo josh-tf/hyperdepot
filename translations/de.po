@@ -1,0 +1,272 @@
+# Hyperdepot German translation.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: Hyperdepot\n"
+"Language-Team: \n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteStopped"
+msgid "Stopped, nothing uploaded"
+msgstr "Angehalten, nichts hochgeladen"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteUploaded"
+msgid "Uploaded {0} {0}|plural(one=item,other=items)"
+msgstr "{0} {0}|plural(one=Gegenstand,other=Gegenstände) hochgeladen"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteRestocked"
+msgid "Restocked {0} {0}|plural(one=item,other=items)"
+msgstr "{0} {0}|plural(one=Gegenstand,other=Gegenstände) aufgefüllt"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteNoRestock"
+msgid "Nothing to restock: topped up, full or none left"
+msgstr "Nichts aufzufüllen: genug dabei, Inventar voll oder Depot leer"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteNothingOwn"
+msgid "Nothing spare the depot holds and has room for"
+msgstr "Nichts übrig, was das Depot führt und noch aufnehmen kann"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteNothing"
+msgid "Nothing to upload: depot full, or only equipment"
+msgstr "Nichts hochzuladen: Depot voll oder nur Ausrüstung"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PanelStop"
+msgid "Stop"
+msgstr "Anhalten"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PanelSwitch"
+msgid "Upload this"
+msgstr "Das hochladen"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PanelStart"
+msgid "Upload to depot"
+msgstr "Ins Depot hochladen"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchUploader"
+msgid "Hyper Uploader"
+msgstr "Hyper-Hochlader"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchPort"
+msgid "Depot Port"
+msgstr "Depot-Port"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSize1"
+msgid "Depot Expansion (+5 stacks)"
+msgstr "Depot-Erweiterung (+5 Stapel)"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSpeed1"
+msgid "Upload Upgrade 1"
+msgstr "Upload-Verbesserung 1"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSize2"
+msgid "Depot Expansion (+10 stacks)"
+msgstr "Depot-Erweiterung (+10 Stapel)"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSpeed2"
+msgid "Upload Upgrade 2"
+msgstr "Upload-Verbesserung 2"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchUploaderInfo"
+msgid "Unlocks the Hyper Uploader, which uploads at once and sinks what the Dimensional Depot has no room for."
+msgstr "Schaltet den Hyper-Hochlader frei, der sofort hochlädt und schreddert, wofür im Dimensionalen Depot kein Platz ist."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchPortInfo"
+msgid "Unlocks the Depot Port, which sends items out of the Dimensional Depot onto belts."
+msgstr "Schaltet den Depot-Port frei, der Gegenstände aus dem Dimensionalen Depot auf Förderbänder ausgibt."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSize1Info"
+msgid "The Dimensional Depot holds 5 more stacks of each item."
+msgstr "Das Dimensionale Depot fasst 5 weitere Stapel von jedem Gegenstand."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSpeed1Info"
+msgid "Takes the last 0.25 seconds of upload time down to 0.125. Best after all four of the game's own upload upgrades: without them, this alone takes only 0.125 seconds off."
+msgstr "Senkt die letzten 0,25 Sekunden Upload-Zeit auf 0,125. Am besten erst nach allen vier Upload-Verbesserungen des Spiels: Ohne sie spart diese allein nur 0,125 Sekunden."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSize2Info"
+msgid "The Dimensional Depot holds 10 more stacks of each item."
+msgstr "Das Dimensionale Depot fasst 10 weitere Stapel von jedem Gegenstand."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSpeed2Info"
+msgid "Halves the upload time again, from 0.125 to 0.0625 seconds, once every upload upgrade before it is done."
+msgstr "Halbiert die Upload-Zeit noch einmal, von 0,125 auf 0,0625 Sekunden, sobald alle vorherigen Upload-Verbesserungen erforscht sind."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PortName"
+msgid "Depot Port"
+msgstr "Depot-Port"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PortInfo"
+msgid "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out the items you set for it, as on a Programmable Splitter, taken straight from the depot. It leaves a share of each item in the depot for you; Session Settings sets how much."
+msgstr "Was am Eingang ankommt, wird ins Dimensionale Depot hochgeladen. Jeder Ausgang gibt die Gegenstände aus, die du wie beim Programmierbaren Splitter dafür festlegst, direkt aus dem Depot. Von jedem Gegenstand bleibt ein Anteil für dich im Depot; wie viel, legst du in den Sitzungseinstellungen (Session Settings) fest."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,UploaderName"
+msgid "Hyper Uploader"
+msgstr "Hyper-Hochlader"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,UploaderInfo"
+msgid "Uploads to the Dimensional Depot the moment items arrive. Once the depot is full of an item, the rest goes to the AWESOME Sink for points, so the depot stays topped up and the belt keeps moving."
+msgstr "Lädt Gegenstände sofort bei Ankunft ins Dimensionale Depot hoch. Ist das Depot mit einem Gegenstand voll, geht der Rest für Punkte in den AWESOME-Schredder. So bleibt das Depot gefüllt und das Förderband in Bewegung."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,SizeName"
+msgid "Dimensional Depot size multiplier"
+msgstr "Dimensionales Depot: Größenmultiplikator"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,UploadName"
+msgid "Dimensional Depot upload time (%)"
+msgstr "Dimensionales Depot: Upload-Zeit (%)"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ContainersName"
+msgid "Build, craft and research from storage containers"
+msgstr "Aus Lagercontainern bauen, herstellen und forschen"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PortKeepName"
+msgid "Depot Ports leave in the depot (%)"
+msgstr "Rest, den Depot-Ports im Depot lassen (%)"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,InventoryName"
+msgid "Upload key uploads your inventory"
+msgstr "Upload-Taste lädt dein Inventar hoch"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,KeepName"
+msgid "Stacks to keep when uploading your inventory"
+msgstr "Stapel, die beim Hochladen im Inventar bleiben"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,RestockName"
+msgid "Stacks to restock from the depot"
+msgstr "Stapel, die aus dem Depot aufgefüllt werden"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,SizeTip"
+msgid "Multiplies how many stacks of each item the depot holds, research included. 1 is the game's own limit. Lowering it keeps what is stored, but nothing more uploads until it is back under the limit."
+msgstr "Vervielfacht, wie viele Stapel von jedem Gegenstand das Depot fasst, Forschung eingerechnet. 1 ist das Limit des Spiels. Beim Verringern bleibt Gelagertes erhalten, aber es wird nichts mehr hochgeladen, bis der Bestand wieder unter dem Limit liegt."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,UploadTip"
+msgid "How long an upload takes, research included, as a percentage of the game's time. 100 is the game's own speed, 0 is instant. Applies to you and to Dimensional Depot Uploaders."
+msgstr "Wie lange ein Upload dauert, Forschung eingerechnet, in Prozent der Zeit des Spiels. 100 ist die normale Geschwindigkeit, 0 ist sofort. Gilt für dich und für Hochlader für das Dimensionale Depot."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ContainersTip"
+msgid "The build gun, the workbench and the MAM also spend from every storage container, at any distance. Your inventory and the Dimensional Depot are spent first; containers cover what is missing. Cost panels count what the containers hold."
+msgstr "Bauwerkzeug, Werkbank und MAM verbrauchen auch Material aus allen Lagercontainern, egal wie weit entfernt. Zuerst werden dein Inventar und das Dimensionale Depot genutzt; die Container liefern, was fehlt. Kostenanzeigen zählen den Inhalt der Container mit."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PortKeepTip"
+msgid "Depot Ports stop taking an item once the depot is down to this share of the most it can hold of that item, size multiplier included. 0 lets them empty it. Only ports keep to this: you, building and crafting can still spend everything."
+msgstr "Depot-Ports entnehmen einen Gegenstand nicht weiter, sobald im Depot nur noch dieser Anteil der Höchstmenge liegt, Größenmultiplikator eingerechnet. Bei 0 dürfen sie es leeren. Das gilt nur für Ports: Du selbst kannst weiterhin alles verbrauchen, auch beim Bauen und Herstellen."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,InventoryTip"
+msgid "When you are not looking at a crate, vehicle or storage container, the upload key (U unless you changed it) uploads your own inventory: only items the Dimensional Depot already holds, and never equipment. Press it again to stop. You need an upload slot unlocked, as for uploading by hand."
+msgstr "Wenn du keine Kiste, kein Fahrzeug und keinen Lagercontainer ansiehst, lädt die Upload-Taste (U, falls nicht geändert) dein eigenes Inventar hoch: nur Gegenstände, die schon im Dimensionalen Depot liegen, und nie Ausrüstung. Drücke sie erneut, um anzuhalten. Wie beim Hochladen von Hand brauchst du einen freigeschalteten Upload-Platz."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,KeepTip"
+msgid "How many stacks of each item stay on you when you upload your inventory. 0 uploads them all."
+msgstr "Wie viele Stapel von jedem Gegenstand du behältst, wenn du dein Inventar hochlädst. Bei 0 wird alles hochgeladen."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,RestockTip"
+msgid "The restock key (Y unless you changed it) tops up the items you carry from the Dimensional Depot, to at least this many stacks of each. If you carry more than that, it fills your last stack. Never equipment. 0 turns the key off."
+msgstr "Die Auffülltaste (Y, falls nicht geändert) füllt mitgeführte Gegenstände aus dem Dimensionalen Depot auf, auf mindestens so viele Stapel pro Gegenstand. Hast du mehr dabei, füllt sie den letzten Stapel. Nie Ausrüstung. 0 schaltet die Taste ab."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,HyperTab"
+msgid "Hyper"
+msgstr "Hyper"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchTree"
+msgid "Hyperdepot"
+msgstr "Hyperdepot"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ConfigName"
+msgid "Hyperdepot"
+msgstr "Hyperdepot"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ConfigDescription"
+msgid "Your own game's preferences; they change nothing for other players."
+msgstr "Einstellungen nur für dein eigenes Spiel; für andere Spieler ändert sich nichts."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchTreeBefore"
+msgid "More out of the Dimensional Depot."
+msgstr "Mehr aus dem Dimensionalen Depot herausholen."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,HyperTabName"
+msgid "Show in the Hyper build menu tab"
+msgstr "Im Baumenü unter „Hyper“ anzeigen"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchTreeAfter"
+msgid "Belts in and out of the Dimensional Depot, an uploader that sinks what does not fit, and more room and speed."
+msgstr "Förderbänder ins Dimensionale Depot und wieder heraus, ein Hochlader, der schreddert, was nicht hineinpasst, und mehr Platz und Tempo."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,HyperTabTip"
+msgid "Off: the Depot Port and Hyper Uploader sit just after the vanilla buildings they are based on.\n\nOn: they move to their own Hyper tab, which Hyperbelt, Hyperpipes and Hyperspawner share when installed."
+msgstr "Aus: Depot-Port und Hyper-Hochlader stehen direkt nach den Gebäuden des Grundspiels, auf denen sie beruhen.\n\nAn: Sie kommen in eine eigene Registerkarte „Hyper“, die sich auch Hyperbelt, Hyperpipes und Hyperspawner teilen, falls installiert."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,KeyUpload"
+msgid "Upload to the Dimensional Depot"
+msgstr "Ins Dimensionale Depot hochladen"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,KeyRestock"
+msgid "Restock from the Dimensional Depot"
+msgstr "Aus dem Dimensionalen Depot auffüllen"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,PanelCount"
+msgid "{0} sent"
+msgstr "{0} hochgeladen"
+
+#: Hyperdepot.h
+msgctxt "Hyperdepot,SettingsCategory"
+msgid "Hyperdepot"
+msgstr "Hyperdepot"
+
+#: Hyperdepot.h
+msgctxt "Hyperdepot,Section"
+msgid "Hyperdepot"
+msgstr "Hyperdepot"
+
