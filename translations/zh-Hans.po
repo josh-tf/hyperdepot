@@ -122,8 +122,8 @@ msgstr "存储站接口"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortInfo"
-msgid "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out the items you set for it, as on a Programmable Splitter, taken straight from the depot. It leaves a share of each item in the depot for you; Session Settings sets how much."
-msgstr "进入输入口的所有物品都会上传至位面存储站。与可编程分离器一样，每个输出口会输出你为其设定的物品，并直接从存储站中取用。每种物品都会在存储站中为你保留一部分，保留比例可在“会话设置”（Session Settings）中调整。"
+msgid "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out the items you set for it, as on a Programmable Splitter, taken straight from the depot. It leaves a share of each item in the depot for you; Mod Savegame Settings sets how much."
+msgstr "进入输入口的所有物品都会上传至位面存储站。与可编程分离器一样，每个输出口会输出你为其设定的物品，并直接从存储站中取用。每种物品都会在存储站中为你保留一部分，保留比例可在“会话设置”（Mod Savegame Settings）中调整。"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,UploaderName"

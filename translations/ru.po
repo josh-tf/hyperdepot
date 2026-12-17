@@ -122,8 +122,8 @@ msgstr "Порт хранилища"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortInfo"
-msgid "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out the items you set for it, as on a Programmable Splitter, taken straight from the depot. It leaves a share of each item in the depot for you; Session Settings sets how much."
-msgstr "Всё, что поступает на вход, выгружается в пространственное хранилище. Каждый выход подаёт выбранные для него предметы прямо из хранилища, как у программируемого разветвителя. Часть каждого предмета остаётся в хранилище для вас; её размер задаётся в настройках сессии (Session Settings)."
+msgid "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out the items you set for it, as on a Programmable Splitter, taken straight from the depot. It leaves a share of each item in the depot for you; Mod Savegame Settings sets how much."
+msgstr "Всё, что поступает на вход, выгружается в пространственное хранилище. Каждый выход подаёт выбранные для него предметы прямо из хранилища, как у программируемого разветвителя. Часть каждого предмета остаётся в хранилище для вас; её размер задаётся в настройках сессии (Mod Savegame Settings)."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,UploaderName"

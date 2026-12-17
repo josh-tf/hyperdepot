@@ -122,8 +122,8 @@ msgstr "창고 포트"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortInfo"
-msgid "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out the items you set for it, as on a Programmable Splitter, taken straight from the depot. It leaves a share of each item in the depot for you; Session Settings sets how much."
-msgstr "입력부로 들어온 모든 것을 차원 창고에 업로드합니다. 각 출력부는 다중 선별 분배기처럼 설정한 아이템을 창고에서 바로 꺼내 내보냅니다. 아이템마다 일정 비율은 개척자가 쓸 수 있도록 창고에 남겨 두며, 그 비율은 세션 설정(Session Settings)에서 정합니다."
+msgid "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out the items you set for it, as on a Programmable Splitter, taken straight from the depot. It leaves a share of each item in the depot for you; Mod Savegame Settings sets how much."
+msgstr "입력부로 들어온 모든 것을 차원 창고에 업로드합니다. 각 출력부는 다중 선별 분배기처럼 설정한 아이템을 창고에서 바로 꺼내 내보냅니다. 아이템마다 일정 비율은 개척자가 쓸 수 있도록 창고에 남겨 두며, 그 비율은 세션 설정(Mod Savegame Settings)에서 정합니다."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,UploaderName"

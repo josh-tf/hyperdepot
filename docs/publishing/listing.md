@@ -22,7 +22,7 @@ Put items from the depot onto belts, and sink what it has no room for. Empty cra
 
 1. Research the **Hyper Uploader** and then the **Depot Port** in the MAM's **Hyperdepot** tree.
 2. Build them from the build menu, next to the Programmable Splitter and the Dimensional Depot Uploader.
-3. Change the depot's size or upload speed in pause menu > **Session Settings** > **Hyperdepot**.
+3. Change the depot's size or upload speed in pause menu > **Mod Savegame Settings** > **Hyperdepot**.
 
 Prefer one place for them all? Turn on **Show in the Hyper build menu tab** in pause menu > **Mods** > **Hyperdepot**. It's shared with Hyperbelt, Hyperpipes and Hyperspawner.
 

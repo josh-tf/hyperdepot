@@ -16,7 +16,7 @@
 #include "Unlocks/FGUnlockRecipe.h"
 #include "Hyperdepot.generated.h"
 
-/** Heading of the per-save settings (pause menu > Session Settings). */
+/** Heading of the per-save settings (pause menu > Mod Savegame Settings). */
 UCLASS()
 class HYPERDEPOT_API UHyperdepotSettingsCategory : public UFGUserSettingCategory
 {

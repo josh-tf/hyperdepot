@@ -91,7 +91,7 @@ IMPLEMENT_MODULE(FHyperdepotModule, Hyperdepot)
 
 namespace
 {
-// Session settings (pause menu > Session Settings), kept in each save. A save that never moved a slider stores nothing
+// Session settings (pause menu > Mod Savegame Settings), kept in each save. A save that never moved a slider stores nothing
 // and plays as vanilla.
 enum ESetting : int32
 {
@@ -288,7 +288,7 @@ void SetUp()
          NSLOCTEXT("Hyperdepot", "PortName", "Depot Port"),
          NSLOCTEXT("Hyperdepot", "PortInfo", "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out "
                                              "the items you set for it, as on a Programmable Splitter, taken straight from the depot. It leaves a "
-                                             "share of each item in the depot for you; Session Settings sets how much."),
+                                             "share of each item in the depot for you; Mod Savegame Settings sets how much."),
          Items({{TEXT("ModularFrame"), 2}, {TEXT("Rotor"), 2}, {TEXT("Cable"), 20}}), &PortClass},
         {TEXT("HyperdepotUploader"), Researches[0], TEXT("CentralStorage/Desc_CentralStorage.Desc_CentralStorage_C"),
          NSLOCTEXT("Hyperdepot", "UploaderName", "Hyper Uploader"),
@@ -691,7 +691,7 @@ void UHyperdepotGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phase
 {
     if (Phase == ELifecyclePhase::INITIALIZATION)
     {
-        // One slider or checkbox per setting under pause menu > Session Settings (and on the new game screen); SML stores
+        // One slider or checkbox per setting under pause menu > Mod Savegame Settings (and on the new game screen); SML stores
         // them in the save. Registered by Super below.
         const FText Names[SettingCount] = {
             NSLOCTEXT("Hyperdepot", "SizeName", "Dimensional Depot size multiplier"),

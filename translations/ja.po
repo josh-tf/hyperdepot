@@ -122,8 +122,8 @@ msgstr "デポ・ポート"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortInfo"
-msgid "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out the items you set for it, as on a Programmable Splitter, taken straight from the depot. It leaves a share of each item in the depot for you; Session Settings sets how much."
-msgstr "搬入口に入ったものをすべて次元デポにアップロードする。各搬出口からは、プログラム式分岐機のように設定したアイテムをデポから直接搬出する。各アイテムの一定割合は開拓者用にデポに残される。割合は「セッション設定」(Session Settings)で変更できる。"
+msgid "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out the items you set for it, as on a Programmable Splitter, taken straight from the depot. It leaves a share of each item in the depot for you; Mod Savegame Settings sets how much."
+msgstr "搬入口に入ったものをすべて次元デポにアップロードする。各搬出口からは、プログラム式分岐機のように設定したアイテムをデポから直接搬出する。各アイテムの一定割合は開拓者用にデポに残される。割合は「セッション設定」(Mod Savegame Settings)で変更できる。"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,UploaderName"

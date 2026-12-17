@@ -122,8 +122,8 @@ msgstr "補給站接口"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortInfo"
-msgid "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out the items you set for it, as on a Programmable Splitter, taken straight from the depot. It leaves a share of each item in the depot for you; Session Settings sets how much."
-msgstr "進入輸入口的所有物品都會上傳至次元補給站。與可程式分流器一樣，每個輸出口會輸出你為其設定的物品，並直接從補給站取用。每種物品都會在補給站中為你保留一部分，保留比例可在「工作階段設定」(Session Settings) 中調整。"
+msgid "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out the items you set for it, as on a Programmable Splitter, taken straight from the depot. It leaves a share of each item in the depot for you; Mod Savegame Settings sets how much."
+msgstr "進入輸入口的所有物品都會上傳至次元補給站。與可程式分流器一樣，每個輸出口會輸出你為其設定的物品，並直接從補給站取用。每種物品都會在補給站中為你保留一部分，保留比例可在「工作階段設定」(Mod Savegame Settings) 中調整。"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,UploaderName"

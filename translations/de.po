@@ -122,8 +122,8 @@ msgstr "Depot-Port"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortInfo"
-msgid "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out the items you set for it, as on a Programmable Splitter, taken straight from the depot. It leaves a share of each item in the depot for you; Session Settings sets how much."
-msgstr "Was am Eingang ankommt, wird ins Dimensionale Depot hochgeladen. Jeder Ausgang gibt die Gegenstände aus, die du wie beim Programmierbaren Splitter dafür festlegst, direkt aus dem Depot. Von jedem Gegenstand bleibt ein Anteil für dich im Depot; wie viel, legst du in den Sitzungseinstellungen (Session Settings) fest."
+msgid "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out the items you set for it, as on a Programmable Splitter, taken straight from the depot. It leaves a share of each item in the depot for you; Mod Savegame Settings sets how much."
+msgstr "Was am Eingang ankommt, wird ins Dimensionale Depot hochgeladen. Jeder Ausgang gibt die Gegenstände aus, die du wie beim Programmierbaren Splitter dafür festlegst, direkt aus dem Depot. Von jedem Gegenstand bleibt ein Anteil für dich im Depot; wie viel, legst du in den Sitzungseinstellungen (Mod Savegame Settings) fest."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,UploaderName"
