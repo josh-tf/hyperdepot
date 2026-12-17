@@ -1,8 +1,8 @@
 {
   "FileVersion": 3,
   "Version": 0,
-  "VersionName": "0.2.0",
-  "SemVersion": "0.2.0",
+  "VersionName": "0.2.1",
+  "SemVersion": "0.2.1",
   "FriendlyName": "Hyperdepot",
   "Description": "More out of the Dimensional Depot: a Depot Port that belts items out of it, an uploader that sinks what will not fit, keys to upload and restock, building from storage containers, and settings for how much it holds and how fast it uploads.",
   "CreatedBy": "josh-tf",
