@@ -1,14 +1,18 @@
 # Hyperdepot German translation.
-# 
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: Hyperdepot\n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.10\n"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,NoteStopped"
@@ -28,7 +32,7 @@ msgstr "{0} {0}|plural(one=Gegenstand,other=Gegenstände) aufgefüllt"
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,NoteNoRestock"
 msgid "Nothing to restock: topped up, full or none left"
-msgstr "Nichts aufzufüllen: genug dabei, Inventar voll oder Depot leer"
+msgstr "Nichts aufzufüllen: genug Gegenstände dabei, Inventar voll oder Depot leer"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,NoteNothingOwn"
@@ -123,7 +127,7 @@ msgstr "Depot-Port"
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortInfo"
 msgid "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out the items you set for it, as on a Programmable Splitter, taken straight from the depot. It leaves a share of each item in the depot for you; Mod Savegame Settings sets how much."
-msgstr "Was am Eingang ankommt, wird ins Dimensionale Depot hochgeladen. Jeder Ausgang gibt die Gegenstände aus, die du wie beim Programmierbaren Splitter dafür festlegst, direkt aus dem Depot. Von jedem Gegenstand bleibt ein Anteil für dich im Depot; wie viel, legst du in den Sitzungseinstellungen (Mod Savegame Settings) fest."
+msgstr "Was am Eingang ankommt, wird ins Dimensionale Depot hochgeladen. Jeder Ausgang gibt die Gegenstände aus, die du wie beim programmierbaren Splitter dafür festlegst, direkt aus dem Depot. Von jedem Gegenstand bleibt ein Anteil für dich im Depot; wie viel, legst du in den Sitzungseinstellungen (Mod Savegame Settings) fest."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,UploaderName"
@@ -153,7 +157,7 @@ msgstr "Aus Lagercontainern bauen, herstellen und forschen"
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortKeepName"
 msgid "Depot Ports leave in the depot (%)"
-msgstr "Rest, den Depot-Ports im Depot lassen (%)"
+msgstr "Der Rest, den Depot-Ports im Depot lassen (%)"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,InventoryName"
@@ -188,7 +192,7 @@ msgstr "Bauwerkzeug, Werkbank und MAM verbrauchen auch Material aus allen Lagerc
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortKeepTip"
 msgid "Depot Ports stop taking an item once the depot is down to this share of the most it can hold of that item, size multiplier included. 0 lets them empty it. Only ports keep to this: you, building and crafting can still spend everything."
-msgstr "Depot-Ports entnehmen einen Gegenstand nicht weiter, sobald im Depot nur noch dieser Anteil der Höchstmenge liegt, Größenmultiplikator eingerechnet. Bei 0 dürfen sie es leeren. Das gilt nur für Ports: Du selbst kannst weiterhin alles verbrauchen, auch beim Bauen und Herstellen."
+msgstr "Depot-Ports entnehmen einen Gegenstand nicht weiter, sobald im Depot nur noch dieser Anteil der Höchstmenge liegt, Größenmultiplikator eingerechnet. Bei 0 dürfen sie es leeren. Das gilt nur für Depot-Ports: Du selbst kannst weiterhin alles verbrauchen, auch beim Bauen und Herstellen."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,InventoryTip"
@@ -203,7 +207,7 @@ msgstr "Wie viele Stapel von jedem Gegenstand du behältst, wenn du dein Inventa
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,RestockTip"
 msgid "The restock key (Y unless you changed it) tops up the items you carry from the Dimensional Depot, to at least this many stacks of each. If you carry more than that, it fills your last stack. Never equipment. 0 turns the key off."
-msgstr "Die Auffülltaste (Y, falls nicht geändert) füllt mitgeführte Gegenstände aus dem Dimensionalen Depot auf, auf mindestens so viele Stapel pro Gegenstand. Hast du mehr dabei, füllt sie den letzten Stapel. Nie Ausrüstung. 0 schaltet die Taste ab."
+msgstr "Die Auffülltaste (Y, falls nicht geändert) füllt mitgeführte Gegenstände auf mindestens so viele Stapel pro Gegenstand aus dem Dimensionalen Depot auf. Hast du mehr dabei, füllt sie den letzten Stapel. Nie Ausrüstung. 0 schaltet die Taste ab."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,HyperTab"
@@ -242,8 +246,14 @@ msgstr "Förderbänder ins Dimensionale Depot und wieder heraus, ein Hochlader, 
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,HyperTabTip"
-msgid "Off: the Depot Port and Hyper Uploader sit just after the vanilla buildings they are based on.\n\nOn: they move to their own Hyper tab, which Hyperbelt, Hyperpipes and Hyperspawner share when installed."
-msgstr "Aus: Depot-Port und Hyper-Hochlader stehen direkt nach den Gebäuden des Grundspiels, auf denen sie beruhen.\n\nAn: Sie kommen in eine eigene Registerkarte „Hyper“, die sich auch Hyperbelt, Hyperpipes und Hyperspawner teilen, falls installiert."
+msgid ""
+"Off: the Depot Port and Hyper Uploader sit just after the vanilla buildings they are based on.\n"
+"\n"
+"On: they move to their own Hyper tab, which Hyperbelt, Hyperpipes and Hyperspawner share when installed."
+msgstr ""
+"Aus: Depot-Port und Hyper-Hochlader stehen im Bau-Menü direkt nach den Gebäuden des Grundspiels, auf denen sie beruhen.\n"
+"\n"
+"An: Sie kommen in eine eigene Registerkarte „Hyper“, die sich auch Hyperbelt, Hyperpipes und Hyperspawner teilen, falls installiert."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,KeyUpload"
@@ -269,4 +279,3 @@ msgstr "Hyperdepot"
 msgctxt "Hyperdepot,Section"
 msgid "Hyperdepot"
 msgstr "Hyperdepot"
-
