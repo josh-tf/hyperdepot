@@ -1485,7 +1485,8 @@ void AHyperdepotSubsystem::Tick(float DeltaSeconds)
                          ++Try)
                         if (!Depot->UploadItemFromInventoryToCentralStorage(Inventory, Slot))
                             break;
-                    if (!Sink || !Inventory->GetStackFromIndex(Slot, Stack) || !Stack.HasItems())
+                    // What is left may only be past this tick's 64: it goes up in the next ones.
+                    if (!Sink || !Inventory->GetStackFromIndex(Slot, Stack) || !Stack.HasItems() || Depot->CanUploadInventoryItemToCentralStorage(Stack.Item))
                         continue;
                     int32 Sunk = 0;
                     while (Sunk < Stack.NumItems && Sink->AddPoints_ThreadSafe(Stack.Item.GetItemClass()))

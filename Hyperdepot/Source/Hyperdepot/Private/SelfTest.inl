@@ -308,6 +308,30 @@ struct FHyperdepotSelfTest
         Uploader->Destroy();
     }
 
+    // A Hyper Uploader with a stack of 200, more than it uploads in a tick, and Room left in the depot.
+    void UploaderSinks(int32 Room)
+    {
+        const int32 Limit = Depot->GetCentralStorageItemLimit(Plate), Sunk = FMath::Max(0, 200 - Room);
+        Put(Plate, Limit - Room);
+        auto *Sink = AFGResourceSinkSubsystem::Get(World);
+        const auto Points = [&] {
+            Sink->Tick(0.f); // adds up what was queued
+            return Sink->GetNumTotalPoints(EResourceSinkTrack::RST_Default);
+        };
+        const int64 Before = Points();
+        Sink->AddPoints_ThreadSafe(Plate);
+        const int64 Each = Points() - Before;
+        auto *Uploader = Build<AFGCentralStorageContainer>(UploaderClass, -800.f);
+        UFGInventoryComponent *Inventory = Uploader->GetStorageInventory();
+        const int32 Added = Inventory->AddStack(FInventoryStack(200, Plate), true);
+        for (int32 Tick = 0; Tick < 10; ++Tick)
+            Mod->Tick(0.01f);
+        const int64 Earned = Points() - Before - Each;
+        Check(Added == 200 && Each > 0 && Own(Plate) == Limit - Room + 200 - Sunk && Inventory->IsEmpty() && Earned == Sunk * Each,
+              FString::Printf(TEXT("Hyper Uploader, 200 plates with room for %d: %d went up, %lld points at %lld each"), Room, Own(Plate) - Limit + Room, Earned, Each));
+        Uploader->Destroy();
+    }
+
     void InventoryUpload()
     {
         Set(SizeMultiplier, 10.f);
@@ -667,6 +691,8 @@ struct FHyperdepotSelfTest
                 PortFloor(Keep, bContainers);
         PortGivesBack();
         ContainerUpload();
+        for (const int32 Room : {200, 100, 0})
+            UploaderSinks(Room);
         InventoryUpload();
         Interruptions();
         Restock();
