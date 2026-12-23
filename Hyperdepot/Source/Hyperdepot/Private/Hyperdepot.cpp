@@ -414,10 +414,10 @@ const TMap<FItem, int32> &Pool(const UObject *Context)
     if (ServerPoolFrame != GFrameCounter)
     {
         ServerPool.Reset();
-        TArray<FInventoryStack> Stacks;
         for (TActorIterator<AFGBuildableStorage> It(World); It; ++It)
             if (InPool(*It))
             {
+                TArray<FInventoryStack> Stacks; // a new one each time: the game adds to what is in it
                 It->GetStorageInventory()->GetInventoryStacks(Stacks);
                 for (const FInventoryStack &Stack : Stacks)
                     ServerPool.FindOrAdd(Stack.Item.GetItemClass()) += Stack.NumItems;

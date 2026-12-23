@@ -138,13 +138,19 @@ struct FHyperdepotSelfTest
         Put(Plate, 100);
         Box->Empty();
         Box->AddStack(FInventoryStack(150, Plate), true);
+        auto *Second = Build<AFGBuildableStorage>(StorageClass, 1600.f);
+        Second->GetStorageInventory()->AddStack(FInventoryStack(40, Plate), true);
         Set(FromContainers, 0.f);
         const int32 Off = Depot->GetNumItemsFromCentralStorage(Plate), Before = Everywhere(Plate);
         Set(FromContainers, 1.f);
         ServerPoolFrame = MAX_uint64; // the containers are counted once a frame, and this is all one frame
-        const int32 On = Depot->GetNumItemsFromCentralStorage(Plate), Spent = Depot->TryRemoveItemsFromCentralStorage(Plate, 130);
-        Check(Off == 100 && On == 250 && Spent == 130 && Own(Plate) == 0 && Box->GetNumItems(Plate) == 120 && Everywhere(Plate) + Spent == Before,
-              FString::Printf(TEXT("spending from containers: off counts %d, on %d; spent %d, depot first, %d left in the container"), Off, On, Spent, Box->GetNumItems(Plate)));
+        const int32 On = Depot->GetNumItemsFromCentralStorage(Plate);
+        const bool bAll = CanCover(Mod, nullptr, {FItemAmount(Plate, 290)}), bMore = CanCover(Mod, nullptr, {FItemAmount(Plate, 291)});
+        Check(bAll && !bMore, FString::Printf(TEXT("100 in the depot, 150 and 40 in two containers: 290 is %s, 291 is %s"), bAll ? TEXT("affordable") : TEXT("not"), bMore ? TEXT("affordable") : TEXT("not")));
+        const int32 Spent = Depot->TryRemoveItemsFromCentralStorage(Plate, 130), Left = Box->GetNumItems(Plate) + Second->GetStorageInventory()->GetNumItems(Plate);
+        Check(Off == 100 && On == 290 && Spent == 130 && Own(Plate) == 0 && Left == 160 && Everywhere(Plate) + Spent == Before,
+              FString::Printf(TEXT("spending from containers: off counts %d, on %d; spent %d, depot first, %d left in the two containers"), Off, On, Spent, Left));
+        Second->Destroy();
     }
 
     // Belts empty a full depot through a port, down to what it leaves.
