@@ -4,6 +4,7 @@
 # ~/development/satisfactory/.toolchains (see that repo's scripts/build-linux.sh).
 set -euo pipefail
 ulimit -c 0
+unset HYPERDEPOT_SELFTEST
 root=$(cd "$(dirname "$0")/.." && pwd)
 plugin=${1:-Hyperdepot}
 T=${TOOLCHAINS:-$HOME/development/satisfactory/.toolchains}
@@ -32,6 +33,9 @@ bash "$engine/Engine/Build/BatchFiles/RunUAT.sh" "-ScriptsForProject=$project" P
 # Release set, as Teleport Logistics ships it: combined zip (SMM and ficsit), one per platform, source, checksums.
 version=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["SemVersion"])' "$root/$plugin/$plugin.uplugin")
 archived="$T/sml-project/Saved/ArchivedPlugins/$plugin"
+# The self-test logs "SELFTEST", in UTF-16. A zip that cannot be read or lacks either platform fails too.
+unzip -p "$archived/$plugin.zip" '*.so' '*.dll' | { ! LC_ALL=C grep -qaP 'S\x00?E\x00?L\x00?F\x00?T\x00?E\x00?S\x00?T'; } ||
+    { echo "Self-test code in the packaged build, or no binaries to check: not a release" >&2; exit 1; }
 mkdir -p "$root/dist"
 cd "$root/dist"
 cp "$archived/$plugin.zip" "$plugin-$version.zip"
