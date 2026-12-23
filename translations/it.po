@@ -11,6 +11,91 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: Hyperdepot.cpp
+msgctxt "Hyperdepot,ConfigDescription"
+msgid "Your own game's preferences; they change nothing for other players."
+msgstr "Le tue preferenze personali: non cambiano nulla per gli altri giocatori."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ConfigName"
+msgid "Hyperdepot"
+msgstr "Hyperdepot"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ContainersName"
+msgid "Build, craft and research from storage containers"
+msgstr "Costruisci, fabbrica e ricerca dai container"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ContainersTip"
+msgid "The build gun, the workbench and the MAM also spend from every storage container, at any distance. Your inventory and the Dimensional Depot are spent first; containers cover what is missing. Cost panels count what the containers hold."
+msgstr "Anche lo strumento costruttore, il banco da lavoro e il M.A.M. attingono a tutti i container di stoccaggio, a qualsiasi distanza. Prima si usano l'inventario e il Deposito dimensionale; i container coprono ciò che manca. I costi mostrati tengono conto del contenuto dei container."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,HyperTab"
+msgid "Hyper"
+msgstr "Hyper"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,HyperTabName"
+msgid "Show in the Hyper build menu tab"
+msgstr "Mostra nella scheda Hyper del menu di costruzione"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,HyperTabTip"
+msgid "Off: the Depot Port and Hyper Uploader sit just after the vanilla buildings they are based on.\n\nOn: they move to their own Hyper tab, which Hyperbelt, Hyperpipes and Hyperspawner share when installed."
+msgstr "Disattivato: la Porta del deposito e il Caricatore Hyper si trovano subito dopo le strutture del gioco base da cui derivano.\n\nAttivato: passano nella propria scheda Hyper, condivisa con Hyperbelt, Hyperpipes e Hyperspawner se installati."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,InventoryName"
+msgid "Upload key uploads your inventory"
+msgstr "Il tasto di caricamento carica l'inventario"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,InventoryTip"
+msgid "When you are not looking at a crate, vehicle or storage container, the upload key (U unless you changed it) uploads your own inventory: only items the Dimensional Depot already holds, and never equipment. Press it again to stop. You need an upload slot unlocked, as for uploading by hand."
+msgstr "Quando non guardi una cassa, un veicolo o un container di stoccaggio, il tasto di caricamento (U, se non l'hai cambiato) carica il tuo inventario: solo gli oggetti già presenti nel Deposito dimensionale e mai l'equipaggiamento. Premilo di nuovo per interrompere. Serve uno slot di caricamento sbloccato, come per il caricamento manuale."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,KeepName"
+msgid "Stacks to keep when uploading your inventory"
+msgstr "Pile da tenere quando carichi l'inventario"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,KeepTip"
+msgid "How many stacks of each item stay on you when you upload your inventory. 0 uploads them all."
+msgstr "Quante pile di ogni oggetto restano a te quando carichi l'inventario. Con 0 carichi tutto."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,KeyRestock"
+msgid "Restock from the Dimensional Depot"
+msgstr "Rifornisci dal Deposito dimensionale"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,KeyUpload"
+msgid "Upload to the Dimensional Depot"
+msgstr "Carica nel Deposito dimensionale"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteNoRestock"
+msgid "Nothing to restock: topped up, full or none left"
+msgstr "Niente da rifornire: pile complete, inventario pieno o deposito vuoto"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteNothing"
+msgid "Nothing to upload: depot full, or only equipment"
+msgstr "Niente da caricare: deposito pieno o solo equipaggiamento"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteNothingOwn"
+msgid "Nothing spare the depot holds and has room for"
+msgstr "Nessun oggetto in più che il deposito contenga già e possa ancora accogliere"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteRestocked"
+msgid "Restocked {0} {0}|plural(one=item,other=items)"
+msgstr "{0} {0}|plural(one=oggetto prelevato,other=oggetti prelevati)"
+
+#: Hyperdepot.cpp
 msgctxt "Hyperdepot,NoteStopped"
 msgid "Stopped, nothing uploaded"
 msgstr "Interrotto, nessun oggetto caricato"
@@ -21,24 +106,14 @@ msgid "Uploaded {0} {0}|plural(one=item,other=items)"
 msgstr "{0} {0}|plural(one=oggetto caricato,other=oggetti caricati)"
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,NoteRestocked"
-msgid "Restocked {0} {0}|plural(one=item,other=items)"
-msgstr "{0} {0}|plural(one=oggetto prelevato,other=oggetti prelevati)"
+msgctxt "Hyperdepot,PanelCount"
+msgid "{0} sent"
+msgstr "Caricati: {0}"
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,NoteNoRestock"
-msgid "Nothing to restock: topped up, full or none left"
-msgstr "Niente da rifornire: pile complete, inventario pieno o deposito vuoto"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,NoteNothingOwn"
-msgid "Nothing spare the depot holds and has room for"
-msgstr "Nessun oggetto in più che il deposito contenga già e possa ancora accogliere"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,NoteNothing"
-msgid "Nothing to upload: depot full, or only equipment"
-msgstr "Niente da caricare: deposito pieno o solo equipaggiamento"
+msgctxt "Hyperdepot,PanelStart"
+msgid "Upload to depot"
+msgstr "Carica nel deposito"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PanelStop"
@@ -51,104 +126,9 @@ msgid "Upload this"
 msgstr "Carica questo"
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,PanelStart"
-msgid "Upload to depot"
-msgstr "Carica nel deposito"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchUploader"
-msgid "Hyper Uploader"
-msgstr "Caricatore Hyper"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchPort"
-msgid "Depot Port"
-msgstr "Porta del deposito"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchSize1"
-msgid "Depot Expansion (+5 stacks)"
-msgstr "Espansione deposito (+5 pile)"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchSpeed1"
-msgid "Upload Upgrade 1"
-msgstr "Miglioramento del caricamento 1"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchSize2"
-msgid "Depot Expansion (+10 stacks)"
-msgstr "Espansione deposito (+10 pile)"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchSpeed2"
-msgid "Upload Upgrade 2"
-msgstr "Miglioramento del caricamento 2"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchUploaderInfo"
-msgid "Unlocks the Hyper Uploader, which uploads at once and sinks what the Dimensional Depot has no room for."
-msgstr "Sblocca il Caricatore Hyper, che carica all'istante e trasmuta ciò che non entra nel Deposito dimensionale."
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchPortInfo"
-msgid "Unlocks the Depot Port, which sends items out of the Dimensional Depot onto belts."
-msgstr "Sblocca la Porta del deposito, che invia gli oggetti dal Deposito dimensionale ai nastri trasportatori."
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchSize1Info"
-msgid "The Dimensional Depot holds 5 more stacks of each item."
-msgstr "Il Deposito dimensionale contiene 5 pile in più di ogni oggetto."
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchSpeed1Info"
-msgid "Takes the last 0.25 seconds of upload time down to 0.125. Best after all four of the game's own upload upgrades: without them, this alone takes only 0.125 seconds off."
-msgstr "Riduce il tempo di caricamento da 0,25 a 0,125 secondi. Conviene dopo tutti e quattro i miglioramenti del caricamento del gioco: senza di essi, da sola toglie soltanto 0,125 secondi."
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchSize2Info"
-msgid "The Dimensional Depot holds 10 more stacks of each item."
-msgstr "Il Deposito dimensionale contiene 10 pile in più di ogni oggetto."
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchSpeed2Info"
-msgid "Halves the upload time again, from 0.125 to 0.0625 seconds, once every upload upgrade before it is done."
-msgstr "Dimezza ancora il tempo di caricamento, da 0,125 a 0,0625 secondi, una volta completati tutti i miglioramenti del caricamento precedenti."
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,PortName"
-msgid "Depot Port"
-msgstr "Porta del deposito"
-
-#: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortInfo"
 msgid "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out the items you set for it, as on a Programmable Splitter, taken straight from the depot. It leaves a share of each item in the depot for you; Mod Savegame Settings sets how much."
 msgstr "Tutto ciò che arriva al suo ingresso viene caricato nel Deposito dimensionale. Ogni uscita invia gli oggetti che le assegni, come in un Separatore programmabile, prelevandoli direttamente dal deposito. Ti lascia una parte di ogni oggetto nel deposito: la quantità si regola nelle impostazioni della sessione (Mod Savegame Settings)."
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,UploaderName"
-msgid "Hyper Uploader"
-msgstr "Caricatore Hyper"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,UploaderInfo"
-msgid "Uploads to the Dimensional Depot the moment items arrive. Once the depot is full of an item, the rest goes to the AWESOME Sink for points, so the depot stays topped up and the belt keeps moving."
-msgstr "Carica gli oggetti nel Deposito dimensionale appena arrivano. Quando il deposito è pieno di un oggetto, il resto va al Trasmutatore AWESOME in cambio di punti: così il deposito resta rifornito e il nastro continua a scorrere."
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,SizeName"
-msgid "Dimensional Depot size multiplier"
-msgstr "Moltiplicatore dimensioni del Deposito dimensionale"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,UploadName"
-msgid "Dimensional Depot upload time (%)"
-msgstr "Tempo di caricamento del Deposito dimensionale (%)"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ContainersName"
-msgid "Build, craft and research from storage containers"
-msgstr "Costruisci, fabbrica e ricerca dai container"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortKeepName"
@@ -156,59 +136,64 @@ msgid "Depot Ports leave in the depot (%)"
 msgstr "Scorta lasciata nel deposito dalle porte (%)"
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,InventoryName"
-msgid "Upload key uploads your inventory"
-msgstr "Il tasto di caricamento carica l'inventario"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,KeepName"
-msgid "Stacks to keep when uploading your inventory"
-msgstr "Pile da tenere quando carichi l'inventario"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,RestockName"
-msgid "Stacks to restock from the depot"
-msgstr "Pile da rifornire dal deposito"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,SizeTip"
-msgid "Multiplies how many stacks of each item the depot holds, research included. 1 is the game's own limit. Lowering it keeps what is stored, but nothing more uploads until it is back under the limit."
-msgstr "Moltiplica quante pile di ogni oggetto contiene il deposito, ricerche incluse. 1 è il limite del gioco. Se lo abbassi, il contenuto resta, ma non si carica altro finché non si torna sotto il limite."
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,UploadTip"
-msgid "How long an upload takes, research included, as a percentage of the game's time. 100 is the game's own speed, 0 is instant. Applies to you and to Dimensional Depot Uploaders."
-msgstr "Durata di un caricamento, ricerche incluse, in percentuale del tempo del gioco. 100 è la velocità del gioco, 0 è istantaneo. Vale per te e per i Caricatori del Deposito dimensionale."
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ContainersTip"
-msgid "The build gun, the workbench and the MAM also spend from every storage container, at any distance. Your inventory and the Dimensional Depot are spent first; containers cover what is missing. Cost panels count what the containers hold."
-msgstr "Anche lo strumento costruttore, il banco da lavoro e il M.A.M. attingono a tutti i container di stoccaggio, a qualsiasi distanza. Prima si usano l'inventario e il Deposito dimensionale; i container coprono ciò che manca. I costi mostrati tengono conto del contenuto dei container."
-
-#: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortKeepTip"
 msgid "Depot Ports stop taking an item once the depot is down to this share of the most it can hold of that item, size multiplier included. 0 lets them empty it. Only ports keep to this: you, building and crafting can still spend everything."
 msgstr "Le Porte del deposito smettono di prelevare un oggetto quando nel deposito ne resta solo questa parte del massimo consentito, moltiplicatore incluso. Con 0 possono svuotarlo. Solo le porte rispettano il limite: tu, la costruzione e la fabbricazione potete comunque usare tutto."
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,InventoryTip"
-msgid "When you are not looking at a crate, vehicle or storage container, the upload key (U unless you changed it) uploads your own inventory: only items the Dimensional Depot already holds, and never equipment. Press it again to stop. You need an upload slot unlocked, as for uploading by hand."
-msgstr "Quando non guardi una cassa, un veicolo o un container di stoccaggio, il tasto di caricamento (U, se non l'hai cambiato) carica il tuo inventario: solo gli oggetti già presenti nel Deposito dimensionale e mai l'equipaggiamento. Premilo di nuovo per interrompere. Serve uno slot di caricamento sbloccato, come per il caricamento manuale."
+msgctxt "Hyperdepot,PortName"
+msgid "Depot Port"
+msgstr "Porta del deposito"
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,KeepTip"
-msgid "How many stacks of each item stay on you when you upload your inventory. 0 uploads them all."
-msgstr "Quante pile di ogni oggetto restano a te quando carichi l'inventario. Con 0 carichi tutto."
+msgctxt "Hyperdepot,ResearchPort"
+msgid "Depot Port"
+msgstr "Porta del deposito"
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,RestockTip"
-msgid "The restock key (Y unless you changed it) tops up the items you carry from the Dimensional Depot, to at least this many stacks of each. If you carry more than that, it fills your last stack. Never equipment. 0 turns the key off."
-msgstr "Il tasto di rifornimento (Y, se non l'hai cambiato) rifornisce dal Deposito dimensionale gli oggetti che porti, fino ad almeno questo numero di pile ciascuno. Se ne porti di più, completa l'ultima pila. Mai l'equipaggiamento. 0 disattiva il tasto."
+msgctxt "Hyperdepot,ResearchPortInfo"
+msgid "Unlocks the Depot Port, which sends items out of the Dimensional Depot onto belts."
+msgstr "Sblocca la Porta del deposito, che invia gli oggetti dal Deposito dimensionale ai nastri trasportatori."
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,HyperTab"
-msgid "Hyper"
-msgstr "Hyper"
+msgctxt "Hyperdepot,ResearchSize1"
+msgid "Depot Expansion (+5 stacks)"
+msgstr "Espansione deposito (+5 pile)"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSize1Info"
+msgid "The Dimensional Depot holds 5 more stacks of each item."
+msgstr "Il Deposito dimensionale contiene 5 pile in più di ogni oggetto."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSize2"
+msgid "Depot Expansion (+10 stacks)"
+msgstr "Espansione deposito (+10 pile)"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSize2Info"
+msgid "The Dimensional Depot holds 10 more stacks of each item."
+msgstr "Il Deposito dimensionale contiene 10 pile in più di ogni oggetto."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSpeed1"
+msgid "Upload Upgrade 1"
+msgstr "Miglioramento del caricamento 1"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSpeed1Info"
+msgid "Takes the last 0.25 seconds of upload time down to 0.125. Best after all four of the game's own upload upgrades: without them, this alone takes only 0.125 seconds off."
+msgstr "Riduce il tempo di caricamento da 0,25 a 0,125 secondi. Conviene dopo tutti e quattro i miglioramenti del caricamento del gioco: senza di essi, da sola toglie soltanto 0,125 secondi."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSpeed2"
+msgid "Upload Upgrade 2"
+msgstr "Miglioramento del caricamento 2"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSpeed2Info"
+msgid "Halves the upload time again, from 0.125 to 0.0625 seconds, once every upload upgrade before it is done."
+msgstr "Dimezza ancora il tempo di caricamento, da 0,125 a 0,0625 secondi, una volta completati tutti i miglioramenti del caricamento precedenti."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchTree"
@@ -216,14 +201,9 @@ msgid "Hyperdepot"
 msgstr "Hyperdepot"
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,ConfigName"
-msgid "Hyperdepot"
-msgstr "Hyperdepot"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ConfigDescription"
-msgid "Your own game's preferences; they change nothing for other players."
-msgstr "Le tue preferenze personali: non cambiano nulla per gli altri giocatori."
+msgctxt "Hyperdepot,ResearchTreeAfter"
+msgid "Belts in and out of the Dimensional Depot, an uploader that sinks what does not fit, and more room and speed."
+msgstr "Nastri in entrata e in uscita dal Deposito dimensionale, un caricatore che trasmuta ciò che non entra, più spazio e più velocità."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchTreeBefore"
@@ -231,42 +211,62 @@ msgid "More out of the Dimensional Depot."
 msgstr "Ottieni di più dal Deposito dimensionale."
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,HyperTabName"
-msgid "Show in the Hyper build menu tab"
-msgstr "Mostra nella scheda Hyper del menu di costruzione"
+msgctxt "Hyperdepot,ResearchUploader"
+msgid "Hyper Uploader"
+msgstr "Caricatore Hyper"
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchTreeAfter"
-msgid "Belts in and out of the Dimensional Depot, an uploader that sinks what does not fit, and more room and speed."
-msgstr "Nastri in entrata e in uscita dal Deposito dimensionale, un caricatore che trasmuta ciò che non entra, più spazio e più velocità."
+msgctxt "Hyperdepot,ResearchUploaderInfo"
+msgid "Unlocks the Hyper Uploader, which uploads at once and sinks what the Dimensional Depot has no room for."
+msgstr "Sblocca il Caricatore Hyper, che carica all'istante e trasmuta ciò che non entra nel Deposito dimensionale."
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,HyperTabTip"
-msgid "Off: the Depot Port and Hyper Uploader sit just after the vanilla buildings they are based on.\n\nOn: they move to their own Hyper tab, which Hyperbelt, Hyperpipes and Hyperspawner share when installed."
-msgstr "Disattivato: la Porta del deposito e il Caricatore Hyper si trovano subito dopo le strutture del gioco base da cui derivano.\n\nAttivato: passano nella propria scheda Hyper, condivisa con Hyperbelt, Hyperpipes e Hyperspawner se installati."
+msgctxt "Hyperdepot,RestockName"
+msgid "Stacks to restock from the depot"
+msgstr "Pile da rifornire dal deposito"
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,KeyUpload"
-msgid "Upload to the Dimensional Depot"
-msgstr "Carica nel Deposito dimensionale"
+msgctxt "Hyperdepot,RestockTip"
+msgid "The restock key (Y unless you changed it) tops up the items you carry from the Dimensional Depot, to at least this many stacks of each. If you carry more than that, it fills your last stack. Never equipment. 0 turns the key off."
+msgstr "Il tasto di rifornimento (Y, se non l'hai cambiato) rifornisce dal Deposito dimensionale gli oggetti che porti, fino ad almeno questo numero di pile ciascuno. Se ne porti di più, completa l'ultima pila. Mai l'equipaggiamento. 0 disattiva il tasto."
 
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,KeyRestock"
-msgid "Restock from the Dimensional Depot"
-msgstr "Rifornisci dal Deposito dimensionale"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,PanelCount"
-msgid "{0} sent"
-msgstr "Caricati: {0}"
+#: Hyperdepot.h
+msgctxt "Hyperdepot,Section"
+msgid "Hyperdepot"
+msgstr "Hyperdepot"
 
 #: Hyperdepot.h
 msgctxt "Hyperdepot,SettingsCategory"
 msgid "Hyperdepot"
 msgstr "Hyperdepot"
 
-#: Hyperdepot.h
-msgctxt "Hyperdepot,Section"
-msgid "Hyperdepot"
-msgstr "Hyperdepot"
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,SizeName"
+msgid "Dimensional Depot size multiplier"
+msgstr "Moltiplicatore dimensioni del Deposito dimensionale"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,SizeTip"
+msgid "Multiplies how many stacks of each item the depot holds, research included. 1 is the game's own limit. Lowering it keeps what is stored, but nothing more uploads until it is back under the limit."
+msgstr "Moltiplica quante pile di ogni oggetto contiene il deposito, ricerche incluse. 1 è il limite del gioco. Se lo abbassi, il contenuto resta, ma non si carica altro finché non si torna sotto il limite."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,UploadName"
+msgid "Dimensional Depot upload time (%)"
+msgstr "Tempo di caricamento del Deposito dimensionale (%)"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,UploadTip"
+msgid "How long an upload takes, research included, as a percentage of the game's time. 100 is the game's own speed, 0 is instant. Applies to you and to Dimensional Depot Uploaders."
+msgstr "Durata di un caricamento, ricerche incluse, in percentuale del tempo del gioco. 100 è la velocità del gioco, 0 è istantaneo. Vale per te e per i Caricatori del Deposito dimensionale."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,UploaderInfo"
+msgid "Uploads to the Dimensional Depot the moment items arrive. Once the depot is full of an item, the rest goes to the AWESOME Sink for points, so the depot stays topped up and the belt keeps moving."
+msgstr "Carica gli oggetti nel Deposito dimensionale appena arrivano. Quando il deposito è pieno di un oggetto, il resto va al Trasmutatore AWESOME in cambio di punti: così il deposito resta rifornito e il nastro continua a scorrere."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,UploaderName"
+msgid "Hyper Uploader"
+msgstr "Caricatore Hyper"
 

@@ -11,6 +11,91 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: Hyperdepot.cpp
+msgctxt "Hyperdepot,ConfigDescription"
+msgid "Your own game's preferences; they change nothing for other players."
+msgstr "내 게임에만 적용되는 설정으로, 다른 플레이어에게는 영향을 주지 않습니다."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ConfigName"
+msgid "Hyperdepot"
+msgstr "Hyperdepot"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ContainersName"
+msgid "Build, craft and research from storage containers"
+msgstr "저장 컨테이너의 아이템으로 건설, 제작 및 연구"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ContainersTip"
+msgid "The build gun, the workbench and the MAM also spend from every storage container, at any distance. Your inventory and the Dimensional Depot are spent first; containers cover what is missing. Cost panels count what the containers hold."
+msgstr "빌드 건, 작업대, M.A.M.이 거리에 관계없이 모든 저장 컨테이너의 아이템도 사용합니다. 인벤토리와 차원 창고의 아이템을 먼저 쓰고, 부족한 만큼 컨테이너에서 가져옵니다. 비용 표시에는 컨테이너에 든 양도 포함됩니다."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,HyperTab"
+msgid "Hyper"
+msgstr "Hyper"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,HyperTabName"
+msgid "Show in the Hyper build menu tab"
+msgstr "건설 메뉴의 Hyper 탭에 표시"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,HyperTabTip"
+msgid "Off: the Depot Port and Hyper Uploader sit just after the vanilla buildings they are based on.\n\nOn: they move to their own Hyper tab, which Hyperbelt, Hyperpipes and Hyperspawner share when installed."
+msgstr "꺼짐: 창고 포트와 Hyper 업로더가 원본이 되는 바닐라 건물 바로 뒤에 표시됩니다.\n\n켜짐: 전용 Hyper 탭으로 이동합니다. Hyperbelt, Hyperpipes, Hyperspawner가 설치되어 있으면 이 탭을 함께 사용합니다."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,InventoryName"
+msgid "Upload key uploads your inventory"
+msgstr "업로드 키로 인벤토리 업로드"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,InventoryTip"
+msgid "When you are not looking at a crate, vehicle or storage container, the upload key (U unless you changed it) uploads your own inventory: only items the Dimensional Depot already holds, and never equipment. Press it again to stop. You need an upload slot unlocked, as for uploading by hand."
+msgstr "상자, 차량, 저장 컨테이너를 보고 있지 않을 때 업로드 키(기본값 U)를 누르면 내 인벤토리를 업로드합니다. 차원 창고에 이미 있는 아이템만 업로드하며 장비는 제외됩니다. 다시 누르면 중지합니다. 직접 업로드할 때와 마찬가지로 업로드 슬롯이 해금되어 있어야 합니다."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,KeepName"
+msgid "Stacks to keep when uploading your inventory"
+msgstr "인벤토리 업로드 시 남겨 둘 묶음 수"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,KeepTip"
+msgid "How many stacks of each item stay on you when you upload your inventory. 0 uploads them all."
+msgstr "인벤토리를 업로드할 때 아이템마다 몇 묶음을 남겨 둘지 정합니다. 0이면 모두 업로드합니다."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,KeyRestock"
+msgid "Restock from the Dimensional Depot"
+msgstr "차원 창고에서 보충"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,KeyUpload"
+msgid "Upload to the Dimensional Depot"
+msgstr "차원 창고에 업로드"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteNoRestock"
+msgid "Nothing to restock: topped up, full or none left"
+msgstr "보충할 아이템 없음: 이미 보충됨, 가득 참 또는 재고 없음"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteNothing"
+msgid "Nothing to upload: depot full, or only equipment"
+msgstr "업로드할 아이템 없음: 창고가 가득 찼거나 장비뿐임"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteNothingOwn"
+msgid "Nothing spare the depot holds and has room for"
+msgstr "창고에 이미 있고 공간도 남은 여분 아이템이 없음"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,NoteRestocked"
+msgid "Restocked {0} {0}|plural(one=item,other=items)"
+msgstr "아이템 {0}개 보충됨"
+
+#: Hyperdepot.cpp
 msgctxt "Hyperdepot,NoteStopped"
 msgid "Stopped, nothing uploaded"
 msgstr "중지됨, 업로드된 아이템 없음"
@@ -21,24 +106,14 @@ msgid "Uploaded {0} {0}|plural(one=item,other=items)"
 msgstr "아이템 {0}개 업로드됨"
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,NoteRestocked"
-msgid "Restocked {0} {0}|plural(one=item,other=items)"
-msgstr "아이템 {0}개 보충됨"
+msgctxt "Hyperdepot,PanelCount"
+msgid "{0} sent"
+msgstr "{0}개 전송됨"
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,NoteNoRestock"
-msgid "Nothing to restock: topped up, full or none left"
-msgstr "보충할 아이템 없음: 이미 보충됨, 가득 참 또는 재고 없음"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,NoteNothingOwn"
-msgid "Nothing spare the depot holds and has room for"
-msgstr "창고에 이미 있고 공간도 남은 여분 아이템이 없음"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,NoteNothing"
-msgid "Nothing to upload: depot full, or only equipment"
-msgstr "업로드할 아이템 없음: 창고가 가득 찼거나 장비뿐임"
+msgctxt "Hyperdepot,PanelStart"
+msgid "Upload to depot"
+msgstr "창고에 업로드"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PanelStop"
@@ -51,104 +126,9 @@ msgid "Upload this"
 msgstr "이것을 업로드"
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,PanelStart"
-msgid "Upload to depot"
-msgstr "창고에 업로드"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchUploader"
-msgid "Hyper Uploader"
-msgstr "Hyper 업로더"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchPort"
-msgid "Depot Port"
-msgstr "창고 포트"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchSize1"
-msgid "Depot Expansion (+5 stacks)"
-msgstr "창고 확장(+5묶음)"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchSpeed1"
-msgid "Upload Upgrade 1"
-msgstr "업로드 업그레이드 1"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchSize2"
-msgid "Depot Expansion (+10 stacks)"
-msgstr "창고 확장(+10묶음)"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchSpeed2"
-msgid "Upload Upgrade 2"
-msgstr "업로드 업그레이드 2"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchUploaderInfo"
-msgid "Unlocks the Hyper Uploader, which uploads at once and sinks what the Dimensional Depot has no room for."
-msgstr "Hyper 업로더 해금: 즉시 업로드하고, 차원 창고에 들어가지 않는 아이템은 싱크로 보냅니다."
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchPortInfo"
-msgid "Unlocks the Depot Port, which sends items out of the Dimensional Depot onto belts."
-msgstr "창고 포트 해금: 차원 창고의 아이템을 벨트로 내보냅니다."
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchSize1Info"
-msgid "The Dimensional Depot holds 5 more stacks of each item."
-msgstr "차원 창고에 아이템마다 5묶음을 더 보관할 수 있습니다."
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchSpeed1Info"
-msgid "Takes the last 0.25 seconds of upload time down to 0.125. Best after all four of the game's own upload upgrades: without them, this alone takes only 0.125 seconds off."
-msgstr "마지막 남은 업로드 시간 0.25초를 0.125초로 줄입니다. 게임의 기본 업로드 업그레이드 4개를 모두 마친 뒤에 가장 효과적입니다. 그렇지 않으면 0.125초만 단축됩니다."
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchSize2Info"
-msgid "The Dimensional Depot holds 10 more stacks of each item."
-msgstr "차원 창고에 아이템마다 10묶음을 더 보관할 수 있습니다."
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchSpeed2Info"
-msgid "Halves the upload time again, from 0.125 to 0.0625 seconds, once every upload upgrade before it is done."
-msgstr "이전 업로드 업그레이드를 모두 마쳤다면 업로드 시간을 0.125초에서 0.0625초로 다시 절반으로 줄입니다."
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,PortName"
-msgid "Depot Port"
-msgstr "창고 포트"
-
-#: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortInfo"
 msgid "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out the items you set for it, as on a Programmable Splitter, taken straight from the depot. It leaves a share of each item in the depot for you; Mod Savegame Settings sets how much."
 msgstr "입력부로 들어온 모든 것을 차원 창고에 업로드합니다. 각 출력부는 다중 선별 분배기처럼 설정한 아이템을 창고에서 바로 꺼내 내보냅니다. 아이템마다 일정 비율은 개척자가 쓸 수 있도록 창고에 남겨 두며, 그 비율은 세션 설정(Mod Savegame Settings)에서 정합니다."
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,UploaderName"
-msgid "Hyper Uploader"
-msgstr "Hyper 업로더"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,UploaderInfo"
-msgid "Uploads to the Dimensional Depot the moment items arrive. Once the depot is full of an item, the rest goes to the AWESOME Sink for points, so the depot stays topped up and the belt keeps moving."
-msgstr "아이템이 도착하는 즉시 차원 창고에 업로드합니다. 창고가 해당 아이템으로 가득 차면 나머지는 A.W.E.S.O.M.E. 싱크로 보내 포인트로 바꾸므로, 창고는 항상 채워지고 벨트는 멈추지 않습니다."
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,SizeName"
-msgid "Dimensional Depot size multiplier"
-msgstr "차원 창고 크기 배율"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,UploadName"
-msgid "Dimensional Depot upload time (%)"
-msgstr "차원 창고 업로드 시간(%)"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ContainersName"
-msgid "Build, craft and research from storage containers"
-msgstr "저장 컨테이너의 아이템으로 건설, 제작 및 연구"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortKeepName"
@@ -156,59 +136,64 @@ msgid "Depot Ports leave in the depot (%)"
 msgstr "창고 포트가 창고에 남겨 둘 양(%)"
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,InventoryName"
-msgid "Upload key uploads your inventory"
-msgstr "업로드 키로 인벤토리 업로드"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,KeepName"
-msgid "Stacks to keep when uploading your inventory"
-msgstr "인벤토리 업로드 시 남겨 둘 묶음 수"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,RestockName"
-msgid "Stacks to restock from the depot"
-msgstr "창고에서 보충할 묶음 수"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,SizeTip"
-msgid "Multiplies how many stacks of each item the depot holds, research included. 1 is the game's own limit. Lowering it keeps what is stored, but nothing more uploads until it is back under the limit."
-msgstr "창고에 보관할 수 있는 아이템별 묶음 수에 연구로 늘어난 양까지 포함하여 이 배율을 곱합니다. 1은 게임의 기본 한도입니다. 값을 낮춰도 보관된 아이템은 유지되지만, 다시 한도 아래로 내려갈 때까지 더 업로드되지 않습니다."
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,UploadTip"
-msgid "How long an upload takes, research included, as a percentage of the game's time. 100 is the game's own speed, 0 is instant. Applies to you and to Dimensional Depot Uploaders."
-msgstr "업로드에 걸리는 시간을 연구 효과까지 포함하여 게임의 기본 시간에 대한 비율로 정합니다. 100은 게임의 기본 속도, 0은 즉시입니다. 플레이어와 차원 창고 업로더에 모두 적용됩니다."
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ContainersTip"
-msgid "The build gun, the workbench and the MAM also spend from every storage container, at any distance. Your inventory and the Dimensional Depot are spent first; containers cover what is missing. Cost panels count what the containers hold."
-msgstr "빌드 건, 작업대, M.A.M.이 거리에 관계없이 모든 저장 컨테이너의 아이템도 사용합니다. 인벤토리와 차원 창고의 아이템을 먼저 쓰고, 부족한 만큼 컨테이너에서 가져옵니다. 비용 표시에는 컨테이너에 든 양도 포함됩니다."
-
-#: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortKeepTip"
 msgid "Depot Ports stop taking an item once the depot is down to this share of the most it can hold of that item, size multiplier included. 0 lets them empty it. Only ports keep to this: you, building and crafting can still spend everything."
 msgstr "창고에 남은 아이템이 최대 보관량(크기 배율 포함)의 이 비율까지 줄어들면 창고 포트가 해당 아이템을 더 꺼내지 않습니다. 0이면 모두 꺼낼 수 있습니다. 포트에만 적용되는 제한이며, 플레이어, 건설, 제작에는 여전히 전부 사용할 수 있습니다."
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,InventoryTip"
-msgid "When you are not looking at a crate, vehicle or storage container, the upload key (U unless you changed it) uploads your own inventory: only items the Dimensional Depot already holds, and never equipment. Press it again to stop. You need an upload slot unlocked, as for uploading by hand."
-msgstr "상자, 차량, 저장 컨테이너를 보고 있지 않을 때 업로드 키(기본값 U)를 누르면 내 인벤토리를 업로드합니다. 차원 창고에 이미 있는 아이템만 업로드하며 장비는 제외됩니다. 다시 누르면 중지합니다. 직접 업로드할 때와 마찬가지로 업로드 슬롯이 해금되어 있어야 합니다."
+msgctxt "Hyperdepot,PortName"
+msgid "Depot Port"
+msgstr "창고 포트"
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,KeepTip"
-msgid "How many stacks of each item stay on you when you upload your inventory. 0 uploads them all."
-msgstr "인벤토리를 업로드할 때 아이템마다 몇 묶음을 남겨 둘지 정합니다. 0이면 모두 업로드합니다."
+msgctxt "Hyperdepot,ResearchPort"
+msgid "Depot Port"
+msgstr "창고 포트"
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,RestockTip"
-msgid "The restock key (Y unless you changed it) tops up the items you carry from the Dimensional Depot, to at least this many stacks of each. If you carry more than that, it fills your last stack. Never equipment. 0 turns the key off."
-msgstr "보충 키(기본값 Y)를 누르면 가지고 있는 아이템을 차원 창고에서 보충하여 각각 최소 이 묶음 수만큼 채웁니다. 그보다 많이 가지고 있으면 마지막 묶음을 채웁니다. 장비는 제외됩니다. 0이면 키를 사용하지 않습니다."
+msgctxt "Hyperdepot,ResearchPortInfo"
+msgid "Unlocks the Depot Port, which sends items out of the Dimensional Depot onto belts."
+msgstr "창고 포트 해금: 차원 창고의 아이템을 벨트로 내보냅니다."
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,HyperTab"
-msgid "Hyper"
-msgstr "Hyper"
+msgctxt "Hyperdepot,ResearchSize1"
+msgid "Depot Expansion (+5 stacks)"
+msgstr "창고 확장(+5묶음)"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSize1Info"
+msgid "The Dimensional Depot holds 5 more stacks of each item."
+msgstr "차원 창고에 아이템마다 5묶음을 더 보관할 수 있습니다."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSize2"
+msgid "Depot Expansion (+10 stacks)"
+msgstr "창고 확장(+10묶음)"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSize2Info"
+msgid "The Dimensional Depot holds 10 more stacks of each item."
+msgstr "차원 창고에 아이템마다 10묶음을 더 보관할 수 있습니다."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSpeed1"
+msgid "Upload Upgrade 1"
+msgstr "업로드 업그레이드 1"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSpeed1Info"
+msgid "Takes the last 0.25 seconds of upload time down to 0.125. Best after all four of the game's own upload upgrades: without them, this alone takes only 0.125 seconds off."
+msgstr "마지막 남은 업로드 시간 0.25초를 0.125초로 줄입니다. 게임의 기본 업로드 업그레이드 4개를 모두 마친 뒤에 가장 효과적입니다. 그렇지 않으면 0.125초만 단축됩니다."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSpeed2"
+msgid "Upload Upgrade 2"
+msgstr "업로드 업그레이드 2"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,ResearchSpeed2Info"
+msgid "Halves the upload time again, from 0.125 to 0.0625 seconds, once every upload upgrade before it is done."
+msgstr "이전 업로드 업그레이드를 모두 마쳤다면 업로드 시간을 0.125초에서 0.0625초로 다시 절반으로 줄입니다."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchTree"
@@ -216,14 +201,9 @@ msgid "Hyperdepot"
 msgstr "Hyperdepot"
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,ConfigName"
-msgid "Hyperdepot"
-msgstr "Hyperdepot"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,ConfigDescription"
-msgid "Your own game's preferences; they change nothing for other players."
-msgstr "내 게임에만 적용되는 설정으로, 다른 플레이어에게는 영향을 주지 않습니다."
+msgctxt "Hyperdepot,ResearchTreeAfter"
+msgid "Belts in and out of the Dimensional Depot, an uploader that sinks what does not fit, and more room and speed."
+msgstr "차원 창고를 드나드는 벨트, 들어가지 않는 아이템을 싱크로 보내는 업로더, 더 넓은 공간과 더 빠른 속도를 제공합니다."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchTreeBefore"
@@ -231,42 +211,62 @@ msgid "More out of the Dimensional Depot."
 msgstr "차원 창고를 더욱 폭넓게 활용합니다."
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,HyperTabName"
-msgid "Show in the Hyper build menu tab"
-msgstr "건설 메뉴의 Hyper 탭에 표시"
+msgctxt "Hyperdepot,ResearchUploader"
+msgid "Hyper Uploader"
+msgstr "Hyper 업로더"
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,ResearchTreeAfter"
-msgid "Belts in and out of the Dimensional Depot, an uploader that sinks what does not fit, and more room and speed."
-msgstr "차원 창고를 드나드는 벨트, 들어가지 않는 아이템을 싱크로 보내는 업로더, 더 넓은 공간과 더 빠른 속도를 제공합니다."
+msgctxt "Hyperdepot,ResearchUploaderInfo"
+msgid "Unlocks the Hyper Uploader, which uploads at once and sinks what the Dimensional Depot has no room for."
+msgstr "Hyper 업로더 해금: 즉시 업로드하고, 차원 창고에 들어가지 않는 아이템은 싱크로 보냅니다."
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,HyperTabTip"
-msgid "Off: the Depot Port and Hyper Uploader sit just after the vanilla buildings they are based on.\n\nOn: they move to their own Hyper tab, which Hyperbelt, Hyperpipes and Hyperspawner share when installed."
-msgstr "꺼짐: 창고 포트와 Hyper 업로더가 원본이 되는 바닐라 건물 바로 뒤에 표시됩니다.\n\n켜짐: 전용 Hyper 탭으로 이동합니다. Hyperbelt, Hyperpipes, Hyperspawner가 설치되어 있으면 이 탭을 함께 사용합니다."
+msgctxt "Hyperdepot,RestockName"
+msgid "Stacks to restock from the depot"
+msgstr "창고에서 보충할 묶음 수"
 
 #: Hyperdepot.cpp
-msgctxt "Hyperdepot,KeyUpload"
-msgid "Upload to the Dimensional Depot"
-msgstr "차원 창고에 업로드"
+msgctxt "Hyperdepot,RestockTip"
+msgid "The restock key (Y unless you changed it) tops up the items you carry from the Dimensional Depot, to at least this many stacks of each. If you carry more than that, it fills your last stack. Never equipment. 0 turns the key off."
+msgstr "보충 키(기본값 Y)를 누르면 가지고 있는 아이템을 차원 창고에서 보충하여 각각 최소 이 묶음 수만큼 채웁니다. 그보다 많이 가지고 있으면 마지막 묶음을 채웁니다. 장비는 제외됩니다. 0이면 키를 사용하지 않습니다."
 
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,KeyRestock"
-msgid "Restock from the Dimensional Depot"
-msgstr "차원 창고에서 보충"
-
-#: Hyperdepot.cpp
-msgctxt "Hyperdepot,PanelCount"
-msgid "{0} sent"
-msgstr "{0}개 전송됨"
+#: Hyperdepot.h
+msgctxt "Hyperdepot,Section"
+msgid "Hyperdepot"
+msgstr "Hyperdepot"
 
 #: Hyperdepot.h
 msgctxt "Hyperdepot,SettingsCategory"
 msgid "Hyperdepot"
 msgstr "Hyperdepot"
 
-#: Hyperdepot.h
-msgctxt "Hyperdepot,Section"
-msgid "Hyperdepot"
-msgstr "Hyperdepot"
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,SizeName"
+msgid "Dimensional Depot size multiplier"
+msgstr "차원 창고 크기 배율"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,SizeTip"
+msgid "Multiplies how many stacks of each item the depot holds, research included. 1 is the game's own limit. Lowering it keeps what is stored, but nothing more uploads until it is back under the limit."
+msgstr "창고에 보관할 수 있는 아이템별 묶음 수에 연구로 늘어난 양까지 포함하여 이 배율을 곱합니다. 1은 게임의 기본 한도입니다. 값을 낮춰도 보관된 아이템은 유지되지만, 다시 한도 아래로 내려갈 때까지 더 업로드되지 않습니다."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,UploadName"
+msgid "Dimensional Depot upload time (%)"
+msgstr "차원 창고 업로드 시간(%)"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,UploadTip"
+msgid "How long an upload takes, research included, as a percentage of the game's time. 100 is the game's own speed, 0 is instant. Applies to you and to Dimensional Depot Uploaders."
+msgstr "업로드에 걸리는 시간을 연구 효과까지 포함하여 게임의 기본 시간에 대한 비율로 정합니다. 100은 게임의 기본 속도, 0은 즉시입니다. 플레이어와 차원 창고 업로더에 모두 적용됩니다."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,UploaderInfo"
+msgid "Uploads to the Dimensional Depot the moment items arrive. Once the depot is full of an item, the rest goes to the AWESOME Sink for points, so the depot stays topped up and the belt keeps moving."
+msgstr "아이템이 도착하는 즉시 차원 창고에 업로드합니다. 창고가 해당 아이템으로 가득 차면 나머지는 A.W.E.S.O.M.E. 싱크로 보내 포인트로 바꾸므로, 창고는 항상 채워지고 벨트는 멈추지 않습니다."
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,UploaderName"
+msgid "Hyper Uploader"
+msgstr "Hyper 업로더"
 
