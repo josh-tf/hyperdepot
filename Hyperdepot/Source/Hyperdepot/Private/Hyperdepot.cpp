@@ -1,4 +1,5 @@
 #include "Hyperdepot.h"
+#include "HyperdepotHologram.h"
 #include "Brushes/SlateColorBrush.h"
 #include "Brushes/SlateImageBrush.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
@@ -88,6 +89,26 @@ class FHyperdepotModule : public FDefaultGameModuleImpl
     virtual void ShutdownModule() override { FStringTableRegistry::Get().UnregisterStringTable("Hyperdepot"); }
 };
 IMPLEMENT_MODULE(FHyperdepotModule, Hyperdepot)
+
+AFGCentralStorageContainer *AHyperdepotUploaderHologram::TargetOf(const FHitResult &Hit) const
+{
+    // The very class ours is made from; its top is for stacking on.
+    AActor *Aimed = Hit.GetActor();
+    return IsValid(Aimed) && mBuildClass && Aimed->GetClass() == mBuildClass->GetSuperClass() && Hit.ImpactNormal.Z < .5 ? Cast<AFGCentralStorageContainer>(Aimed) : nullptr;
+}
+void AHyperdepotUploaderHologram::GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+    DOREPLIFETIME(AHyperdepotUploaderHologram, mUpgradeTarget);
+}
+bool AHyperdepotUploaderHologram::IsValidHitResult(const FHitResult &Hit) const { return TargetOf(Hit) || Super::IsValidHitResult(Hit); }
+bool AHyperdepotUploaderHologram::TryUpgrade(const FHitResult &Hit)
+{
+    mUpgradeTarget = TargetOf(Hit);
+    if (mUpgradeTarget)
+        SetActorTransform(mUpgradeTarget->GetActorTransform());
+    return mUpgradeTarget != nullptr;
+}
 
 namespace
 {
@@ -310,6 +331,9 @@ void SetUp()
         for (UClass *Class : {Buildable, Descriptor, Recipe})
             Class->AddToRoot();
         *Part.Class = Buildable;
+        if (const auto *Hologram = FindFProperty<FClassProperty>(AFGBuildable::StaticClass(), TEXT("mHologramClass"));
+            Hologram && Hologram->GetObjectPropertyValue_InContainer(Buildable->GetDefaultObject()) == AFGStackableStorageHologram::StaticClass())
+            Hologram->SetObjectPropertyValue_InContainer(Buildable->GetDefaultObject(), AHyperdepotUploaderHologram::StaticClass());
         SetText(Buildable->GetDefaultObject(), TEXT("mDisplayName"), Part.Name);
         SetText(Buildable->GetDefaultObject(), TEXT("mDescription"), Part.Description);
         Descriptor->GetDefaultObject<UHyperdepotDescriptor>()->Setup(Buildable, Vanilla(Part.VanillaDescriptor), Part.Name, Part.Description);

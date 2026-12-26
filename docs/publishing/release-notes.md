@@ -1,12 +1,11 @@
-Two item fixes. Beta: keep a backup of your saves.
+Build a Hyper Uploader straight over the game's uploader. Beta: keep a backup of your saves.
 
-## Fixed
+## New
 
-- **Building from storage:** with more than one storage container, the same items were counted several times, so costs could show as affordable when you did not have enough. Each container now counts once.
-- **Hyper Uploader:** a stack of more than 64 put in by hand had only 64 uploaded and the rest sent to the AWESOME Sink, even with room in the depot. Now only what the depot will not take is sunk.
+- **Build over:** aim a Hyper Uploader at the side of a Dimensional Depot Uploader, and click. Its belts stay connected, and what was still inside comes back to you with its parts. Aimed at the top, it stacks as before.
 
 ## Install
 
-Use [Satisfactory Mod Manager](https://smm.ficsit.app/) and search for Hyperdepot. For a manual install, download the zip for your platform (`Hyperdepot-0.2.3-Windows.zip`, `-WindowsServer.zip` or `-LinuxServer.zip`) and extract it into `FactoryGame/Mods/Hyperdepot`. `Hyperdepot-0.2.3.zip` holds all three and is the one mod managers use.
+This version isn't on ficsit.app yet, so Satisfactory Mod Manager still installs an older one. To get it now, download the zip for your platform (`Hyperdepot-0.3.0-Windows.zip`, `-WindowsServer.zip` or `-LinuxServer.zip`) and extract it into `FactoryGame/Mods/Hyperdepot`. `Hyperdepot-0.3.0.zip` holds all three, for mod managers.
 
 Built for Satisfactory 1.2.6 with SML 3.12.1. Use the same mod version on the server and every client.

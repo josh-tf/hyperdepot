@@ -24,6 +24,8 @@ Put items from the depot onto belts, and sink what it has no room for. Empty cra
 2. Build them from the build menu, next to the Programmable Splitter and the Dimensional Depot Uploader.
 3. Change the depot's size or upload speed in pause menu > **Mod Savegame Settings** > **Hyperdepot**.
 
+**Upgrading.** Aim a Hyper Uploader at the side of a Dimensional Depot Uploader and build it right there. Its belts stay connected, and what was still inside comes back to you with its parts.
+
 Prefer one place for them all? Turn on **Show in the Hyper build menu tab** in pause menu > **Mods** > **Hyperdepot**. It's shared with Hyperbelt, Hyperpipes and Hyperspawner.
 
 | | What it does | Cost |

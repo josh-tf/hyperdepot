@@ -14,6 +14,8 @@ Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Wi
 2. Build the **Depot Port** and the **Hyper Uploader** from the build menu, next to the Programmable Splitter and the Dimensional Depot Uploader they are based on. Prefer them in one place? Pause menu > **Mods** > **Hyperdepot** > **Show in the Hyper build menu tab** moves them to their own **Hyper** tab, shared with Hyperbelt, Hyperpipes and Hyperspawner when installed.
 3. To change how much the depot holds or how fast it uploads, open pause menu > **Mod Savegame Settings** > **Hyperdepot**.
 
+**Upgrading.** Aim a Hyper Uploader at the side of a Dimensional Depot Uploader and build it right there. Its belts stay connected, and what was still inside comes back to you with its parts.
+
 | | What it does | Cost |
 | --- | --- | --- |
 | Depot Port | belts items out of the depot, and uploads what comes in | 2 Modular Frame, 2 Rotor, 20 Cable |

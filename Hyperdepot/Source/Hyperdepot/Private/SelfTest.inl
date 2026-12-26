@@ -3,6 +3,8 @@
 // start over in a new game instead, delete Saved/HyperdepotSelfTest.txt first, or it fails for what that game does not hold.
 #include "Equipment/FGEquipment.h"
 #include "FGBuildableSubsystem.h"
+#include "FGCharacterPlayer.h"
+#include "FGConstructDisqualifier.h"
 #include "FGDismantleInterface.h"
 #include "FGItemPickup_Spawnable.h"
 #include "FGRecipeManager.h"
@@ -603,6 +605,55 @@ struct FHyperdepotSelfTest
         FFileHelper::SaveStringToFile(FString(Name(!bWas)), *LeftFile);
     }
 
+    /** Asset built over Old as the build gun does it: the real hologram aimed at Old's side, then the same steps in the same order. */
+    static AFGBuildable *BuildOver(AFGBuildable *Old, const FString &Asset, FString &Why)
+    {
+        UWorld *World = Old->GetWorld();
+        FActorSpawnParameters Always;
+        Always.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        UClass *Body = LoadClass<AFGCharacterPlayer>(nullptr, TEXT("/Game/FactoryGame/Character/Player/Char_Player.Char_Player_C"));
+        const FTransform At = Old->GetActorTransform();
+        auto *By = World->SpawnActor<AFGCharacterPlayer>(Body, At.GetLocation() + FVector(0, 0, 5000), FRotator::ZeroRotator, Always);
+        AFGHologram *H = By ? AFGHologram::SpawnHologramFromRecipe(Load(TEXT("Recipe_") + Asset), By, At.GetLocation(), By) : nullptr;
+        AFGBuildable *New = nullptr;
+        if (H)
+        {
+            H->UpdateHologramPlacement(FHitResult(Old, Old->FindComponentByClass<UPrimitiveComponent>(), At.GetLocation() + FVector(0, 0, 100), FVector::ForwardVector));
+            H->ValidatePlacementAndCost(By->GetInventory());
+            TArray<TSubclassOf<UFGConstructDisqualifier>> Against;
+            H->GetConstructDisqualifiers(Against);
+            for (const TSubclassOf<UFGConstructDisqualifier> &Each : Against)
+                if (!Each->GetName().Contains(TEXT("Unaffordable")) && !Each->GetName().Contains(TEXT("Initializing"))) // the test player carries nothing, and the hologram is a frame old
+                    Why += Each->GetName() + TEXT(" ");
+            if (H->GetUpgradedActor() == Old && Why.IsEmpty())
+            {
+                IFGDismantleInterface::Execute_PreUpgrade(Old);
+                TArray<AActor *> Children;
+                New = Cast<AFGBuildable>(H->Construct(Children, FNetConstructionID()));
+                if (New)
+                {
+                    IFGDismantleInterface::Execute_Upgrade(Old, New);
+                    IFGDismantleInterface::Execute_Dismantle(Old);
+                }
+            }
+            else
+                Why += FString::Printf(TEXT("%s aims at %s"), *H->GetClass()->GetName(), *GetNameSafe(H->GetUpgradedActor()));
+            H->Destroy();
+        }
+        if (By)
+            By->Destroy();
+        return New && New->GetActorTransform().Equals(At, .1f) ? New : nullptr;
+    }
+    void Upgrade()
+    {
+        auto *Old = Build<AFGCentralStorageContainer>(UploaderClass->GetSuperClass(), 4000.f);
+        FString Why;
+        AFGBuildable *New = BuildOver(Old, TEXT("HyperdepotUploader"), Why);
+        Check(New && New->GetClass() == UploaderClass, FString::Printf(TEXT("Hyper Uploader built over the game's: %s %s"), *GetNameSafe(New), *Why));
+        if (New)
+            New->Destroy();
+    }
+
     // Mid-upload, with the depot full and a port holding some on top.
     void Leave()
     {
@@ -697,6 +748,7 @@ struct FHyperdepotSelfTest
         Interruptions();
         Restock();
         Content();
+        Upgrade();
         Research();
         Leave();
     }
