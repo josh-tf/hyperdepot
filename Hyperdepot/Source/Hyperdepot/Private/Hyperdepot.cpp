@@ -713,6 +713,12 @@ void UHyperdepotGameInstanceModule::PlaceInMenu()
 
 void UHyperdepotGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phase)
 {
+    if (Phase == ELifecyclePhase::CONSTRUCTION)
+    {
+        // Costs go on in this first phase, before ContentLib's recipe and schematic patches (its Blueprint module applies them in
+        // this same phase, and SML runs C++ modules first). Any later and ours would overwrite them.
+        SetUp();
+    }
     if (Phase == ELifecyclePhase::INITIALIZATION)
     {
         // One slider or checkbox per setting under pause menu > Mod Savegame Settings (and on the new game screen); SML stores
@@ -795,7 +801,6 @@ void UHyperdepotGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phase
         for (int32 Index = 0; Index < SettingCount; ++Index)
             Store(Index, SettingFromOptions(GameMode->OptionsString, Index));
     });
-    SetUp();
     RemoteCallObjects.Add(UHyperdepotRemoteCallObject::StaticClass());
     LoadKeys();
 #if !WITH_EDITOR
