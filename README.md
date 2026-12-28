@@ -21,7 +21,7 @@ Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Wi
 | Depot Port | belts items out of the depot, and uploads what comes in | 2 Modular Frame, 2 Rotor, 20 Cable |
 | Hyper Uploader | uploads at once, and sinks what the depot has no room for | 10 Reinforced Iron Plate, 5 Rotor, 50 Cable |
 
-<img alt="Depot Port" src="docs/media/render-port.png" width="400"> <img alt="Hyper Uploader" src="docs/media/render-uploader.png" width="400">
+![Depot Port and Hyper Uploader](docs/media/lineup.png)
 
 **Research.** The Hyperdepot tree in the MAM. The Depot Port leads to two branches, one for size and one for speed:
 
