@@ -122,4 +122,4 @@ The banner and logo in `docs/media` come from `node scripts/make-banner.mjs`.
 
 ## Credits
 
-Both buildings keep the game's own models, with violet lights and added parts. Satisfactory and FICSIT belong to Coffee Stain.
+Satisfactory and FICSIT belong to Coffee Stain.

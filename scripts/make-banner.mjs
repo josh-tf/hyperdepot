@@ -1,4 +1,4 @@
-// The README / ficsit.app banner and the 1024px logo and line-up (docs/media), from scripts/make-models.py's renders, and the mod's own icon
+// The README / ficsit.app banner and the 1024px logo and line-up (docs/media), from the renders beside them, and the mod's own icon
 // (Resources/Icon128.png). Run: node scripts/make-banner.mjs   (see brand.mjs for what it needs)
 import {readFileSync} from 'node:fs';
 import {banner, draw, lineup, logo} from './brand.mjs';
