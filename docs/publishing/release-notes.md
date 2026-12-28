@@ -1,4 +1,12 @@
-A tidier order in the shared Hyper build menu tab. Beta: keep a backup of your saves.
+New models for the Depot Port and the Hyper Uploader. Beta: keep a backup of your saves.
+
+![The new Depot Port and Hyper Uploader](https://raw.githubusercontent.com/josh-tf/hyperdepot/v0.5.0/docs/media/lineup.png)
+
+## New
+
+- **Our own models:** both buildings have a new look, in the style of Hyperstorage, with new icons. They were the game's models with parts added.
+
+Size, belt connections and stacking are the same, so what you have built stays connected.
 
 ## Changed
 
@@ -8,6 +16,6 @@ The Hyper tab is the option under pause menu > **Mods** > **Hyperdepot** > **Sho
 
 ## Install
 
-This version isn't on ficsit.app yet. To get it now, download the zip for your platform (`Hyperdepot-0.4.1-Windows.zip`, `-WindowsServer.zip` or `-LinuxServer.zip`) and extract it into `FactoryGame/Mods/Hyperdepot`. `Hyperdepot-0.4.1.zip` holds all three, for mod managers.
+This version isn't on ficsit.app yet. To get it now, download the zip for your platform (`Hyperdepot-0.5.0-Windows.zip`, `-WindowsServer.zip` or `-LinuxServer.zip`) and extract it into `FactoryGame/Mods/Hyperdepot`. `Hyperdepot-0.5.0.zip` holds all three, for mod managers.
 
 Built for Satisfactory 1.2.6 with SML 3.12.1. Use the same mod version on the server and every client.

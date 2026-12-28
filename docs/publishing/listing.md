@@ -113,4 +113,4 @@ The translations are AI-made, so some lines may sound wrong. Fixes and new langu
 
 ## Credits
 
-Both buildings keep the game's own models, with violet lights and added parts. Satisfactory and FICSIT belong to Coffee Stain; this is an unofficial mod.
+Satisfactory and FICSIT belong to Coffee Stain; this is an unofficial mod.
