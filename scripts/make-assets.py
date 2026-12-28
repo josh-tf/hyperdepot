@@ -217,12 +217,16 @@ ours = instance((stock_mesh.get_path_name(), port_mesh.get_path_name()))
 # The game's black fade in each mouth (188 by 172 cm, its middle 66 over the belt). The plane is 198 by 199 cm and faces +Y.
 fog_mesh, fog = (vanilla("/Game/FactoryGame/Buildable/-Shared/Material/" + name) for name in ("InputFogPlane", "InputFog"))
 fades = []
+# Room for the paint data the game writes into every instance of a building: with less, placing the port crashes the game.
+floats = ours.get_editor_property("NumCustomDataFloats")
+if floats < 1:
+    raise RuntimeError("The vanilla splitter's instance has no custom data")
 for x, y, yaw in ((132, 0, -90), (0, 132, 0), (-132, 0, 90), (0, -132, 180)):
     turn = unreal.Rotator(roll=0, pitch=0, yaw=yaw).quaternion()
     fade = unreal.InstanceData()
     fade.import_text('(StaticMesh="%s",RelativeTransform=(Rotation=(X=0,Y=0,Z=%f,W=%f),Translation=(X=%d,Y=%d,Z=66),Scale3D=(X=0.934,Y=1,Z=0.848)),'
-                     'OverridenMaterials=("%s"),bUseBatchedCollision=False,CollisionProfileName="NoCollision",bCastShadows=False,bCastDistanceFieldShadows=False)'
-                     % (fog_mesh.get_path_name(), turn.z, turn.w, x, y, fog.get_path_name()))
+                     'OverridenMaterials=("%s"),bUseBatchedCollision=False,CollisionProfileName="NoCollision",bCastShadows=False,bCastDistanceFieldShadows=False,NumCustomDataFloats=%d)'
+                     % (fog_mesh.get_path_name(), turn.z, turn.w, x, y, fog.get_path_name(), floats))
     fades.append(fade)
 # Inside the class defaults: Python may only fill one in there.
 instances = unreal.new_object(unreal.AbstractInstanceDataObject, outer=unreal.get_default_object(port.generated_class()),
@@ -232,7 +236,7 @@ unreal.get_default_object(port.generated_class()).set_editor_property("mInstance
 unreal.BlueprintEditorLibrary.compile_blueprint(port)
 save(port)
 kept = unreal.get_default_object(port.generated_class()).get_editor_property("mInstanceDataCDO").get_editor_property("Instances")
-if [i.get_editor_property("StaticMesh") for i in kept] != [port_mesh, *[fog_mesh] * 4] or any(fog.get_path_name() not in i.export_text() or "NoCollision" not in i.export_text() for i in kept[1:]):
+if [i.get_editor_property("StaticMesh") for i in kept] != [port_mesh, *[fog_mesh] * 4] or any(i.get_editor_property("NumCustomDataFloats") != floats for i in kept) or any(fog.get_path_name() not in i.export_text() or "NoCollision" not in i.export_text() for i in kept[1:]):
     raise RuntimeError("Build_HyperdepotPort did not keep its models")
 if len(stock.get_editor_property("Instances")) != 1 or stock.get_editor_property("Instances")[0].get_editor_property("StaticMesh") != stock_mesh:
     raise RuntimeError("The vanilla splitter was changed")
