@@ -4,7 +4,7 @@ New models for the Depot Port and the Hyper Uploader. Beta: keep a backup of you
 
 ## New
 
-- **Our own models:** both buildings have a new look, in the style of Hyperstorage, with new icons. They were the game's models with parts added.
+- **Our own models:** both buildings have a new look, in the style of Hyperstorage, with new icons. They were the game's models with parts added. Items fade out of and into the dark of the belt openings, as on the game's machines.
 
 Size, belt connections and stacking are the same, so what you have built stays connected.
 

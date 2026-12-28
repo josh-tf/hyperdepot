@@ -214,20 +214,31 @@ def instance(*changes):
 
 stock_mesh = stock.get_editor_property("Instances")[0].get_editor_property("StaticMesh")
 ours = instance((stock_mesh.get_path_name(), port_mesh.get_path_name()))
+# The game's black fade in each mouth (188 by 172 cm, its middle 66 over the belt). The plane is 198 by 199 cm and faces +Y.
+fog_mesh, fog = (vanilla("/Game/FactoryGame/Buildable/-Shared/Material/" + name) for name in ("InputFogPlane", "InputFog"))
+fades = []
+for x, y, yaw in ((132, 0, -90), (0, 132, 0), (-132, 0, 90), (0, -132, 180)):
+    turn = unreal.Rotator(roll=0, pitch=0, yaw=yaw).quaternion()
+    fade = unreal.InstanceData()
+    fade.import_text('(StaticMesh="%s",RelativeTransform=(Rotation=(X=0,Y=0,Z=%f,W=%f),Translation=(X=%d,Y=%d,Z=66),Scale3D=(X=0.934,Y=1,Z=0.848)),'
+                     'OverridenMaterials=("%s"),bUseBatchedCollision=False,CollisionProfileName="NoCollision",bCastShadows=False,bCastDistanceFieldShadows=False)'
+                     % (fog_mesh.get_path_name(), turn.z, turn.w, x, y, fog.get_path_name()))
+    fades.append(fade)
 # Inside the class defaults: Python may only fill one in there.
 instances = unreal.new_object(unreal.AbstractInstanceDataObject, outer=unreal.get_default_object(port.generated_class()),
                               name="HyperdepotPortInstances")
-instances.set_editor_property("Instances", [ours])
+instances.set_editor_property("Instances", [ours, *fades])
 unreal.get_default_object(port.generated_class()).set_editor_property("mInstanceDataCDO", instances)
 unreal.BlueprintEditorLibrary.compile_blueprint(port)
 save(port)
 kept = unreal.get_default_object(port.generated_class()).get_editor_property("mInstanceDataCDO").get_editor_property("Instances")
-if [i.get_editor_property("StaticMesh") for i in kept] != [port_mesh]:
+if [i.get_editor_property("StaticMesh") for i in kept] != [port_mesh, *[fog_mesh] * 4] or any(fog.get_path_name() not in i.export_text() or "NoCollision" not in i.export_text() for i in kept[1:]):
     raise RuntimeError("Build_HyperdepotPort did not keep its models")
 if len(stock.get_editor_property("Instances")) != 1 or stock.get_editor_property("Instances")[0].get_editor_property("StaticMesh") != stock_mesh:
     raise RuntimeError("The vanilla splitter was changed")
 
-# The uploader is made of components: ours is its body, and the haze and the Mercer Sphere go, as its core is part of the model.
+# The uploader is made of components: ours is its body, its haze becomes the black fade in the belt opening,
+# and the Mercer Sphere goes, as its core is part of the model.
 uploader = unreal.EditorAssetLibrary.load_asset("/Hyperdepot/Build_HyperdepotUploader")
 subobjects = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
 S = unreal.SubobjectDataBlueprintFunctionLibrary
@@ -244,15 +255,24 @@ def component(blueprint, name):
 HIDDEN = ("SM_GlowFogPlane_01", "MercerSphere")
 stock_uploader = vanilla(base + PARTS[1][1])
 before = {name: component(stock_uploader, name)[1].static_mesh for name in ("MainMesh", *HIDDEN)}
-for name, mesh in (("MainMesh", uploader_mesh), *((name, None) for name in HIDDEN)):
+SHOWN = {"MainMesh": uploader_mesh, "SM_GlowFogPlane_01": fog_mesh, "MercerSphere": None}
+for name, mesh in SHOWN.items():
     part = component(uploader, name)[1]
     if not part.get_path_name().startswith("/Hyperdepot/"):
         raise RuntimeError("The uploader's %s is still the game's own: %s" % (name, part.get_path_name()))
     part.set_editor_property("static_mesh", mesh)
 component(uploader, "MainMesh")[1].set_editor_property("override_materials", [])
+fade = component(uploader, "SM_GlowFogPlane_01")[1]
+fade.set_editor_property("override_materials", [fog])
+fade.set_editor_property("relative_location", unreal.Vector(0, -420, 182))
+fade.set_editor_property("relative_rotation", unreal.Rotator(roll=0, pitch=0, yaw=180))
+fade.set_editor_property("relative_scale3d", unreal.Vector(0.99, 1, 0.965))
+fade.set_editor_property("cast_shadow", False)
+fade.set_collision_profile_name("NoCollision")
 unreal.BlueprintEditorLibrary.compile_blueprint(uploader)
 save(uploader)
-if component(uploader, "MainMesh")[1].static_mesh != uploader_mesh or any(component(uploader, name)[1].static_mesh for name in HIDDEN):
+fade = component(uploader, "SM_GlowFogPlane_01")[1]
+if any(component(uploader, name)[1].static_mesh != mesh for name, mesh in SHOWN.items()) or fade.get_collision_profile_name() != "NoCollision" or fade.get_material(0) != fog:
     raise RuntimeError("Build_HyperdepotUploader did not keep its model")
 if any(component(stock_uploader, name)[1].static_mesh != mesh for name, mesh in before.items()):
     raise RuntimeError("The vanilla uploader was changed")
