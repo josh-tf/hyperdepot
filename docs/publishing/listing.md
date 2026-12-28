@@ -26,7 +26,7 @@ Put items from the depot onto belts, and sink what it has no room for. Empty cra
 
 **Upgrading.** Aim a Hyper Uploader at the side of a Dimensional Depot Uploader and build it right there. Its belts stay connected, and what was still inside comes back to you with its parts.
 
-Prefer one place for them all? Turn on **Show in the Hyper build menu tab** in pause menu > **Mods** > **Hyperdepot**. It's shared with Hyperbelt, Hyperpipes and Hyperspawner.
+Prefer one place for them all? Turn on **Show in the Hyper build menu tab** in pause menu > **Mods** > **Hyperdepot**. The other Hyper mods share it.
 
 | | What it does | Cost |
 | --- | --- | --- |
@@ -69,6 +69,7 @@ Kept in each save, and on the new game screen too. All apply straight away.
 | Upload key uploads your inventory | on or off | on | When nothing else to upload is in view. |
 | Stacks to keep when uploading your inventory | 0 to 10 | 1 | Stacks of each item that stay on you. |
 | Stacks to restock from the depot | 0 to 10 | 1 | 0 turns the restock key off. |
+| Research and build costs | Standard, Early game or Free | Standard | Early game asks for parts you can make much sooner, and no SAM. Free needs none. |
 
 Nothing stored is lost when you make the depot smaller, but nothing more uploads until it is back under the limit.
 
