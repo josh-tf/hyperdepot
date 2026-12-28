@@ -4,7 +4,7 @@
 
 [![Get it on ficsit.app](https://img.shields.io/badge/Get%20it%20on-ficsit.app-f28a1e?style=for-the-badge)](https://ficsit.app/mod/Hyperdepot)
 
-An unofficial [Satisfactory](https://www.satisfactorygame.com/) mod that gets more out of the Dimensional Depot. A Depot Port puts items from the depot onto belts, and a Hyper Uploader sinks what the depot has no room for. One key uploads crates, vehicles, storage containers or your own inventory, and another restocks you from the depot. You can also build from your storage containers, and set how much the depot holds and how fast it uploads.
+An unofficial [Satisfactory](https://www.satisfactorygame.com/) mod with additional ways to use the Dimensional Depot. A Depot Port puts items from the depot onto belts, and a Hyper Uploader sinks what the depot has no room for. One key uploads crates, vehicles, storage containers or your own inventory, and another restocks you from the depot. You can also build from your storage containers, and set how much the depot holds and how fast it uploads.
 
 Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Windows and Linux dedicated servers. In beta.
 
@@ -21,7 +21,7 @@ Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Wi
 | Depot Port | belts items out of the depot, and uploads what comes in | 2 Modular Frame, 2 Rotor, 20 Cable |
 | Hyper Uploader | uploads at once, and sinks what the depot has no room for | 10 Reinforced Iron Plate, 5 Rotor, 50 Cable |
 
-<img alt="Depot Port" src="docs/media/render-port.png" width="400"> <img alt="Hyper Uploader" src="docs/media/render-uploader.png" width="400">
+![Depot Port and Hyper Uploader](docs/media/lineup.png)
 
 **Research.** The Hyperdepot tree in the MAM. The Depot Port leads to two branches, one for size and one for speed:
 
@@ -90,6 +90,8 @@ The translations are AI-made, so some lines may sound wrong. Fixes and new langu
 - **By email:** send the English line and your better version to `satisfactory (at) josh.tf`.
 
 ## See also
+
+Hyperdepot is part of **[the Hyper series](https://github.com/josh-tf/hyper-series)**. That page shows all the mods and how they work together.
 
 - **[Hyperbelt](https://ficsit.app/mod/Hyperbelt)** ([GitHub](https://github.com/josh-tf/hyperbelt)): six tiers of belt and lift plus the Flux, up to 240,000 items a minute.
 - **[Hyperpipes](https://ficsit.app/mod/Hyperpipes)** ([GitHub](https://github.com/josh-tf/hyperpipes)): six tiers of pipe plus the Flux, up to 60,000 m³ of fluid a minute.
