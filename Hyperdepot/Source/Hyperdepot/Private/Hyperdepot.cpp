@@ -1,5 +1,6 @@
 #include "Hyperdepot.h"
 #include "HyperdepotHologram.h"
+#include "HyperCosts.h" // the same file as in Hyperbelt, Hyperpipes, Hypermachines and Hyperdrones: change all five
 #include "Brushes/SlateColorBrush.h"
 #include "Brushes/SlateImageBrush.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
@@ -206,6 +207,7 @@ TArray<FItemAmount> Items(std::initializer_list<TPair<const TCHAR *, int32>> Lis
     return Result;
 }
 
+const TCHAR *const CostsKey = TEXT("Hyperdepot.Costs"); // session setting: HyperCosts.h
 // The MAM researches, in the tree's order (scripts/make-assets.py). The first keeps the name it had when it was the only one,
 // so saves that bought it still have it.
 const TCHAR *const Researches[] = {TEXT("Research_Hyperdepot"),      TEXT("Research_HyperdepotPort"),   TEXT("Research_HyperdepotSize1"),
@@ -271,6 +273,15 @@ void SetUpResearch()
         Items({{TEXT("ModularFrameFused"), 50}, {TEXT("ComputerSuper"), 50}, {TEXT("SAMFluctuator"), 500}}),
         Items({{TEXT("MotorLightweight"), 50}, {TEXT("ComputerSuper"), 50}, {TEXT("SAMFluctuator"), 500}}),
     };
+    // Nothing past Tier 6, and no SAM.
+    const TArray<FItemAmount> Early[] = {
+        Items({{TEXT("IronPlateReinforced"), 20}, {TEXT("Rotor"), 20}, {TEXT("Cable"), 100}}),
+        Items({{TEXT("ModularFrame"), 20}, {TEXT("Rotor"), 50}, {TEXT("Cable"), 200}}),
+        Items({{TEXT("ModularFrame"), 50}, {TEXT("Motor"), 25}, {TEXT("SteelPlate"), 100}}),
+        Items({{TEXT("ModularFrame"), 50}, {TEXT("Motor"), 25}, {TEXT("Cable"), 200}}),
+        Items({{TEXT("ModularFrameHeavy"), 25}, {TEXT("Motor"), 50}, {TEXT("SteelPlateReinforced"), 100}}),
+        Items({{TEXT("ModularFrameHeavy"), 25}, {TEXT("Computer"), 25}, {TEXT("Cable"), 500}}),
+    };
     const TCHAR *const Size = TEXT("/Game/FactoryGame/Buildable/Factory/Mam/UI/TXUI_C_Storage_Inventory.TXUI_C_Storage_Inventory");
     const TCHAR *const Speed = TEXT("/Game/FactoryGame/Buildable/Factory/Mam/UI/TXUI_C_Storage_Speed.TXUI_C_Storage_Speed");
     const TCHAR *const Icons[] = {TEXT("/Hyperdepot/Icons/T_HyperdepotUploader_512.T_HyperdepotUploader_512"),
@@ -286,6 +297,7 @@ void SetUpResearch()
         Research->AddToRoot();
         auto *Defaults = Research->GetDefaultObject<UHyperdepotSchematic>();
         Defaults->Setup(Names[Index], Descriptions[Index], Costs[Index], LoadObject<UTexture2D>(nullptr, Icons[Index], nullptr, LOAD_NoWarn));
+        HyperCosts::Add(Research, Early[Index]);
         for (const FUpgrade &Upgrade : Upgrades)
             if (UFGUnlock *Unlock = Upgrade.Research == Researches[Index] ? MakeUnlock(Upgrade, Defaults) : nullptr)
                 Defaults->SetUnlock(Unlock);
@@ -300,7 +312,7 @@ void SetUp()
     {
         const TCHAR *Asset, *Research, *VanillaDescriptor;
         FText Name, Description;
-        TArray<FItemAmount> Cost;
+        TArray<FItemAmount> Cost, Early;
         UClass **Class;
     };
     const FPart Parts[] = {
@@ -310,13 +322,15 @@ void SetUp()
          NSLOCTEXT("Hyperdepot", "PortInfo", "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out "
                                              "the items you set for it, as on a Programmable Splitter, taken straight from the depot. It leaves a "
                                              "share of each item in the depot for you; Mod Savegame Settings sets how much."),
-         Items({{TEXT("ModularFrame"), 2}, {TEXT("Rotor"), 2}, {TEXT("Cable"), 20}}), &PortClass},
+         Items({{TEXT("ModularFrame"), 2}, {TEXT("Rotor"), 2}, {TEXT("Cable"), 20}}),
+         Items({{TEXT("ModularFrame"), 1}, {TEXT("Rotor"), 1}, {TEXT("Cable"), 10}}), &PortClass},
         {TEXT("HyperdepotUploader"), Researches[0], TEXT("CentralStorage/Desc_CentralStorage.Desc_CentralStorage_C"),
          NSLOCTEXT("Hyperdepot", "UploaderName", "Hyper Uploader"),
          NSLOCTEXT("Hyperdepot", "UploaderInfo", "Uploads to the Dimensional Depot the moment items arrive. Once the depot is full of an "
                                                  "item, the rest goes to the AWESOME Sink for points, so the depot stays topped up and the "
                                                  "belt keeps moving."),
-         Items({{TEXT("IronPlateReinforced"), 10}, {TEXT("Rotor"), 5}, {TEXT("Cable"), 50}}), &UploaderClass},
+         Items({{TEXT("IronPlateReinforced"), 10}, {TEXT("Rotor"), 5}, {TEXT("Cable"), 50}}),
+         Items({{TEXT("IronPlateReinforced"), 5}, {TEXT("Rotor"), 2}, {TEXT("Cable"), 20}}), &UploaderClass},
     };
     for (const FPart &Part : Parts)
     {
@@ -338,6 +352,7 @@ void SetUp()
         SetText(Buildable->GetDefaultObject(), TEXT("mDescription"), Part.Description);
         Descriptor->GetDefaultObject<UHyperdepotDescriptor>()->Setup(Buildable, Vanilla(Part.VanillaDescriptor), Part.Name, Part.Description);
         Recipe->GetDefaultObject<UHyperdepotRecipe>()->Setup(Descriptor, Part.Cost);
+        HyperCosts::Add(Recipe, Part.Early);
         if (auto *Unlock = Research ? Cast<UHyperdepotUnlock>(UFGSchematic::GetUnlocks(Research)[0]) : nullptr)
             Unlock->Add(Recipe);
     }
@@ -784,6 +799,12 @@ void UHyperdepotGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phase
             }
             SessionSettings.Add(Setting);
         }
+        SessionSettings.Add(HyperCosts::Create(this, CostsKey, UHyperdepotSettingsCategory::StaticClass(), float(SettingCount),
+            NSLOCTEXT("Hyperdepot", "CostsName", "Research and build costs"),
+            NSLOCTEXT("Hyperdepot", "CostsTip", "What this mod's research and buildings cost in this save. Applies straight away.\n\nStandard: the normal costs.\n\nEarly game: "
+                                "parts you can make much sooner.\n\nFree: no parts needed. Research is still done in order.\n\nDismantling gives "
+                                "back what a building costs at the time, not what you paid."),
+            {NSLOCTEXT("Hyperdepot", "CostsStandard", "Standard"), NSLOCTEXT("Hyperdepot", "CostsEarly", "Early game"), NSLOCTEXT("Hyperdepot", "CostsFree", "Free")}));
     }
     Super::DispatchLifecycleEvent(Phase);
     if (Phase == ELifecyclePhase::POST_INITIALIZATION)

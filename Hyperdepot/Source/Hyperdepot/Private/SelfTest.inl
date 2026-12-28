@@ -748,6 +748,7 @@ struct FHyperdepotSelfTest
         Interruptions();
         Restock();
         Content();
+        HyperCosts::Test(World, CostsKey, UE_ARRAY_COUNT(Researches) + 2, [this](bool bPass, const FString &What) { Check(bPass, What); });
         Upgrade();
         Research();
         Leave();

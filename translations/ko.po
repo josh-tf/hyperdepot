@@ -31,6 +31,31 @@ msgid "The build gun, the workbench and the MAM also spend from every storage co
 msgstr "빌드 건, 작업대, M.A.M.이 거리에 관계없이 모든 저장 컨테이너의 아이템도 사용합니다. 인벤토리와 차원 창고의 아이템을 먼저 쓰고, 부족한 만큼 컨테이너에서 가져옵니다. 비용 표시에는 컨테이너에 든 양도 포함됩니다."
 
 #: Hyperdepot.cpp
+msgctxt "Hyperdepot,CostsEarly"
+msgid "Early game"
+msgstr "초반"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,CostsFree"
+msgid "Free"
+msgstr "무료"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,CostsName"
+msgid "Research and build costs"
+msgstr "연구 및 건설 비용"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,CostsStandard"
+msgid "Standard"
+msgstr "표준"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,CostsTip"
+msgid "What this mod's research and buildings cost in this save. Applies straight away.\n\nStandard: the normal costs.\n\nEarly game: parts you can make much sooner.\n\nFree: no parts needed. Research is still done in order.\n\nDismantling gives back what a building costs at the time, not what you paid."
+msgstr "이 저장 게임에서 이 모드의 연구와 건물에 드는 비용입니다. 즉시 적용됩니다.\n\n표준: 일반 비용입니다.\n\n초반: 훨씬 일찍 만들 수 있는 부품입니다.\n\n무료: 부품이 필요 없습니다. 연구는 여전히 순서대로 진행합니다.\n\n해체하면 지불한 비용이 아니라 그 시점의 건물 비용을 돌려받습니다."
+
+#: Hyperdepot.cpp
 msgctxt "Hyperdepot,HyperTab"
 msgid "Hyper"
 msgstr "Hyper"

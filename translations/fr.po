@@ -31,6 +31,31 @@ msgid "The build gun, the workbench and the MAM also spend from every storage co
 msgstr "L'outil de construction, l'établi et le M.A.M. puisent aussi dans tous les conteneurs, quelle que soit la distance. Votre inventaire et le dépôt dimensionnel sont utilisés en premier ; les conteneurs complètent ce qui manque. Les coûts affichés tiennent compte du contenu des conteneurs."
 
 #: Hyperdepot.cpp
+msgctxt "Hyperdepot,CostsEarly"
+msgid "Early game"
+msgstr "Début de partie"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,CostsFree"
+msgid "Free"
+msgstr "Gratuit"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,CostsName"
+msgid "Research and build costs"
+msgstr "Coûts de recherche et de construction"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,CostsStandard"
+msgid "Standard"
+msgstr "Standard"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,CostsTip"
+msgid "What this mod's research and buildings cost in this save. Applies straight away.\n\nStandard: the normal costs.\n\nEarly game: parts you can make much sooner.\n\nFree: no parts needed. Research is still done in order.\n\nDismantling gives back what a building costs at the time, not what you paid."
+msgstr "Ce que coûtent les recherches et les bâtiments de ce mod dans cette sauvegarde. S'applique immédiatement.\n\nStandard : les coûts normaux.\n\nDébut de partie : des pièces que vous pouvez fabriquer bien plus tôt.\n\nGratuit : aucune pièce requise. Les recherches se font toujours dans l'ordre.\n\nDémanteler un bâtiment rend ce qu'il coûte à ce moment-là, pas ce que vous avez payé."
+
+#: Hyperdepot.cpp
 msgctxt "Hyperdepot,HyperTab"
 msgid "Hyper"
 msgstr "Hyper"
