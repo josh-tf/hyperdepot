@@ -63,7 +63,7 @@ class HYPERDEPOT_API UHyperdepotConfig : public UModConfiguration
     UHyperdepotConfig();
 };
 
-/** Hyperdepot's section in the Hyper tab, after the other mods' (1 to 4). Inline, the buildings sit in the game's own sections. */
+/** Hyperdepot's section in the Hyper tab. Inline, the buildings sit in the game's own sections. */
 UCLASS()
 class HYPERDEPOT_API UHyperdepotSubCategory : public UFGBuildSubCategory
 {
@@ -72,7 +72,7 @@ class HYPERDEPOT_API UHyperdepotSubCategory : public UFGBuildSubCategory
     UHyperdepotSubCategory()
     {
         mDisplayName = NSLOCTEXT("Hyperdepot", "Section", "Hyperdepot");
-        mMenuPriority = 5.f;
+        mMenuPriority = 12.f; // after Hyperstorage's containers and tanks (10, 11), before Hypermachines' machines (20 on)
     }
 };
 
