@@ -59,6 +59,20 @@ Inhalers and berries count as items for both keys, not as equipment.
 | Upload key uploads your inventory | on or off | on | With nothing else to upload in view, **U** uploads what you carry. |
 | Stacks to keep when uploading your inventory | 0 to 10 | 1 | Stacks of each item that stay on you. |
 | Stacks to restock from the depot | 0 to 10 | 1 | **Y** tops up each item you carry to at least this many stacks. 0 turns the key off. |
+| Research and build costs | Standard, Early game or Free | Standard | What this mod's research and buildings cost, for every player. |
+
+**Costs.** Standard is the costs above, with any changes other mods make to them, such as ContentLib patches. Free needs no parts, but research is still done in order. Early game asks for parts you can make much sooner:
+
+| Early game | Research (MAM) | Build cost |
+| --- | --- | --- |
+| Hyper Uploader | 20 Reinforced Iron Plate, 20 Rotor, 100 Cable | 5 Reinforced Iron Plate, 2 Rotor, 20 Cable |
+| Depot Port | 20 Modular Frame, 50 Rotor, 200 Cable | 1 Modular Frame, 1 Rotor, 10 Cable |
+| Depot Expansion (+5 stacks) | 50 Modular Frame, 25 Motor, 100 Steel Beam | |
+| Depot Expansion (+10 stacks) | 25 Heavy Modular Frame, 50 Motor, 100 Encased Industrial Beam | |
+| Upload Upgrade 1 | 50 Modular Frame, 25 Motor, 200 Cable | |
+| Upload Upgrade 2 | 25 Heavy Modular Frame, 25 Computer, 500 Cable | |
+
+Dismantling gives back what a building costs at the time, not what you paid.
 
 **Before you uninstall,** dismantle your Depot Ports and Hyper Uploaders, as they go with the mod. If the depot is full of something your ports send or take in, make room for a stack of it first, then save: the few items a port holds have nowhere else to go. After that the depot is back to the size and speed of the game's own research. Anything stored above that stays, but nothing more uploads until it is back under the limit.
 

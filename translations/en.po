@@ -31,6 +31,31 @@ msgid "The build gun, the workbench and the MAM also spend from every storage co
 msgstr "The build gun, the workbench and the MAM also spend from every storage container, at any distance. Your inventory and the Dimensional Depot are spent first; containers cover what is missing. Cost panels count what the containers hold."
 
 #: Hyperdepot.cpp
+msgctxt "Hyperdepot,CostsEarly"
+msgid "Early game"
+msgstr "Early game"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,CostsFree"
+msgid "Free"
+msgstr "Free"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,CostsName"
+msgid "Research and build costs"
+msgstr "Research and build costs"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,CostsStandard"
+msgid "Standard"
+msgstr "Standard"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,CostsTip"
+msgid "What this mod's research and buildings cost in this save. Applies straight away.\n\nStandard: the normal costs.\n\nEarly game: parts you can make much sooner.\n\nFree: no parts needed. Research is still done in order.\n\nDismantling gives back what a building costs at the time, not what you paid."
+msgstr "What this mod's research and buildings cost in this save. Applies straight away.\n\nStandard: the normal costs.\n\nEarly game: parts you can make much sooner.\n\nFree: no parts needed. Research is still done in order.\n\nDismantling gives back what a building costs at the time, not what you paid."
+
+#: Hyperdepot.cpp
 msgctxt "Hyperdepot,HyperTab"
 msgid "Hyper"
 msgstr "Hyper"

@@ -31,6 +31,31 @@ msgid "The build gun, the workbench and the MAM also spend from every storage co
 msgstr "Строительный пистолет, верстак и ММА также расходуют предметы из всех складских контейнеров на любом расстоянии. Сначала тратятся инвентарь и пространственное хранилище, контейнеры покрывают недостающее. В панелях стоимости учитывается содержимое контейнеров."
 
 #: Hyperdepot.cpp
+msgctxt "Hyperdepot,CostsEarly"
+msgid "Early game"
+msgstr "Начало игры"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,CostsFree"
+msgid "Free"
+msgstr "Бесплатно"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,CostsName"
+msgid "Research and build costs"
+msgstr "Стоимость исследований и строительства"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,CostsStandard"
+msgid "Standard"
+msgstr "Обычная"
+
+#: Hyperdepot.cpp
+msgctxt "Hyperdepot,CostsTip"
+msgid "What this mod's research and buildings cost in this save. Applies straight away.\n\nStandard: the normal costs.\n\nEarly game: parts you can make much sooner.\n\nFree: no parts needed. Research is still done in order.\n\nDismantling gives back what a building costs at the time, not what you paid."
+msgstr "Сколько стоят исследования и постройки этого мода в этом сохранении. Применяется сразу.\n\nОбычная: стандартная стоимость.\n\nНачало игры: детали, которые можно производить гораздо раньше.\n\nБесплатно: детали не нужны. Исследования по-прежнему проводятся по порядку.\n\nПри сносе возвращается то, что постройка стоит в этот момент, а не то, что вы заплатили."
+
+#: Hyperdepot.cpp
 msgctxt "Hyperdepot,HyperTab"
 msgid "Hyper"
 msgstr "Hyper"
