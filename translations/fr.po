@@ -67,8 +67,8 @@ msgstr "Afficher dans l'onglet Hyper du menu de construction"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,HyperTabTip"
-msgid "Off: the Depot Port and Hyper Uploader sit just after the vanilla buildings they are based on.\n\nOn: they move to their own Hyper tab, which Hyperbelt, Hyperpipes and Hyperspawner share when installed."
-msgstr "Désactivé : le port du dépôt et le relais Hyper se trouvent juste après les bâtiments du jeu de base dont ils s'inspirent.\n\nActivé : ils passent dans leur propre onglet Hyper, partagé avec Hyperbelt, Hyperpipes et Hyperspawner s'ils sont installés."
+msgid "Off: the Hyper Depot Port and Hyper Uploader sit just after the vanilla buildings they are based on.\n\nOn: they move to their own Hyper tab, which the other Hyper mods share when installed."
+msgstr "Désactivé : le port du dépôt Hyper et le relais Hyper se trouvent juste après les bâtiments du jeu de base dont ils s'inspirent.\n\nActivé : ils passent dans leur propre onglet Hyper, partagé avec les autres mods Hyper s'ils sont installés."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,InventoryName"
@@ -157,28 +157,28 @@ msgstr "Tout ce qui arrive par son entrée est envoyé au dépôt dimensionnel. 
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortKeepName"
-msgid "Depot Ports leave in the depot (%)"
+msgid "Hyper Depot Ports leave in the depot (%)"
 msgstr "Part laissée au dépôt par les ports (%)"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortKeepTip"
-msgid "Depot Ports stop taking an item once the depot is down to this share of the most it can hold of that item, size multiplier included. 0 lets them empty it. Only ports keep to this: you, building and crafting can still spend everything."
-msgstr "Les ports du dépôt cessent de prendre un objet quand il ne reste dans le dépôt que cette part du maximum possible pour cet objet, multiplicateur de taille compris. 0 leur permet de tout vider. Seuls les ports respectent cette limite : vous, la construction et la fabrication pouvez toujours tout utiliser."
+msgid "Hyper Depot Ports stop taking an item once the depot is down to this share of the most it can hold of that item, size multiplier included. 0 lets them empty it. Only ports keep to this: you, building and crafting can still spend everything."
+msgstr "Les ports du dépôt Hyper cessent de prendre un objet quand il ne reste dans le dépôt que cette part du maximum possible pour cet objet, multiplicateur de taille compris. 0 leur permet de tout vider. Seuls les ports respectent cette limite : vous, la construction et la fabrication pouvez toujours tout utiliser."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortName"
-msgid "Depot Port"
-msgstr "Port du dépôt"
+msgid "Hyper Depot Port"
+msgstr "Port du dépôt Hyper"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchPort"
-msgid "Depot Port"
-msgstr "Port du dépôt"
+msgid "Hyper Depot Port"
+msgstr "Port du dépôt Hyper"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchPortInfo"
-msgid "Unlocks the Depot Port, which sends items out of the Dimensional Depot onto belts."
-msgstr "Débloque le port du dépôt, qui sort des objets du dépôt dimensionnel sur des convoyeurs."
+msgid "Unlocks the Hyper Depot Port, which sends items out of the Dimensional Depot onto belts."
+msgstr "Débloque le port du dépôt Hyper, qui sort des objets du dépôt dimensionnel sur des convoyeurs."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchSize1"
@@ -202,8 +202,8 @@ msgstr "Le dépôt dimensionnel contient 10 piles de plus de chaque objet."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchSpeed1"
-msgid "Upload Upgrade 1"
-msgstr "Amélioration de l'envoi 1"
+msgid "Upload Upgrade: 480/min"
+msgstr "Amélioration de l'envoi : 480/min"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchSpeed1Info"
@@ -212,8 +212,8 @@ msgstr "Fait passer le temps d'envoi de 0,25 à 0,125 seconde. À prendre de pr�
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchSpeed2"
-msgid "Upload Upgrade 2"
-msgstr "Amélioration de l'envoi 2"
+msgid "Upload Upgrade: 960/min"
+msgstr "Amélioration de l'envoi : 960/min"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchSpeed2Info"

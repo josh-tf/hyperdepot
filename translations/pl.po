@@ -67,8 +67,8 @@ msgstr "Pokazuj w zakładce „Hyper” menu budowy"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,HyperTabTip"
-msgid "Off: the Depot Port and Hyper Uploader sit just after the vanilla buildings they are based on.\n\nOn: they move to their own Hyper tab, which Hyperbelt, Hyperpipes and Hyperspawner share when installed."
-msgstr "Wył.: Port magazynu i Przekaźnik Hyper są tuż za budynkami z podstawowej gry, na których się opierają.\n\nWł.: trafiają do osobnej zakładki „Hyper”, wspólnej z modami Hyperbelt, Hyperpipes i Hyperspawner, jeśli są zainstalowane."
+msgid "Off: the Hyper Depot Port and Hyper Uploader sit just after the vanilla buildings they are based on.\n\nOn: they move to their own Hyper tab, which the other Hyper mods share when installed."
+msgstr "Wył.: Port magazynu Hyper i Przekaźnik Hyper są tuż za budynkami z podstawowej gry, na których się opierają.\n\nWł.: trafiają do osobnej zakładki „Hyper”, wspólnej z innymi modami Hyper, jeśli są zainstalowane."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,InventoryName"
@@ -157,28 +157,28 @@ msgstr "Wszystko, co trafia na wejście, jest wysyłane do magazynu wymiarowego.
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortKeepName"
-msgid "Depot Ports leave in the depot (%)"
-msgstr "Ile Porty magazynu zostawiają w magazynie (%)"
+msgid "Hyper Depot Ports leave in the depot (%)"
+msgstr "Ile Porty magazynu Hyper zostawiają w magazynie (%)"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortKeepTip"
-msgid "Depot Ports stop taking an item once the depot is down to this share of the most it can hold of that item, size multiplier included. 0 lets them empty it. Only ports keep to this: you, building and crafting can still spend everything."
-msgstr "Porty magazynu przestają pobierać przedmiot, gdy w magazynie zostaje taka część jego maksymalnej ilości, wraz z mnożnikiem pojemności. 0 pozwala im opróżnić magazyn. Dotyczy to tylko portów: ty nadal możesz zużyć wszystko, także przy budowie i wytwarzaniu."
+msgid "Hyper Depot Ports stop taking an item once the depot is down to this share of the most it can hold of that item, size multiplier included. 0 lets them empty it. Only ports keep to this: you, building and crafting can still spend everything."
+msgstr "Porty magazynu Hyper przestają pobierać przedmiot, gdy w magazynie zostaje taka część jego maksymalnej ilości, wraz z mnożnikiem pojemności. 0 pozwala im opróżnić magazyn. Dotyczy to tylko portów: ty nadal możesz zużyć wszystko, także przy budowie i wytwarzaniu."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortName"
-msgid "Depot Port"
-msgstr "Port magazynu"
+msgid "Hyper Depot Port"
+msgstr "Port magazynu Hyper"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchPort"
-msgid "Depot Port"
-msgstr "Port magazynu"
+msgid "Hyper Depot Port"
+msgstr "Port magazynu Hyper"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchPortInfo"
-msgid "Unlocks the Depot Port, which sends items out of the Dimensional Depot onto belts."
-msgstr "Odblokowuje Port magazynu, który wydaje przedmioty z magazynu wymiarowego na taśmociągi."
+msgid "Unlocks the Hyper Depot Port, which sends items out of the Dimensional Depot onto belts."
+msgstr "Odblokowuje Port magazynu Hyper, który wydaje przedmioty z magazynu wymiarowego na taśmociągi."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchSize1"
@@ -202,8 +202,8 @@ msgstr "Magazyn wymiarowy mieści o 10 stosów więcej każdego przedmiotu."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchSpeed1"
-msgid "Upload Upgrade 1"
-msgstr "Ulepszenie wysyłania 1"
+msgid "Upload Upgrade: 480/min"
+msgstr "Ulepszenie wysyłania: 480/min"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchSpeed1Info"
@@ -212,8 +212,8 @@ msgstr "Skraca ostatnie 0,25 sekundy czasu wysyłania do 0,125. Najlepiej po wsz
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchSpeed2"
-msgid "Upload Upgrade 2"
-msgstr "Ulepszenie wysyłania 2"
+msgid "Upload Upgrade: 960/min"
+msgstr "Ulepszenie wysyłania: 960/min"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchSpeed2Info"

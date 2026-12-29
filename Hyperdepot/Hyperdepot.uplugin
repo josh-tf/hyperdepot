@@ -4,7 +4,7 @@
   "VersionName": "0.5.0",
   "SemVersion": "0.5.0",
   "FriendlyName": "Hyperdepot",
-  "Description": "More out of the Dimensional Depot: a Depot Port that belts items out of it, an uploader that sinks what will not fit, keys to upload and restock, building from storage containers, and settings for how much it holds and how fast it uploads.",
+  "Description": "More out of the Dimensional Depot: a Hyper Depot Port that belts items out of it, an uploader that sinks what will not fit, keys to upload and restock, building from storage containers, and settings for how much it holds and how fast it uploads.",
   "CreatedBy": "josh-tf",
   "CreatedByURL": "https://github.com/josh-tf",
   "DocsURL": "https://github.com/josh-tf/hyperdepot",
