@@ -80,6 +80,13 @@ Dismantling gives back what a building costs at the time, not what you paid.
 
 Use the same mod version on host and clients, and keep a backup of saves you test with. Clients follow the host's settings.
 
+## Works with
+
+None of these are needed, but they work well together:
+
+- **[Hyperstorage](https://github.com/josh-tf/hyperstorage)**: build, craft and research from its containers, and upload them with **U**, as with the game's own. Fluid tanks are not included.
+- **[Hypermonitors](https://github.com/josh-tf/hypermonitors)**: from Hypermonitors 0.5.2 and Hyperdepot 0.5.1, a monitor on a Hyper Depot Port or Hyper Uploader shows the items a minute through it.
+
 ## Help translate
 
 Versions after 0.1.0 follow your game's language. Hyperdepot comes in English, German, French, Italian, Spanish, Brazilian Portuguese, Polish, Russian, Ukrainian, Japanese, Korean, and Simplified and Traditional Chinese.
