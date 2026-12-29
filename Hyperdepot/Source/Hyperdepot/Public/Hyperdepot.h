@@ -171,6 +171,17 @@ class HYPERDEPOT_API UHyperdepotRemoteCallObject : public UFGRemoteCallObject
     void Finish(const FText &IfNone);
 };
 
+/** For Hypermonitors, which finds it by these names and this shape (its docs/design.md, "Other mods"): what passed through a Depot Port, in
+ *  and out, or a Hyper Uploader, and what the uploader holds. A static function, as both buildings are Blueprints of the game's own classes. */
+UCLASS()
+class HYPERDEPOT_API UHyperdepotReadings : public UObject
+{
+    GENERATED_BODY()
+  public:
+    UFUNCTION()
+    static void GetFlowReadingOf(const AFGBuildable *Building, double &Moved, float &Most, float &Content, float &MaxContent, bool &bFluid, bool &bOff, TSubclassOf<UFGItemDescriptor> &Item);
+};
+
 /** Follows this save's settings on the server and sends them to clients (whose depot UI shows the upload time). On the
  *  server it also moves items between the depot and the Depot Ports and Hyper Uploaders, on the game thread. */
 UCLASS()

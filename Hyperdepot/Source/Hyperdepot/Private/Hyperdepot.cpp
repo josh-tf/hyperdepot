@@ -39,6 +39,7 @@
 #include "InputAction.h"
 #include "Kismet/GameplayStatics.h"
 #include "Algo/AllOf.h"
+#include "Misc/ScopeExit.h"
 #include "Misc/ScopeLock.h"
 #include "Internationalization/StringTableRegistry.h"
 #include "Modules/ModuleManager.h"
@@ -394,6 +395,19 @@ struct FPort
 };
 FCriticalSection Lock;
 TMap<TWeakObjectPtr<const AActor>, FPort> Ports;
+// What passed through each Depot Port and Hyper Uploader since the world loaded, for Hypermonitors.
+struct FPassed
+{
+    int64 Items = 0;
+    FItem Last;
+};
+TMap<TWeakObjectPtr<const AActor>, FPassed> Passed;
+void CountPassed(const AActor *Building, FItem Item, int32 Count) // under Lock
+{
+    FPassed &Of = Passed.FindOrAdd(TWeakObjectPtr<const AActor>(Building));
+    Of.Items += Count;
+    Of.Last = Item;
+}
 TMap<FItem, int32> Pending; // taken off port inputs, to upload
 TSet<FItem> Seen, Refused;  // items ports have taken in; those the depot would not take at the last game tick
 
@@ -675,6 +689,7 @@ class FHyperdepotHooks
                         break;
                     FScopeLock Locked(&Lock);
                     Pending.FindOrAdd(Taken.GetItemClass()) += 1;
+                    CountPassed(Self, Taken.GetItemClass(), 1);
                 }
         });
         // Outputs: from the port's reserve, round the items set for that output.
@@ -700,6 +715,7 @@ class FHyperdepotHooks
                                              --*Has;
                                              State->Next[Index] = Pick + 1;
                                              Out = FInventoryItem(Sends[Pick]);
+                                             CountPassed(Self, Sends[Pick], 1);
                                              Offset = 0.f;
                                              Scope.Override(true);
                                              return;
@@ -1252,6 +1268,7 @@ void AHyperdepotSubsystem::EndPlay(const EEndPlayReason::Type Reason)
     // The port state outlives worlds (it is static); the next world starts clean.
     FScopeLock Locked(&Lock);
     Ports.Reset();
+    Passed.Reset();
     Pending.Reset();
     ClientPool.Reset();
     ServerPool.Reset();
@@ -1411,6 +1428,32 @@ void AHyperdepotSubsystem::TickLocalPlayer()
         Panel->SetVisibility(EVisibility::Collapsed);
 }
 
+void UHyperdepotReadings::GetFlowReadingOf(const AFGBuildable *Building, double &Moved, float &Most, float &Content, float &MaxContent, bool &bFluid, bool &bOff, TSubclassOf<UFGItemDescriptor> &Item)
+{
+    Moved = 0.;
+    Most = Content = MaxContent = 0.f;
+    bFluid = bOff = false;
+    Item = nullptr;
+    {
+        FScopeLock Locked(&Lock);
+        if (const FPassed *Of = Passed.Find(TWeakObjectPtr<const AActor>(Building)))
+        {
+            Moved = double(Of->Items);
+            Item = Of->Last;
+        }
+    }
+    auto *Uploader = Cast<AFGCentralStorageContainer>(const_cast<AFGBuildable *>(Building)); // the game's getter is not const
+    if (const UFGInventoryComponent *Holds = Uploader ? Uploader->GetStorageInventory() : nullptr)
+        for (int32 Slot = 0; Slot < Holds->GetSizeLinear(); ++Slot)
+        {
+            FInventoryStack Stack;
+            const bool bHas = Holds->GetStackFromIndex(Slot, Stack) && Stack.HasItems();
+            const FItem Of = bHas ? FItem(Stack.Item.GetItemClass()) : Item;
+            Content += bHas ? Stack.NumItems : 0;
+            MaxContent += Of ? UFGItemDescriptor::GetStackSize(Of) : 100; // an empty slot: of what came last
+        }
+}
+
 void AHyperdepotSubsystem::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
@@ -1511,6 +1554,9 @@ void AHyperdepotSubsystem::Tick(float DeltaSeconds)
     {
         FScopeLock Locked(&Lock);
         Refused = MoveTemp(NowRefused);
+        for (auto It = Passed.CreateIterator(); It; ++It)
+            if (!It->Key.IsValid())
+                It.RemoveCurrent();
         for (auto It = Ports.CreateIterator(); It; ++It) // dismantled ports give back what they held
             if (!Live.Contains(It->Key.Get()))
             {
@@ -1530,6 +1576,19 @@ void AHyperdepotSubsystem::Tick(float DeltaSeconds)
                 for (int32 Slot = 0; Slot < Inventory->GetSizeLinear(); ++Slot)
                 {
                     FInventoryStack Stack;
+                    if (!Inventory->GetStackFromIndex(Slot, Stack) || !Stack.HasItems())
+                        continue;
+                    const FItem Item = Stack.Item.GetItemClass();
+                    const int32 Had = Stack.NumItems;
+                    ON_SCOPE_EXIT
+                    {
+                        FInventoryStack Left;
+                        if (const int32 Gone = Had - (Inventory->GetStackFromIndex(Slot, Left) ? Left.NumItems : 0); Gone > 0)
+                        {
+                            FScopeLock Locked(&Lock);
+                            CountPassed(*It, Item, Gone);
+                        }
+                    };
                     for (int32 Try = 0; Try < 64 && Inventory->GetStackFromIndex(Slot, Stack) && Stack.HasItems() &&
                                         Depot->CanUploadInventoryItemToCentralStorage(Stack.Item);
                          ++Try)
