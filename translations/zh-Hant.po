@@ -178,7 +178,7 @@ msgstr "Hyper 補給站接口"
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchPortInfo"
 msgid "Unlocks the Hyper Depot Port, which sends items out of the Dimensional Depot onto belts."
-msgstr "解鎖Hyper 補給站接口，可將次元補給站中的物品輸出到輸送帶上。"
+msgstr "解鎖 Hyper 補給站接口，可將次元補給站中的物品輸出到輸送帶上。"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchSize1"
