@@ -67,8 +67,8 @@ msgstr "Mostrar na aba Hyper do menu de construção"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,HyperTabTip"
-msgid "Off: the Depot Port and Hyper Uploader sit just after the vanilla buildings they are based on.\n\nOn: they move to their own Hyper tab, which Hyperbelt, Hyperpipes and Hyperspawner share when installed."
-msgstr "Desativado: a Porta do depósito e o Carregador Hyper ficam logo depois das construções do jogo em que se baseiam.\n\nAtivado: eles vão para uma aba própria, Hyper, compartilhada com Hyperbelt, Hyperpipes e Hyperspawner quando instalados."
+msgid "Off: the Hyper Depot Port and Hyper Uploader sit just after the vanilla buildings they are based on.\n\nOn: they move to their own Hyper tab, which the other Hyper mods share when installed."
+msgstr "Desativado: a Porta do depósito Hyper e o Carregador Hyper ficam logo depois das construções do jogo em que se baseiam.\n\nAtivado: eles vão para uma aba própria, Hyper, compartilhada com os outros mods Hyper quando instalados."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,InventoryName"
@@ -157,28 +157,28 @@ msgstr "Tudo o que chega pela entrada é enviado ao Depósito dimensional. Cada 
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortKeepName"
-msgid "Depot Ports leave in the depot (%)"
-msgstr "Reserva deixada pelas Portas do depósito (%)"
+msgid "Hyper Depot Ports leave in the depot (%)"
+msgstr "Reserva deixada pelas Portas do depósito Hyper (%)"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortKeepTip"
-msgid "Depot Ports stop taking an item once the depot is down to this share of the most it can hold of that item, size multiplier included. 0 lets them empty it. Only ports keep to this: you, building and crafting can still spend everything."
-msgstr "As Portas do depósito param de tirar um item quando o depósito chega a esta parte do máximo que pode guardar dele, incluindo o multiplicador de tamanho. Com 0, elas podem esvaziá-lo. Só as portas respeitam isso: você, a construção e a fabricação ainda podem gastar tudo."
+msgid "Hyper Depot Ports stop taking an item once the depot is down to this share of the most it can hold of that item, size multiplier included. 0 lets them empty it. Only ports keep to this: you, building and crafting can still spend everything."
+msgstr "As Portas do depósito Hyper param de tirar um item quando o depósito chega a esta parte do máximo que pode guardar dele, incluindo o multiplicador de tamanho. Com 0, elas podem esvaziá-lo. Só as portas respeitam isso: você, a construção e a fabricação ainda podem gastar tudo."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortName"
-msgid "Depot Port"
-msgstr "Porta do depósito"
+msgid "Hyper Depot Port"
+msgstr "Porta do depósito Hyper"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchPort"
-msgid "Depot Port"
-msgstr "Porta do depósito"
+msgid "Hyper Depot Port"
+msgstr "Porta do depósito Hyper"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchPortInfo"
-msgid "Unlocks the Depot Port, which sends items out of the Dimensional Depot onto belts."
-msgstr "Desbloqueia a Porta do depósito, que manda itens do Depósito dimensional para as esteiras."
+msgid "Unlocks the Hyper Depot Port, which sends items out of the Dimensional Depot onto belts."
+msgstr "Desbloqueia a Porta do depósito Hyper, que manda itens do Depósito dimensional para as esteiras."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchSize1"
@@ -202,8 +202,8 @@ msgstr "O Depósito dimensional guarda mais 10 pilhas de cada item."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchSpeed1"
-msgid "Upload Upgrade 1"
-msgstr "Melhoria de taxa de envio 1"
+msgid "Upload Upgrade: 480/min"
+msgstr "Melhoria de taxa de envio: 480/min"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchSpeed1Info"
@@ -212,8 +212,8 @@ msgstr "Reduz os últimos 0,25 segundo do tempo de envio para 0,125. Melhor depo
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchSpeed2"
-msgid "Upload Upgrade 2"
-msgstr "Melhoria de taxa de envio 2"
+msgid "Upload Upgrade: 960/min"
+msgstr "Melhoria de taxa de envio: 960/min"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchSpeed2Info"

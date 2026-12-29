@@ -67,8 +67,8 @@ msgstr "건설 메뉴의 Hyper 탭에 표시"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,HyperTabTip"
-msgid "Off: the Depot Port and Hyper Uploader sit just after the vanilla buildings they are based on.\n\nOn: they move to their own Hyper tab, which Hyperbelt, Hyperpipes and Hyperspawner share when installed."
-msgstr "꺼짐: 창고 포트와 Hyper 업로더가 원본이 되는 바닐라 건물 바로 뒤에 표시됩니다.\n\n켜짐: 전용 Hyper 탭으로 이동합니다. Hyperbelt, Hyperpipes, Hyperspawner가 설치되어 있으면 이 탭을 함께 사용합니다."
+msgid "Off: the Hyper Depot Port and Hyper Uploader sit just after the vanilla buildings they are based on.\n\nOn: they move to their own Hyper tab, which the other Hyper mods share when installed."
+msgstr "꺼짐: Hyper 창고 포트와 Hyper 업로더가 원본이 되는 바닐라 건물 바로 뒤에 표시됩니다.\n\n켜짐: 전용 Hyper 탭으로 이동합니다. 다른 Hyper 모드가 설치되어 있으면 이 탭을 함께 사용합니다."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,InventoryName"
@@ -157,28 +157,28 @@ msgstr "입력부로 들어온 모든 것을 차원 창고에 업로드합니다
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortKeepName"
-msgid "Depot Ports leave in the depot (%)"
-msgstr "창고 포트가 창고에 남겨 둘 양(%)"
+msgid "Hyper Depot Ports leave in the depot (%)"
+msgstr "Hyper 창고 포트가 창고에 남겨 둘 양(%)"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortKeepTip"
-msgid "Depot Ports stop taking an item once the depot is down to this share of the most it can hold of that item, size multiplier included. 0 lets them empty it. Only ports keep to this: you, building and crafting can still spend everything."
-msgstr "창고에 남은 아이템이 최대 보관량(크기 배율 포함)의 이 비율까지 줄어들면 창고 포트가 해당 아이템을 더 꺼내지 않습니다. 0이면 모두 꺼낼 수 있습니다. 포트에만 적용되는 제한이며, 플레이어, 건설, 제작에는 여전히 전부 사용할 수 있습니다."
+msgid "Hyper Depot Ports stop taking an item once the depot is down to this share of the most it can hold of that item, size multiplier included. 0 lets them empty it. Only ports keep to this: you, building and crafting can still spend everything."
+msgstr "창고에 남은 아이템이 최대 보관량(크기 배율 포함)의 이 비율까지 줄어들면 Hyper 창고 포트가 해당 아이템을 더 꺼내지 않습니다. 0이면 모두 꺼낼 수 있습니다. 포트에만 적용되는 제한이며, 플레이어, 건설, 제작에는 여전히 전부 사용할 수 있습니다."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,PortName"
-msgid "Depot Port"
-msgstr "창고 포트"
+msgid "Hyper Depot Port"
+msgstr "Hyper 창고 포트"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchPort"
-msgid "Depot Port"
-msgstr "창고 포트"
+msgid "Hyper Depot Port"
+msgstr "Hyper 창고 포트"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchPortInfo"
-msgid "Unlocks the Depot Port, which sends items out of the Dimensional Depot onto belts."
-msgstr "창고 포트 해금: 차원 창고의 아이템을 벨트로 내보냅니다."
+msgid "Unlocks the Hyper Depot Port, which sends items out of the Dimensional Depot onto belts."
+msgstr "Hyper 창고 포트 해금: 차원 창고의 아이템을 벨트로 내보냅니다."
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchSize1"
@@ -202,8 +202,8 @@ msgstr "차원 창고에 아이템마다 10묶음을 더 보관할 수 있습니
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchSpeed1"
-msgid "Upload Upgrade 1"
-msgstr "업로드 업그레이드 1"
+msgid "Upload Upgrade: 480/min"
+msgstr "업로드 업그레이드: 480/분"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchSpeed1Info"
@@ -212,8 +212,8 @@ msgstr "마지막 남은 업로드 시간 0.25초를 0.125초로 줄입니다. �
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchSpeed2"
-msgid "Upload Upgrade 2"
-msgstr "업로드 업그레이드 2"
+msgid "Upload Upgrade: 960/min"
+msgstr "업로드 업그레이드: 960/분"
 
 #: Hyperdepot.cpp
 msgctxt "Hyperdepot,ResearchSpeed2Info"

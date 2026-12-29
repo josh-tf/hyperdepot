@@ -248,15 +248,15 @@ void SetUpResearch()
     Cap = FMath::Max(Cap, MostUploadDecrease);
     const FText Names[] = {
         NSLOCTEXT("Hyperdepot", "ResearchUploader", "Hyper Uploader"),
-        NSLOCTEXT("Hyperdepot", "ResearchPort", "Depot Port"),
+        NSLOCTEXT("Hyperdepot", "ResearchPort", "Hyper Depot Port"),
         NSLOCTEXT("Hyperdepot", "ResearchSize1", "Depot Expansion (+5 stacks)"),
-        NSLOCTEXT("Hyperdepot", "ResearchSpeed1", "Upload Upgrade 1"),
+        NSLOCTEXT("Hyperdepot", "ResearchSpeed1", "Upload Upgrade: 480/min"),
         NSLOCTEXT("Hyperdepot", "ResearchSize2", "Depot Expansion (+10 stacks)"),
-        NSLOCTEXT("Hyperdepot", "ResearchSpeed2", "Upload Upgrade 2"),
+        NSLOCTEXT("Hyperdepot", "ResearchSpeed2", "Upload Upgrade: 960/min"),
     };
     const FText Descriptions[] = {
         NSLOCTEXT("Hyperdepot", "ResearchUploaderInfo", "Unlocks the Hyper Uploader, which uploads at once and sinks what the Dimensional Depot has no room for."),
-        NSLOCTEXT("Hyperdepot", "ResearchPortInfo", "Unlocks the Depot Port, which sends items out of the Dimensional Depot onto belts."),
+        NSLOCTEXT("Hyperdepot", "ResearchPortInfo", "Unlocks the Hyper Depot Port, which sends items out of the Dimensional Depot onto belts."),
         NSLOCTEXT("Hyperdepot", "ResearchSize1Info", "The Dimensional Depot holds 5 more stacks of each item."),
         NSLOCTEXT("Hyperdepot", "ResearchSpeed1Info",
                   "Takes the last 0.25 seconds of upload time down to 0.125. Best after all four of the game's own upload upgrades: without "
@@ -318,7 +318,7 @@ void SetUp()
     const FPart Parts[] = {
         {TEXT("HyperdepotPort"), Researches[1],
          TEXT("CA_SplitterProgrammable/Desc_ConveyorAttachmentSplitterProgrammable.Desc_ConveyorAttachmentSplitterProgrammable_C"),
-         NSLOCTEXT("Hyperdepot", "PortName", "Depot Port"),
+         NSLOCTEXT("Hyperdepot", "PortName", "Hyper Depot Port"),
          NSLOCTEXT("Hyperdepot", "PortInfo", "Whatever comes in on its input is uploaded to the Dimensional Depot. Each output sends out "
                                              "the items you set for it, as on a Programmable Splitter, taken straight from the depot. It leaves a "
                                              "share of each item in the depot for you; Mod Savegame Settings sets how much."),
@@ -742,7 +742,7 @@ void UHyperdepotGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phase
             NSLOCTEXT("Hyperdepot", "SizeName", "Dimensional Depot size multiplier"),
             NSLOCTEXT("Hyperdepot", "UploadName", "Dimensional Depot upload time (%)"),
             NSLOCTEXT("Hyperdepot", "ContainersName", "Build, craft and research from storage containers"),
-            NSLOCTEXT("Hyperdepot", "PortKeepName", "Depot Ports leave in the depot (%)"),
+            NSLOCTEXT("Hyperdepot", "PortKeepName", "Hyper Depot Ports leave in the depot (%)"),
             NSLOCTEXT("Hyperdepot", "InventoryName", "Upload key uploads your inventory"),
             NSLOCTEXT("Hyperdepot", "KeepName", "Stacks to keep when uploading your inventory"),
             NSLOCTEXT("Hyperdepot", "RestockName", "Stacks to restock from the depot"),
@@ -759,7 +759,7 @@ void UHyperdepotGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phase
                       "distance. Your inventory and the Dimensional Depot are spent first; containers cover what is "
                       "missing. Cost panels count what the containers hold."),
             NSLOCTEXT("Hyperdepot", "PortKeepTip",
-                      "Depot Ports stop taking an item once the depot is down to this share of the most it can hold of that "
+                      "Hyper Depot Ports stop taking an item once the depot is down to this share of the most it can hold of that "
                       "item, size multiplier included. 0 lets them empty it. Only ports keep to this: you, building and "
                       "crafting can still spend everything."),
             NSLOCTEXT("Hyperdepot", "InventoryTip",
@@ -888,8 +888,8 @@ UHyperdepotConfig::UHyperdepotConfig()
                                                TEXT("HyperTab"), Section->GetMaskedFlags(RF_PropagateToSubObjects));
     Tab->DisplayName = NSLOCTEXT("Hyperdepot", "HyperTabName", "Show in the Hyper build menu tab");
     Tab->Tooltip = NSLOCTEXT("Hyperdepot", "HyperTabTip",
-                             "Off: the Depot Port and Hyper Uploader sit just after the vanilla buildings they are based on.\n\nOn: they move to "
-                             "their own Hyper tab, which Hyperbelt, Hyperpipes and Hyperspawner share when installed.");
+                             "Off: the Hyper Depot Port and Hyper Uploader sit just after the vanilla buildings they are based on.\n\nOn: they move to "
+                             "their own Hyper tab, which the other Hyper mods share when installed.");
     Tab->DefaultValue = Tab->Value = false;
     Section->SectionProperties.Add(HyperTabKey, Tab);
     RootSection = Section;
