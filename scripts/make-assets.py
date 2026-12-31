@@ -4,8 +4,8 @@ Each building is a child of its vanilla one (so it keeps the hologram, UI and be
 game's (docs/models.md), plus a build menu descriptor and a recipe. Names, costs and
 unlocks are set at runtime (Hyperdepot.cpp), which also gives the buildings their behaviour by class.
 """
-from pathlib import Path
 import json
+from pathlib import Path
 
 import unreal
 
